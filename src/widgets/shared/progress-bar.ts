@@ -199,7 +199,7 @@ export function makeStyledBar(percent: number, width: number, options: StyledBar
 // Pace bars: one bar, two measures. Each symbol is coloured by how much of it usage covers, how much of it the
 // elapsed part of the window covers, and where both do. Fully "both" means on pace.
 export const PACE_COLORS = { usage: '#D97757', time: '#6A9BCC', both: '#F4F3EE' } as const;
-const PACE_TYPES = new Set(['session-pace', 'weekly-pace']);
+const PACE_TYPES = new Set(['session-pace', 'weekly-pace', 'fable-weekly-pace']);
 
 export interface PaceColors { usage: string; time: string; both: string }
 

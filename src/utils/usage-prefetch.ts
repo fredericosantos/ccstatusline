@@ -20,6 +20,7 @@ const BASE_USAGE_WIDGET_TYPES = [
     'weekly-usage',
     'session-pace',
     'weekly-pace',
+    'fable-weekly-pace',
     'block-timer',
     'reset-timer',
     'weekly-reset-timer',
@@ -60,6 +61,7 @@ const USAGE_WIDGET_REQUIREMENTS: Record<string, UsageFieldRequirement[]> = {
     // Pace bars need the reset time too, but a missing one only drops the time half of the bar
     'session-pace': [{ field: 'sessionUsage' }, { field: 'sessionResetAt', suppressFetchError: true }],
     'weekly-pace': [{ field: 'weeklyUsage' }, { field: 'weeklyResetAt', suppressFetchError: true }],
+    'fable-weekly-pace': [{ field: 'fableUsage' }, { field: 'fableResetAt', alternatives: ['weeklyResetAt'], suppressFetchError: true }],
     ...Object.fromEntries(WEEKLY_MODEL_USAGE_BUCKETS.map(bucket => [bucket.widgetType, [{ field: bucket.usageField }]])),
     'block-timer': [{ field: 'sessionResetAt', suppressFetchError: true }],
     'reset-timer': [{ field: 'sessionResetAt', suppressFetchError: true }],

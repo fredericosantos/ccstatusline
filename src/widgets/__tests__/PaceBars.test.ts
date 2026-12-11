@@ -23,6 +23,7 @@ import {
     SEVEN_DAY_WINDOW_MS
 } from '../../utils/usage-types';
 import {
+    FableWeeklyPaceWidget,
     SessionPaceWidget,
     WeeklyPaceWidget
 } from '../PaceBars';
@@ -253,6 +254,21 @@ describe('pace bars', () => {
             const out = new WeeklyPaceWidget().render(item({ display: 'progress-xs' }, 'weekly-pace'), weeklyContext(40, 40), settings());
             expect(strip(out ?? '')).toBe('7d ●●●●● 40.0%');
             expect(colors(out ?? '')).toEqual([BOTH, BOTH, TRACK, TRACK, TRACK]);
+        });
+    });
+
+    describe('FableWeeklyPaceWidget', () => {
+        const resetAt = (t: number): string => new Date(NOW + (1 - t / 100) * SEVEN_DAY_WINDOW_MS).toISOString();
+        const render = (usageData: RenderContext['usageData']): string => new FableWeeklyPaceWidget().render(item({ display: 'progress-xs' }, 'fable-weekly-pace'), { usageData }, settings()) ?? '';
+
+        it('reads the Fable usage and window, not the overall weekly one', () => {
+            const out = render({ fableUsage: 40, fableResetAt: resetAt(40), weeklyUsage: 90, weeklyResetAt: resetAt(90) });
+            expect(strip(out)).toBe('fable ●●●●● 40.0%');
+            expect(colors(out)).toEqual([BOTH, BOTH, TRACK, TRACK, TRACK]);
+        });
+
+        it('falls back to the weekly reset time when the Fable one is missing', () => {
+            expect(colors(render({ fableUsage: 40, weeklyResetAt: resetAt(40) }))).toEqual([BOTH, BOTH, TRACK, TRACK, TRACK]);
         });
     });
 

@@ -13,6 +13,7 @@ import {
 } from '../utils/number-format';
 import {
     getUsageErrorMessage,
+    resolveFableUsageWindow,
     resolveUsageWindowWithFallback,
     resolveWeeklyUsageWindow
 } from '../utils/usage';
@@ -39,11 +40,12 @@ import {
     type UsageDisplayMode
 } from './shared/usage-display';
 
-type PaceKind = 'session' | 'weekly';
+type PaceKind = 'session' | 'weekly' | 'fable';
 
 const KINDS = {
-    session: { label: '5h', displayName: 'Session Pace', field: 'sessionUsage' as const, window: '5-hour' },
-    weekly: { label: '7d', displayName: 'Weekly Pace', field: 'weeklyUsage' as const, window: 'weekly' }
+    session: { label: '5h', displayName: 'Session Pace', field: 'sessionUsage' as const, window: '5-hour', resolveWindow: (context: RenderContext) => resolveUsageWindowWithFallback(context.usageData ?? {}, context.blockMetrics) },
+    weekly: { label: '7d', displayName: 'Weekly Pace', field: 'weeklyUsage' as const, window: 'weekly', resolveWindow: (context: RenderContext) => resolveWeeklyUsageWindow(context.usageData ?? {}) },
+    fable: { label: 'fable', displayName: 'Fable Weekly Pace', field: 'fableUsage' as const, window: 'Fable weekly', resolveWindow: (context: RenderContext) => resolveFableUsageWindow(context.usageData ?? {}) }
 };
 
 const TEXT_MODES = ['usage', 'both', 'delta', 'none'] as const;
@@ -139,8 +141,7 @@ class PaceWidget implements Widget {
                 return null;
             }
             used = clamp(usage);
-            const window = this.kind === 'session' ? resolveUsageWindowWithFallback(data, context.blockMetrics) : resolveWeeklyUsageWindow(data);
-            elapsed = window?.elapsedPercent;
+            elapsed = config.resolveWindow(context)?.elapsedPercent;
         }
 
         const display = getDisplay(item);
@@ -162,3 +163,4 @@ class PaceWidget implements Widget {
 
 export class SessionPaceWidget extends PaceWidget { constructor() { super('session'); } }
 export class WeeklyPaceWidget extends PaceWidget { constructor() { super('weekly'); } }
+export class FableWeeklyPaceWidget extends PaceWidget { constructor() { super('fable'); } }
