@@ -99,9 +99,8 @@ export function resolveBarStyle(item: WidgetItem, settings: Settings): BarStyle 
 
 interface TextEscalationStep { at: number; color: string }
 
-// progressTextEscalation as steps sorted by `at`; malformed steps are skipped, nothing valid means off
-export function resolveTextEscalation(settings: Settings): TextEscalationStep[] {
-    const raw = settings.progressTextEscalation;
+// Escalation steps sorted by `at`; malformed steps are skipped, nothing valid means off
+function resolveEscalationSteps(raw: unknown): TextEscalationStep[] {
     if (!Array.isArray(raw)) {
         return [];
     }
@@ -110,6 +109,33 @@ export function resolveTextEscalation(settings: Settings): TextEscalationStep[] 
         const hex = typeof color === 'string' ? resolveBarColor(color, '') : '';
         return typeof at === 'number' && Number.isFinite(at) && hex ? [{ at, color: hex }] : [];
     }).sort((a, b) => a.at - b.at);
+}
+
+export function resolveTextEscalation(settings: Settings): TextEscalationStep[] {
+    return resolveEscalationSteps(settings.progressTextEscalation);
+}
+
+// progressPaceEscalation: steps whose `at` is the pace ratio (usage / elapsed share, 1 = on pace, 2 = twice too fast)
+export function resolvePaceEscalation(settings: Settings): TextEscalationStep[] {
+    return resolveEscalationSteps(settings.progressPaceEscalation);
+}
+
+// Floor on the elapsed share, so the first minutes of a window do not read as 10x pace.
+// Simplification: one fixed floor (5 points) for every window; upgrade to a floor in minutes per window if it misfires.
+const PACE_RATIO_MIN_ELAPSED = 5;
+
+export function paceRatio(usedPercent: number, elapsedPercent: number): number {
+    return usedPercent / Math.max(elapsedPercent, PACE_RATIO_MIN_ELAPSED);
+}
+
+// Colours the usage text of a pace bar by its pace ratio; below the first step it keeps the widget's colour
+export function escalatePaceText(item: WidgetItem, settings: Settings, text: string, usedPercent: number, elapsedPercent: number): string {
+    if (chalk.level === 0 || item.metadata?.textEscalation === 'false') {
+        return text;
+    }
+    const ratio = paceRatio(usedPercent, elapsedPercent);
+    const color = resolvePaceEscalation(settings).filter(step => step.at <= ratio).pop()?.color;
+    return color ? `${open(color)}${text}${FG_OFF}` : text;
 }
 
 // Colours only the percent text of a bar widget with the last step at or below the used share; below the first

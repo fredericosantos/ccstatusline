@@ -24,11 +24,13 @@ import {
     barOptionsFor,
     colorText,
     dimText,
+    escalatePaceText,
     escalatePercentText,
     fluidBarCells,
     makePaceBar,
     makeStyledBar,
     resolvePaceColors,
+    resolvePaceEscalation,
     resolvePaceStyle
 } from './shared/progress-bar';
 import {
@@ -67,6 +69,7 @@ const getDisplay = (item: WidgetItem): UsageDisplayMode => {
 };
 
 // Text after the bar: usage percent, usage/elapsed, or the signed gap in points. Usage is coloured by
+// progressPaceEscalation (from the pace ratio) when it is set and the elapsed share is known, else by
 // progressTextEscalation (from the usage share); in 'both' the elapsed share takes the time colour so the text
 // matches the bar.
 function paceText(item: WidgetItem, settings: Settings, used: number, elapsed: number | undefined): string {
@@ -74,9 +77,12 @@ function paceText(item: WidgetItem, settings: Settings, used: number, elapsed: n
     if (mode === 'none') {
         return '';
     }
-    const usage = escalatePercentText(item, settings, elapsed === undefined || mode === 'usage'
+    const text = elapsed === undefined || mode === 'usage'
         ? formatPercent(used, resolveNumberFormat('percent', item, settings))
-        : mode === 'both' ? `${Math.round(used)}%` : `${Math.round(used - elapsed) > 0 ? '+' : ''}${Math.round(used - elapsed)}`, used, true);
+        : mode === 'both' ? `${Math.round(used)}%` : `${Math.round(used - elapsed) > 0 ? '+' : ''}${Math.round(used - elapsed)}`;
+    const usage = elapsed !== undefined && resolvePaceEscalation(settings).length > 0
+        ? escalatePaceText(item, settings, text, used, elapsed)
+        : escalatePercentText(item, settings, text, used, true);
     if (elapsed === undefined || mode !== 'both') {
         return usage;
     }

@@ -182,6 +182,18 @@ describe('pace bars', () => {
             expect(widget.render(item({ ...display, text: 'delta' }), sessionContext(20, 60), cfg)).not.toContain('229;180;84');
         });
 
+        it('colours the usage text by pace ratio with progressPaceEscalation, ignoring progressTextEscalation', () => {
+            const steps = [{ at: 1.05, color: '#E0B070' }, { at: 1.5, color: '#FFA763' }, { at: 2, color: '#FF6A80' }];
+            const cfg = settings({ progressPaceEscalation: steps, progressTextEscalation: [{ at: 10, color: '#00FF00' }] });
+            const render = (used: number, elapsed: number): string => widget.render(item({ ...display, text: 'both' }), sessionContext(used, elapsed), cfg) ?? '';
+            expect(render(17, 23)).not.toMatch(/224;176;112|255;167;99|255;106;128|0;255;0/);
+            expect(render(25, 23)).toContain('\x1b[38;2;224;176;112m25%\x1b[39m');
+            expect(render(35, 23)).toContain('\x1b[38;2;255;167;99m35%\x1b[39m');
+            expect(render(46, 23)).toContain('\x1b[38;2;255;106;128m46%\x1b[39m');
+            // early in the window the elapsed share is floored at 5 points: 4% used at 1% elapsed is 0.8x, not 4x
+            expect(render(4, 1)).not.toMatch(/224;176;112|255;167;99|255;106;128/);
+        });
+
         it('handles the label: default, custom, hidden', () => {
             expect(strip(widget.render(item({ ...display, label: 'sess' }), sessionContext(70, 40), settings()) ?? '')).toBe('sess ●●●●● 70.0%');
             expect(strip(widget.render(item({ ...display, label: '' }), sessionContext(70, 40), settings()) ?? '')).toBe('●●●●● 70.0%');

@@ -407,7 +407,17 @@ A symbol that is only partly covered fades between the colours in proportion, so
 | | `label` | `5h` / `7d` | short tag before the bar; `""` hides it |
 | | `display` | `progress-xs` | `progress-xs`, `progress-short`, `progress` or `fluid` |
 
-The text is coloured by `progressTextEscalation` from the usage share, like the other consumption bars. Colours accept `#RRGGBB`, `hex:RRGGBB` or a colour name; bad values fall back to the defaults. Pace bars draw with the `dots` or `line` style (and `progressBarSymbol`, `progressBarTrackColor`); a `pill` or `blocks` style falls back to dots, and without colour support (`colorLevel: 0`) the bar degrades to the plain usage bar. Inverting is not supported. The TUI keys are `p` (width), `t` (text) and `b` (bar style). To tell plain bars apart the `context-bar` widget also takes `metadata.label` (for example `"ctx"`); it works best with the raw value, which drops the `Context: ` prefix.
+The text is coloured by `progressTextEscalation` from the usage share, like the other consumption bars. Set `progressPaceEscalation` to colour it by pace instead: its steps use the pace ratio, usage divided by the elapsed share (`1` is on pace, `2` is twice too fast; the elapsed share counts as at least 5 points, so the first minutes of a window do not read as a high multiple). When it is set and the elapsed share is known, it replaces `progressTextEscalation` on pace bars:
+
+```json
+"progressPaceEscalation": [
+  { "at": 1.05, "color": "#e0b070" },
+  { "at": 1.5, "color": "#ffa763" },
+  { "at": 2, "color": "#ff6a80" }
+]
+```
+
+Colours accept `#RRGGBB`, `hex:RRGGBB` or a colour name; bad values fall back to the defaults. Pace bars draw with the `dots` or `line` style (and `progressBarSymbol`, `progressBarTrackColor`); a `pill` or `blocks` style falls back to dots, and without colour support (`colorLevel: 0`) the bar degrades to the plain usage bar. Inverting is not supported. The TUI keys are `p` (width), `t` (text) and `b` (bar style). To tell plain bars apart the `context-bar` widget also takes `metadata.label` (for example `"ctx"`); it works best with the raw value, which drops the `Context: ` prefix.
 
 ### Model + Effort
 

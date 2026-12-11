@@ -87,6 +87,9 @@ export const SettingsSchema = z.object({
     // Percent-text colour steps [{ at: 60, color: '#E5B454' }, ...] for bar widgets; off when unset.
     // Validated where used, so a malformed step is skipped instead of invalidating the config
     progressTextEscalation: z.array(z.unknown()).optional(),
+    // Pace-bar usage-text colour steps by pace ratio (usage / elapsed): [{ at: 1.05, color: '#e0b070' }, ...].
+    // When set it replaces progressTextEscalation on pace bars that know the elapsed share; off when unset
+    progressPaceEscalation: z.array(z.unknown()).optional(),
     // Colours of the pace bars: { usage, time, both }; 'both' may be 'mix'. Bad values fall back to the defaults
     progressPaceColors: z.record(z.string(), z.unknown()).optional(),
     // Cell range of `display: 'fluid'` bars (3..10 when unset); metadata.barMin / barMax override per widget.
