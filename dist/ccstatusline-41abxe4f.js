@@ -22065,6 +22065,7 @@ var SettingsSchema = object({
   progressBarSymbol: string().optional(),
   progressBarEscalate: boolean().optional(),
   progressTextEscalation: array(unknown()).optional(),
+  progressPaceEscalation: array(unknown()).optional(),
   progressPaceColors: record(string(), unknown()).optional(),
   progressBarMin: number().optional(),
   progressBarMax: number().optional(),
@@ -32067,8 +32068,7 @@ function resolveBarStyle(item, settings) {
   const override = item.metadata?.barStyle;
   return BAR_STYLES.find((style) => style === override) ?? settings.progressBarStyle ?? "dots";
 }
-function resolveTextEscalation(settings) {
-  const raw = settings.progressTextEscalation;
+function resolveEscalationSteps(raw) {
   if (!Array.isArray(raw)) {
     return [];
   }
@@ -32077,6 +32077,24 @@ function resolveTextEscalation(settings) {
     const hex = typeof color === "string" ? resolveBarColor(color, "") : "";
     return typeof at === "number" && Number.isFinite(at) && hex ? [{ at, color: hex }] : [];
   }).sort((a, b) => a.at - b.at);
+}
+function resolveTextEscalation(settings) {
+  return resolveEscalationSteps(settings.progressTextEscalation);
+}
+function resolvePaceEscalation(settings) {
+  return resolveEscalationSteps(settings.progressPaceEscalation);
+}
+var PACE_RATIO_MIN_ELAPSED = 5;
+function paceRatio(usedPercent, elapsedPercent) {
+  return usedPercent / Math.max(elapsedPercent, PACE_RATIO_MIN_ELAPSED);
+}
+function escalatePaceText(item, settings, text, usedPercent, elapsedPercent) {
+  if (source_default.level === 0 || item.metadata?.textEscalation === "false") {
+    return text;
+  }
+  const ratio = paceRatio(usedPercent, elapsedPercent);
+  const color = resolvePaceEscalation(settings).filter((step) => step.at <= ratio).pop()?.color;
+  return color ? `${open2(color)}${text}${FG_OFF}` : text;
 }
 function escalatePercentText(item, settings, text, usedPercent, consumption) {
   const flag = item.metadata?.textEscalation;
@@ -35451,7 +35469,7 @@ async function installStatusLine({
   }
   const savedSettings = await loadSavedSettingsForHookSync();
   if (savedSettings) {
-    const { syncWidgetHooks } = await import("./hooks-eb6sv8hk.js");
+    const { syncWidgetHooks } = await import("./hooks-bznk8hxf.js");
     await syncWidgetHooks(savedSettings);
   }
 }
@@ -35469,7 +35487,7 @@ async function uninstallStatusLine() {
   }
   await saveInstallationMetadata(undefined);
   try {
-    const { removeManagedHooks } = await import("./hooks-eb6sv8hk.js");
+    const { removeManagedHooks } = await import("./hooks-bznk8hxf.js");
     await removeManagedHooks();
   } catch {}
 }
@@ -39920,7 +39938,8 @@ function paceText(item, settings, used, elapsed) {
   if (mode === "none") {
     return "";
   }
-  const usage = escalatePercentText(item, settings, elapsed === undefined || mode === "usage" ? formatPercent(used, resolveNumberFormat("percent", item, settings)) : mode === "both" ? `${Math.round(used)}%` : `${Math.round(used - elapsed) > 0 ? "+" : ""}${Math.round(used - elapsed)}`, used, true);
+  const text = elapsed === undefined || mode === "usage" ? formatPercent(used, resolveNumberFormat("percent", item, settings)) : mode === "both" ? `${Math.round(used)}%` : `${Math.round(used - elapsed) > 0 ? "+" : ""}${Math.round(used - elapsed)}`;
+  const usage = elapsed !== undefined && resolvePaceEscalation(settings).length > 0 ? escalatePaceText(item, settings, text, used, elapsed) : escalatePercentText(item, settings, text, used, true);
   if (elapsed === undefined || mode !== "both") {
     return usage;
   }
@@ -43195,7 +43214,7 @@ async function saveSettings(settings) {
   };
   await writeSettingsJson(settingsWithVersion, paths);
   try {
-    const { syncWidgetHooks } = await import("./hooks-eb6sv8hk.js");
+    const { syncWidgetHooks } = await import("./hooks-bznk8hxf.js");
     await syncWidgetHooks(settings);
   } catch {}
 }

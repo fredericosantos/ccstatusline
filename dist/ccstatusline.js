@@ -31,7 +31,7 @@ import {
   initConfigPath,
   loadSettings,
   saveSettings
-} from "./ccstatusline-xmg41mk2.js";
+} from "./ccstatusline-41abxe4f.js";
 import {
   advanceGlobalPowerlineThemeIndex,
   advanceGlobalSeparatorIndex
@@ -602,7 +602,7 @@ async function main() {
       const { updatemessage, ...newSettings } = settings;
       await saveSettings(newSettings);
     }
-    const { runTUI } = await import("./index-fqjeqk0v.js");
+    const { runTUI } = await import("./index-yp37e185.js");
     runTUI();
   }
 }
