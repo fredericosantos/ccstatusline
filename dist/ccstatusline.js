@@ -31,7 +31,7 @@ import {
   initConfigPath,
   loadSettings,
   saveSettings
-} from "./ccstatusline-z7j97st8.js";
+} from "./ccstatusline-xmg41mk2.js";
 import {
   advanceGlobalPowerlineThemeIndex,
   advanceGlobalSeparatorIndex
@@ -209,6 +209,7 @@ var BASE_USAGE_WIDGET_TYPES = [
   "weekly-usage",
   "session-pace",
   "weekly-pace",
+  "fable-weekly-pace",
   "block-timer",
   "reset-timer",
   "weekly-reset-timer",
@@ -238,6 +239,7 @@ var USAGE_WIDGET_REQUIREMENTS = {
   "weekly-usage": [{ field: "weeklyUsage" }],
   "session-pace": [{ field: "sessionUsage" }, { field: "sessionResetAt", suppressFetchError: true }],
   "weekly-pace": [{ field: "weeklyUsage" }, { field: "weeklyResetAt", suppressFetchError: true }],
+  "fable-weekly-pace": [{ field: "fableUsage" }, { field: "fableResetAt", alternatives: ["weeklyResetAt"], suppressFetchError: true }],
   ...Object.fromEntries(WEEKLY_MODEL_USAGE_BUCKETS.map((bucket) => [bucket.widgetType, [{ field: bucket.usageField }]])),
   "block-timer": [{ field: "sessionResetAt", suppressFetchError: true }],
   "reset-timer": [{ field: "sessionResetAt", suppressFetchError: true }],
@@ -600,7 +602,7 @@ async function main() {
       const { updatemessage, ...newSettings } = settings;
       await saveSettings(newSettings);
     }
-    const { runTUI } = await import("./index-3em3dp5y.js");
+    const { runTUI } = await import("./index-fqjeqk0v.js");
     runTUI();
   }
 }

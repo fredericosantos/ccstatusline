@@ -14337,1563 +14337,6 @@ var chalk = createChalk();
 var chalkStderr = createChalk({ level: stderrColor ? stderrColor.level : 0 });
 var source_default = chalk;
 
-// node_modules/ansi-regex/index.js
-function ansiRegex({ onlyFirst = false } = {}) {
-  const ST = "(?:\\u0007|\\u001B\\u005C|\\u009C)";
-  const osc = `(?:\\u001B\\][\\s\\S]*?${ST})`;
-  const csi = "[\\u001B\\u009B][[\\]()#;?]*(?:\\d{1,4}(?:[;:]\\d{0,4})*)?[\\dA-PR-TZcf-nq-uy=><~]";
-  const pattern = `${osc}|${csi}`;
-  return new RegExp(pattern, onlyFirst ? undefined : "g");
-}
-
-// node_modules/strip-ansi/index.js
-var regex = ansiRegex();
-function stripAnsi(string) {
-  if (typeof string !== "string") {
-    throw new TypeError(`Expected a \`string\`, got \`${typeof string}\``);
-  }
-  if (!string.includes("\x1B") && !string.includes("")) {
-    return string;
-  }
-  return string.replace(regex, "");
-}
-
-// node_modules/get-east-asian-width/lookup-data.js
-var ambiguousRanges = [161, 161, 164, 164, 167, 168, 170, 170, 173, 174, 176, 180, 182, 186, 188, 191, 198, 198, 208, 208, 215, 216, 222, 225, 230, 230, 232, 234, 236, 237, 240, 240, 242, 243, 247, 250, 252, 252, 254, 254, 257, 257, 273, 273, 275, 275, 283, 283, 294, 295, 299, 299, 305, 307, 312, 312, 319, 322, 324, 324, 328, 331, 333, 333, 338, 339, 358, 359, 363, 363, 462, 462, 464, 464, 466, 466, 468, 468, 470, 470, 472, 472, 474, 474, 476, 476, 593, 593, 609, 609, 708, 708, 711, 711, 713, 715, 717, 717, 720, 720, 728, 731, 733, 733, 735, 735, 768, 879, 913, 929, 931, 937, 945, 961, 963, 969, 1025, 1025, 1040, 1103, 1105, 1105, 8208, 8208, 8211, 8214, 8216, 8217, 8220, 8221, 8224, 8226, 8228, 8231, 8240, 8240, 8242, 8243, 8245, 8245, 8251, 8251, 8254, 8254, 8308, 8308, 8319, 8319, 8321, 8324, 8364, 8364, 8451, 8451, 8453, 8453, 8457, 8457, 8467, 8467, 8470, 8470, 8481, 8482, 8486, 8486, 8491, 8491, 8531, 8532, 8539, 8542, 8544, 8555, 8560, 8569, 8585, 8585, 8592, 8601, 8632, 8633, 8658, 8658, 8660, 8660, 8679, 8679, 8704, 8704, 8706, 8707, 8711, 8712, 8715, 8715, 8719, 8719, 8721, 8721, 8725, 8725, 8730, 8730, 8733, 8736, 8739, 8739, 8741, 8741, 8743, 8748, 8750, 8750, 8756, 8759, 8764, 8765, 8776, 8776, 8780, 8780, 8786, 8786, 8800, 8801, 8804, 8807, 8810, 8811, 8814, 8815, 8834, 8835, 8838, 8839, 8853, 8853, 8857, 8857, 8869, 8869, 8895, 8895, 8978, 8978, 9312, 9449, 9451, 9547, 9552, 9587, 9600, 9615, 9618, 9621, 9632, 9633, 9635, 9641, 9650, 9651, 9654, 9655, 9660, 9661, 9664, 9665, 9670, 9672, 9675, 9675, 9678, 9681, 9698, 9701, 9711, 9711, 9733, 9734, 9737, 9737, 9742, 9743, 9756, 9756, 9758, 9758, 9792, 9792, 9794, 9794, 9824, 9825, 9827, 9829, 9831, 9834, 9836, 9837, 9839, 9839, 9886, 9887, 9919, 9919, 9926, 9933, 9935, 9939, 9941, 9953, 9955, 9955, 9960, 9961, 9963, 9969, 9972, 9972, 9974, 9977, 9979, 9980, 9982, 9983, 10045, 10045, 10102, 10111, 11094, 11097, 12872, 12879, 57344, 63743, 65024, 65039, 65533, 65533, 127232, 127242, 127248, 127277, 127280, 127337, 127344, 127373, 127375, 127376, 127387, 127404, 917760, 917999, 983040, 1048573, 1048576, 1114109];
-var fullwidthRanges = [12288, 12288, 65281, 65376, 65504, 65510];
-var halfwidthRanges = [8361, 8361, 65377, 65470, 65474, 65479, 65482, 65487, 65490, 65495, 65498, 65500, 65512, 65518];
-var narrowRanges = [32, 126, 162, 163, 165, 166, 172, 172, 175, 175, 10214, 10221, 10629, 10630];
-var wideRanges = [4352, 4447, 8986, 8987, 9001, 9002, 9193, 9196, 9200, 9200, 9203, 9203, 9725, 9726, 9748, 9749, 9776, 9783, 9800, 9811, 9855, 9855, 9866, 9871, 9875, 9875, 9889, 9889, 9898, 9899, 9917, 9918, 9924, 9925, 9934, 9934, 9940, 9940, 9962, 9962, 9970, 9971, 9973, 9973, 9978, 9978, 9981, 9981, 9989, 9989, 9994, 9995, 10024, 10024, 10060, 10060, 10062, 10062, 10067, 10069, 10071, 10071, 10133, 10135, 10160, 10160, 10175, 10175, 11035, 11036, 11088, 11088, 11093, 11093, 11904, 11929, 11931, 12019, 12032, 12245, 12272, 12287, 12289, 12350, 12353, 12438, 12441, 12543, 12549, 12591, 12593, 12686, 12688, 12773, 12783, 12830, 12832, 12871, 12880, 42124, 42128, 42182, 43360, 43388, 44032, 55203, 63744, 64255, 65040, 65049, 65072, 65106, 65108, 65126, 65128, 65131, 94176, 94180, 94192, 94198, 94208, 101589, 101631, 101662, 101760, 101874, 110576, 110579, 110581, 110587, 110589, 110590, 110592, 110882, 110898, 110898, 110928, 110930, 110933, 110933, 110948, 110951, 110960, 111355, 119552, 119638, 119648, 119670, 126980, 126980, 127183, 127183, 127374, 127374, 127377, 127386, 127488, 127490, 127504, 127547, 127552, 127560, 127568, 127569, 127584, 127589, 127744, 127776, 127789, 127797, 127799, 127868, 127870, 127891, 127904, 127946, 127951, 127955, 127968, 127984, 127988, 127988, 127992, 128062, 128064, 128064, 128066, 128252, 128255, 128317, 128331, 128334, 128336, 128359, 128378, 128378, 128405, 128406, 128420, 128420, 128507, 128591, 128640, 128709, 128716, 128716, 128720, 128722, 128725, 128728, 128732, 128735, 128747, 128748, 128756, 128764, 128992, 129003, 129008, 129008, 129292, 129338, 129340, 129349, 129351, 129535, 129648, 129660, 129664, 129674, 129678, 129734, 129736, 129736, 129741, 129756, 129759, 129770, 129775, 129784, 131072, 196605, 196608, 262141];
-
-// node_modules/get-east-asian-width/utilities.js
-var isInRange = (ranges, codePoint) => {
-  let low = 0;
-  let high = Math.floor(ranges.length / 2) - 1;
-  while (low <= high) {
-    const mid = Math.floor((low + high) / 2);
-    const i = mid * 2;
-    if (codePoint < ranges[i]) {
-      high = mid - 1;
-    } else if (codePoint > ranges[i + 1]) {
-      low = mid + 1;
-    } else {
-      return true;
-    }
-  }
-  return false;
-};
-
-// node_modules/get-east-asian-width/lookup.js
-var minimumAmbiguousCodePoint = ambiguousRanges[0];
-var maximumAmbiguousCodePoint = ambiguousRanges.at(-1);
-var minimumFullWidthCodePoint = fullwidthRanges[0];
-var maximumFullWidthCodePoint = fullwidthRanges.at(-1);
-var minimumHalfWidthCodePoint = halfwidthRanges[0];
-var maximumHalfWidthCodePoint = halfwidthRanges.at(-1);
-var minimumNarrowCodePoint = narrowRanges[0];
-var maximumNarrowCodePoint = narrowRanges.at(-1);
-var minimumWideCodePoint = wideRanges[0];
-var maximumWideCodePoint = wideRanges.at(-1);
-var commonCjkCodePoint = 19968;
-var [wideFastPathStart, wideFastPathEnd] = findWideFastPathRange(wideRanges);
-function findWideFastPathRange(ranges) {
-  let fastPathStart = ranges[0];
-  let fastPathEnd = ranges[1];
-  for (let index = 0;index < ranges.length; index += 2) {
-    const start = ranges[index];
-    const end = ranges[index + 1];
-    if (commonCjkCodePoint >= start && commonCjkCodePoint <= end) {
-      return [start, end];
-    }
-    if (end - start > fastPathEnd - fastPathStart) {
-      fastPathStart = start;
-      fastPathEnd = end;
-    }
-  }
-  return [fastPathStart, fastPathEnd];
-}
-var isAmbiguous = (codePoint) => {
-  if (codePoint < minimumAmbiguousCodePoint || codePoint > maximumAmbiguousCodePoint) {
-    return false;
-  }
-  return isInRange(ambiguousRanges, codePoint);
-};
-var isFullWidth = (codePoint) => {
-  if (codePoint < minimumFullWidthCodePoint || codePoint > maximumFullWidthCodePoint) {
-    return false;
-  }
-  return isInRange(fullwidthRanges, codePoint);
-};
-var isWide = (codePoint) => {
-  if (codePoint >= wideFastPathStart && codePoint <= wideFastPathEnd) {
-    return true;
-  }
-  if (codePoint < minimumWideCodePoint || codePoint > maximumWideCodePoint) {
-    return false;
-  }
-  return isInRange(wideRanges, codePoint);
-};
-
-// node_modules/get-east-asian-width/index.js
-function validate(codePoint) {
-  if (!Number.isSafeInteger(codePoint)) {
-    throw new TypeError(`Expected a code point, got \`${typeof codePoint}\`.`);
-  }
-}
-function eastAsianWidth(codePoint, { ambiguousAsWide = false } = {}) {
-  validate(codePoint);
-  if (isFullWidth(codePoint) || isWide(codePoint) || ambiguousAsWide && isAmbiguous(codePoint)) {
-    return 2;
-  }
-  return 1;
-}
-
-// node_modules/string-width/index.js
-var import_emoji_regex = __toESM(require_emoji_regex(), 1);
-var segmenter = new Intl.Segmenter;
-var defaultIgnorableCodePointRegex = /^\p{Default_Ignorable_Code_Point}$/u;
-function stringWidth(string, options = {}) {
-  if (typeof string !== "string" || string.length === 0) {
-    return 0;
-  }
-  const {
-    ambiguousIsNarrow = true,
-    countAnsiEscapeCodes = false
-  } = options;
-  if (!countAnsiEscapeCodes) {
-    string = stripAnsi(string);
-  }
-  if (string.length === 0) {
-    return 0;
-  }
-  let width = 0;
-  const eastAsianWidthOptions = { ambiguousAsWide: !ambiguousIsNarrow };
-  for (const { segment: character } of segmenter.segment(string)) {
-    const codePoint = character.codePointAt(0);
-    if (codePoint <= 31 || codePoint >= 127 && codePoint <= 159) {
-      continue;
-    }
-    if (codePoint >= 8203 && codePoint <= 8207 || codePoint === 65279) {
-      continue;
-    }
-    if (codePoint >= 768 && codePoint <= 879 || codePoint >= 6832 && codePoint <= 6911 || codePoint >= 7616 && codePoint <= 7679 || codePoint >= 8400 && codePoint <= 8447 || codePoint >= 65056 && codePoint <= 65071) {
-      continue;
-    }
-    if (codePoint >= 55296 && codePoint <= 57343) {
-      continue;
-    }
-    if (codePoint >= 65024 && codePoint <= 65039) {
-      continue;
-    }
-    if (defaultIgnorableCodePointRegex.test(character)) {
-      continue;
-    }
-    if (import_emoji_regex.default().test(character)) {
-      width += 2;
-      continue;
-    }
-    width += eastAsianWidth(codePoint, eastAsianWidthOptions);
-  }
-  return width;
-}
-
-// src/utils/gradient.ts
-var GRADIENT_PREFIX = "gradient:";
-var HEX_PATTERN = /^[0-9A-Fa-f]{6}$/;
-var ESC = "\x1B";
-var BEL = "\x07";
-var C1_CSI = "";
-var C1_OSC = "";
-var ST = "";
-var GRADIENT_PRESETS = {
-  atlas: ["#feac5e", "#c779d0", "#4bc0c8"],
-  cristal: ["#bdfff3", "#4ac29a"],
-  teen: ["#77a1d3", "#79cbca", "#e684ae"],
-  mind: ["#473b7b", "#3584a7", "#30d2be"],
-  morning: ["#ff5f6d", "#ffc371"],
-  vice: ["#5ee7df", "#b490ca"],
-  passion: ["#f43b47", "#453a94"],
-  fruit: ["#ff4e50", "#f9d423"],
-  instagram: ["#833ab4", "#fd1d1d", "#fcb045"],
-  retro: ["#3f51b1", "#5a55ae", "#7b5fac", "#8f6aae", "#a86aa4", "#cc6b8e", "#f18271", "#f3a469", "#f7c978"],
-  summer: ["#fdbb2d", "#22c1c3"],
-  rainbow: ["#ff0000", "#ffff00", "#00ff00", "#00ffff", "#0000ff", "#ff00ff", "#ff0000"],
-  pastel: ["#aee9d8", "#cdeeb0", "#f6f0a8", "#f7c8a8", "#f3aecb", "#c3b6f0", "#aee9d8"]
-};
-var GRADIENT_PRESET_NAMES = Object.keys(GRADIENT_PRESETS);
-function isGradientSpec(value) {
-  return value?.startsWith(GRADIENT_PREFIX) ?? false;
-}
-function parseGradientSpec(value) {
-  if (!value?.startsWith(GRADIENT_PREFIX)) {
-    return null;
-  }
-  const body = value.slice(GRADIENT_PREFIX.length).trim();
-  if (!body) {
-    return null;
-  }
-  const preset = GRADIENT_PRESETS[body.toLowerCase()];
-  const rawStops = preset ?? body.split(body.includes(",") ? "," : "-");
-  const stops = rawStops.map((stop) => stop.trim()).filter((stop) => stop.length > 0).map(resolveStopToRgb).filter((rgb) => rgb !== null);
-  return stops.length >= 2 ? stops : null;
-}
-function hexToRgb(hex) {
-  if (!HEX_PATTERN.test(hex)) {
-    return null;
-  }
-  return {
-    r: parseInt(hex.slice(0, 2), 16),
-    g: parseInt(hex.slice(2, 4), 16),
-    b: parseInt(hex.slice(4, 6), 16)
-  };
-}
-function resolveStopToRgb(stop) {
-  if (stop.startsWith("hex:")) {
-    return hexToRgb(stop.slice(4));
-  }
-  if (stop.startsWith("#")) {
-    return hexToRgb(stop.slice(1));
-  }
-  return hexToRgb(stop);
-}
-function srgbToLinear(channel) {
-  const normalized = channel / 255;
-  return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
-}
-function linearToSrgb(channel) {
-  const value = channel <= 0.0031308 ? 12.92 * channel : 1.055 * channel ** (1 / 2.4) - 0.055;
-  return Math.round(Math.min(1, Math.max(0, value)) * 255);
-}
-function rgbToOklab(rgb) {
-  const lr = srgbToLinear(rgb.r);
-  const lg = srgbToLinear(rgb.g);
-  const lb = srgbToLinear(rgb.b);
-  const l = 0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb;
-  const m = 0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb;
-  const s = 0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb;
-  const lCbrt = Math.cbrt(l);
-  const mCbrt = Math.cbrt(m);
-  const sCbrt = Math.cbrt(s);
-  return {
-    L: 0.2104542553 * lCbrt + 0.793617785 * mCbrt - 0.0040720468 * sCbrt,
-    a: 1.9779984951 * lCbrt - 2.428592205 * mCbrt + 0.4505937099 * sCbrt,
-    b: 0.0259040371 * lCbrt + 0.7827717662 * mCbrt - 0.808675766 * sCbrt
-  };
-}
-function oklabToRgb(lab) {
-  const lCbrt = lab.L + 0.3963377774 * lab.a + 0.2158037573 * lab.b;
-  const mCbrt = lab.L - 0.1055613458 * lab.a - 0.0638541728 * lab.b;
-  const sCbrt = lab.L - 0.0894841775 * lab.a - 1.291485548 * lab.b;
-  const l = lCbrt ** 3;
-  const m = mCbrt ** 3;
-  const s = sCbrt ** 3;
-  return {
-    r: linearToSrgb(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
-    g: linearToSrgb(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
-    b: linearToSrgb(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)
-  };
-}
-function sampleGradient(stops, t) {
-  const first = stops[0];
-  if (first === undefined) {
-    return { r: 0, g: 0, b: 0 };
-  }
-  if (stops.length === 1) {
-    return first;
-  }
-  const clamped = Math.min(1, Math.max(0, t));
-  const scaled = clamped * (stops.length - 1);
-  const lowerIndex = Math.min(stops.length - 2, Math.floor(scaled));
-  const lower = stops[lowerIndex];
-  const upper = stops[lowerIndex + 1];
-  if (lower === undefined || upper === undefined) {
-    return first;
-  }
-  const fraction = scaled - lowerIndex;
-  const labLower = rgbToOklab(lower);
-  const labUpper = rgbToOklab(upper);
-  return oklabToRgb({
-    L: labLower.L + (labUpper.L - labLower.L) * fraction,
-    a: labLower.a + (labUpper.a - labLower.a) * fraction,
-    b: labLower.b + (labUpper.b - labLower.b) * fraction
-  });
-}
-function rgbToAnsi256(rgb) {
-  if (rgb.r === rgb.g && rgb.g === rgb.b) {
-    if (rgb.r < 8) {
-      return 16;
-    }
-    if (rgb.r > 248) {
-      return 231;
-    }
-    return Math.round((rgb.r - 8) / 247 * 24) + 232;
-  }
-  return 16 + 36 * Math.round(rgb.r / 255 * 5) + 6 * Math.round(rgb.g / 255 * 5) + Math.round(rgb.b / 255 * 5);
-}
-function gradientCodeAt(stops, t, colorLevel) {
-  const rgb = sampleGradient(stops, t);
-  if (colorLevel === "truecolor") {
-    return `\x1B[38;2;${rgb.r};${rgb.g};${rgb.b}m`;
-  }
-  return `\x1B[38;5;${rgbToAnsi256(rgb)}m`;
-}
-var WHITESPACE = /\s/;
-function isCsiFinalByte(codePoint) {
-  return codePoint >= 64 && codePoint <= 126;
-}
-function consumeCsi(input, start, bodyStart) {
-  let index = bodyStart;
-  while (index < input.length) {
-    const codePoint = input.charCodeAt(index);
-    if (isCsiFinalByte(codePoint)) {
-      const end = index + 1;
-      return {
-        nextIndex: end,
-        sequence: input.slice(start, end)
-      };
-    }
-    index++;
-  }
-  return {
-    nextIndex: input.length,
-    sequence: input.slice(start)
-  };
-}
-function consumeOsc(input, start, bodyStart) {
-  let index = bodyStart;
-  while (index < input.length) {
-    const current = input[index];
-    if (!current) {
-      break;
-    }
-    if (current === BEL || current === ST) {
-      const end = index + 1;
-      return {
-        nextIndex: end,
-        sequence: input.slice(start, end)
-      };
-    }
-    if (current === ESC && input[index + 1] === "\\") {
-      const end = index + 2;
-      return {
-        nextIndex: end,
-        sequence: input.slice(start, end)
-      };
-    }
-    index++;
-  }
-  return {
-    nextIndex: input.length,
-    sequence: input.slice(start)
-  };
-}
-function consumeEscapeSequence(input, index) {
-  const current = input[index];
-  if (!current) {
-    return null;
-  }
-  if (current === ESC) {
-    const next = input[index + 1];
-    if (next === "[") {
-      return consumeCsi(input, index, index + 2);
-    }
-    if (next === "]") {
-      return consumeOsc(input, index, index + 2);
-    }
-    if (next) {
-      return {
-        nextIndex: index + 2,
-        sequence: input.slice(index, index + 2)
-      };
-    }
-    return {
-      nextIndex: input.length,
-      sequence: current
-    };
-  }
-  if (current === C1_CSI) {
-    return consumeCsi(input, index, index + 1);
-  }
-  if (current === C1_OSC) {
-    return consumeOsc(input, index, index + 1);
-  }
-  return null;
-}
-function applyGradientToText(text, stops, colorLevel) {
-  if (colorLevel === "ansi16" || text.length === 0) {
-    return text;
-  }
-  let visibleCount = 0;
-  let scanIndex = 0;
-  while (scanIndex < text.length) {
-    const escape = consumeEscapeSequence(text, scanIndex);
-    if (escape) {
-      scanIndex = escape.nextIndex;
-      continue;
-    }
-    const codePoint = text.codePointAt(scanIndex);
-    if (codePoint === undefined) {
-      break;
-    }
-    const ch = String.fromCodePoint(codePoint);
-    if (!WHITESPACE.test(ch)) {
-      visibleCount++;
-    }
-    scanIndex += ch.length;
-  }
-  if (visibleCount === 0) {
-    return text;
-  }
-  const denominator = Math.max(1, visibleCount - 1);
-  let result = "";
-  let index = 0;
-  let textIndex = 0;
-  while (textIndex < text.length) {
-    const escape = consumeEscapeSequence(text, textIndex);
-    if (escape) {
-      result += escape.sequence;
-      textIndex = escape.nextIndex;
-      continue;
-    }
-    const codePoint = text.codePointAt(textIndex);
-    if (codePoint === undefined) {
-      break;
-    }
-    const ch = String.fromCodePoint(codePoint);
-    if (WHITESPACE.test(ch)) {
-      result += ch;
-      textIndex += ch.length;
-      continue;
-    }
-    result += gradientCodeAt(stops, index / denominator, colorLevel) + ch;
-    index++;
-    textIndex += ch.length;
-  }
-  return result;
-}
-
-// src/utils/ansi.ts
-var ESC2 = "\x1B";
-var BEL2 = "\x07";
-var C1_CSI2 = "";
-var C1_OSC2 = "";
-var ST2 = "";
-var ZERO_WIDTH_JOINER = 8205;
-var COMBINING_ENCLOSING_KEYCAP = 8419;
-var VARIATION_SELECTOR_START = 65024;
-var VARIATION_SELECTOR_END = 65039;
-var VARIATION_SELECTOR_SUPPLEMENT_START = 917760;
-var VARIATION_SELECTOR_SUPPLEMENT_END = 917999;
-var REGIONAL_INDICATOR_START = 127462;
-var REGIONAL_INDICATOR_END = 127487;
-var SGR_REGEX = /\x1b\[[0-9;]*m/g;
-var EXTENDED_PICTOGRAPHIC_REGEX = createUnicodePropertyRegex("\\p{Extended_Pictographic}");
-var EMOJI_PRESENTATION_REGEX = createUnicodePropertyRegex("\\p{Emoji_Presentation}");
-var EMOJI_MODIFIER_REGEX = createUnicodePropertyRegex("\\p{Emoji_Modifier}");
-var COMBINING_MARK_REGEX = createUnicodePropertyRegex("\\p{Mark}");
-function createUnicodePropertyRegex(pattern) {
-  try {
-    return new RegExp(pattern, "u");
-  } catch {
-    return null;
-  }
-}
-function matchesUnicodeProperty(character, regex) {
-  return regex?.test(character) ?? false;
-}
-function isVariationSelector(codePoint) {
-  return codePoint >= VARIATION_SELECTOR_START && codePoint <= VARIATION_SELECTOR_END || codePoint >= VARIATION_SELECTOR_SUPPLEMENT_START && codePoint <= VARIATION_SELECTOR_SUPPLEMENT_END;
-}
-function isRegionalIndicator(codePoint) {
-  return codePoint >= REGIONAL_INDICATOR_START && codePoint <= REGIONAL_INDICATOR_END;
-}
-function consumeDisplayCluster(text, start) {
-  const firstCodePoint = text.codePointAt(start);
-  if (firstCodePoint === undefined) {
-    return null;
-  }
-  const firstCharacter = String.fromCodePoint(firstCodePoint);
-  let cluster = firstCharacter;
-  let index = start + firstCharacter.length;
-  if (isRegionalIndicator(firstCodePoint)) {
-    const nextCodePoint = text.codePointAt(index);
-    if (nextCodePoint !== undefined && isRegionalIndicator(nextCodePoint)) {
-      const nextCharacter = String.fromCodePoint(nextCodePoint);
-      cluster += nextCharacter;
-      index += nextCharacter.length;
-    }
-    return {
-      text: cluster,
-      nextIndex: index
-    };
-  }
-  while (index < text.length) {
-    const nextCodePoint = text.codePointAt(index);
-    if (nextCodePoint === undefined) {
-      break;
-    }
-    const nextCharacter = String.fromCodePoint(nextCodePoint);
-    if (isVariationSelector(nextCodePoint) || nextCodePoint === COMBINING_ENCLOSING_KEYCAP || matchesUnicodeProperty(nextCharacter, COMBINING_MARK_REGEX) || matchesUnicodeProperty(nextCharacter, EMOJI_MODIFIER_REGEX)) {
-      cluster += nextCharacter;
-      index += nextCharacter.length;
-      continue;
-    }
-    if (nextCodePoint === ZERO_WIDTH_JOINER) {
-      cluster += nextCharacter;
-      index += nextCharacter.length;
-      const joinedCodePoint = text.codePointAt(index);
-      if (joinedCodePoint === undefined) {
-        break;
-      }
-      const joinedCharacter = String.fromCodePoint(joinedCodePoint);
-      cluster += joinedCharacter;
-      index += joinedCharacter.length;
-      continue;
-    }
-    break;
-  }
-  return {
-    text: cluster,
-    nextIndex: index
-  };
-}
-function isZeroWidthStandaloneCluster(cluster) {
-  const characters = Array.from(cluster);
-  return characters.length > 0 && characters.every((character) => {
-    const codePoint = character.codePointAt(0);
-    if (codePoint === undefined) {
-      return false;
-    }
-    return codePoint === ZERO_WIDTH_JOINER || codePoint === COMBINING_ENCLOSING_KEYCAP || isVariationSelector(codePoint) || matchesUnicodeProperty(character, COMBINING_MARK_REGEX) || matchesUnicodeProperty(character, EMOJI_MODIFIER_REGEX);
-  });
-}
-function shouldTreatClusterAsNarrowTextPictograph(cluster) {
-  if (stringWidth(cluster) <= 1) {
-    return false;
-  }
-  const characters = Array.from(cluster);
-  if (characters.length === 0) {
-    return false;
-  }
-  for (const character of characters) {
-    const codePoint = character.codePointAt(0);
-    if (codePoint === undefined) {
-      continue;
-    }
-    if (codePoint === ZERO_WIDTH_JOINER || codePoint === COMBINING_ENCLOSING_KEYCAP || isVariationSelector(codePoint) || isRegionalIndicator(codePoint) || matchesUnicodeProperty(character, EMOJI_PRESENTATION_REGEX) || matchesUnicodeProperty(character, EMOJI_MODIFIER_REGEX)) {
-      return false;
-    }
-  }
-  return characters.some((character) => matchesUnicodeProperty(character, EXTENDED_PICTOGRAPHIC_REGEX));
-}
-function getClusterWidth(cluster) {
-  if (cluster.length === 0 || isZeroWidthStandaloneCluster(cluster)) {
-    return 0;
-  }
-  if (shouldTreatClusterAsNarrowTextPictograph(cluster)) {
-    return 1;
-  }
-  return stringWidth(cluster);
-}
-function getTextDisplayWidth(text) {
-  let width = 0;
-  let index = 0;
-  while (index < text.length) {
-    const cluster = consumeDisplayCluster(text, index);
-    if (!cluster) {
-      break;
-    }
-    width += getClusterWidth(cluster.text);
-    index = cluster.nextIndex;
-  }
-  return width;
-}
-function isCsiFinalByte2(codePoint) {
-  return codePoint >= 64 && codePoint <= 126;
-}
-function parseCsi(input, start, bodyStart) {
-  let index = bodyStart;
-  while (index < input.length) {
-    const codePoint = input.charCodeAt(index);
-    if (isCsiFinalByte2(codePoint)) {
-      const end = index + 1;
-      return {
-        nextIndex: end,
-        sequence: input.slice(start, end)
-      };
-    }
-    index++;
-  }
-  return {
-    nextIndex: input.length,
-    sequence: input.slice(start)
-  };
-}
-function getOsc8Action(body) {
-  if (!body.startsWith("8;")) {
-    return;
-  }
-  const urlStart = body.indexOf(";", 2);
-  if (urlStart === -1) {
-    return;
-  }
-  const url = body.slice(urlStart + 1);
-  return url.length > 0 ? "open" : "close";
-}
-function parseOsc(input, start, bodyStart) {
-  let index = bodyStart;
-  while (index < input.length) {
-    const current = input[index];
-    if (!current) {
-      break;
-    }
-    if (current === BEL2) {
-      const end = index + 1;
-      const body = input.slice(bodyStart, index);
-      return {
-        nextIndex: end,
-        sequence: input.slice(start, end),
-        osc8Action: getOsc8Action(body),
-        osc8Terminator: "bel"
-      };
-    }
-    if (current === ST2) {
-      const end = index + 1;
-      const body = input.slice(bodyStart, index);
-      return {
-        nextIndex: end,
-        sequence: input.slice(start, end),
-        osc8Action: getOsc8Action(body),
-        osc8Terminator: "st"
-      };
-    }
-    if (current === ESC2 && input[index + 1] === "\\") {
-      const end = index + 2;
-      const body = input.slice(bodyStart, index);
-      return {
-        nextIndex: end,
-        sequence: input.slice(start, end),
-        osc8Action: getOsc8Action(body),
-        osc8Terminator: "st"
-      };
-    }
-    index++;
-  }
-  return {
-    nextIndex: input.length,
-    sequence: input.slice(start)
-  };
-}
-function parseEscapeSequence(input, index) {
-  const current = input[index];
-  if (!current) {
-    return null;
-  }
-  if (current === ESC2) {
-    const next = input[index + 1];
-    if (next === "[") {
-      return parseCsi(input, index, index + 2);
-    }
-    if (next === "]") {
-      return parseOsc(input, index, index + 2);
-    }
-    if (next) {
-      return {
-        nextIndex: index + 2,
-        sequence: input.slice(index, index + 2)
-      };
-    }
-    return {
-      nextIndex: input.length,
-      sequence: current
-    };
-  }
-  if (current === C1_CSI2) {
-    return parseCsi(input, index, index + 1);
-  }
-  if (current === C1_OSC2) {
-    return parseOsc(input, index, index + 1);
-  }
-  return null;
-}
-function getOsc8CloseSequence(terminator) {
-  if (terminator === "bel") {
-    return `${ESC2}]8;;${BEL2}`;
-  }
-  return `${ESC2}]8;;${ESC2}\\`;
-}
-function stripSgrCodes(text) {
-  return text.replace(SGR_REGEX, "");
-}
-function stripOscCodes(text) {
-  let result = "";
-  let index = 0;
-  while (index < text.length) {
-    const escape = parseEscapeSequence(text, index);
-    if (escape) {
-      const isOsc = escape.sequence.startsWith(`${ESC2}]`) || escape.sequence.startsWith(C1_OSC2);
-      if (!isOsc) {
-        result += escape.sequence;
-      }
-      index = escape.nextIndex;
-      continue;
-    }
-    const codePoint = text.codePointAt(index);
-    if (codePoint === undefined) {
-      break;
-    }
-    const character = String.fromCodePoint(codePoint);
-    result += character;
-    index += character.length;
-  }
-  return result;
-}
-function getVisibleText(text) {
-  let result = "";
-  let index = 0;
-  while (index < text.length) {
-    const escape = parseEscapeSequence(text, index);
-    if (escape) {
-      index = escape.nextIndex;
-      continue;
-    }
-    const codePoint = text.codePointAt(index);
-    if (codePoint === undefined) {
-      break;
-    }
-    const character = String.fromCodePoint(codePoint);
-    result += character;
-    index += character.length;
-  }
-  return result;
-}
-function getVisibleWidth(text) {
-  return getTextDisplayWidth(getVisibleText(text));
-}
-function truncateStyledText(text, maxWidth, options = {}) {
-  if (maxWidth <= 0) {
-    return "";
-  }
-  if (getVisibleWidth(text) <= maxWidth) {
-    return text;
-  }
-  const addEllipsis = options.ellipsis ?? true;
-  const ellipsis = addEllipsis ? "..." : "";
-  const ellipsisWidth = addEllipsis ? stringWidth(ellipsis) : 0;
-  if (addEllipsis && maxWidth <= ellipsisWidth) {
-    return ".".repeat(maxWidth);
-  }
-  const targetWidth = Math.max(0, maxWidth - ellipsisWidth);
-  let output = "";
-  let currentWidth = 0;
-  let index = 0;
-  let didTruncate = false;
-  let openOsc8Terminator = null;
-  while (index < text.length) {
-    const escape = parseEscapeSequence(text, index);
-    if (escape) {
-      output += escape.sequence;
-      index = escape.nextIndex;
-      if (escape.osc8Action === "open") {
-        openOsc8Terminator = escape.osc8Terminator ?? "st";
-      } else if (escape.osc8Action === "close") {
-        openOsc8Terminator = null;
-      }
-      continue;
-    }
-    let visibleSegmentEnd = index;
-    while (visibleSegmentEnd < text.length && !parseEscapeSequence(text, visibleSegmentEnd)) {
-      const codePoint = text.codePointAt(visibleSegmentEnd);
-      if (codePoint === undefined) {
-        break;
-      }
-      visibleSegmentEnd += String.fromCodePoint(codePoint).length;
-    }
-    const visibleSegment = text.slice(index, visibleSegmentEnd);
-    const cluster = consumeDisplayCluster(visibleSegment, 0);
-    if (!cluster) {
-      break;
-    }
-    const clusterWidth = getClusterWidth(cluster.text);
-    if (currentWidth + clusterWidth > targetWidth) {
-      didTruncate = true;
-      break;
-    }
-    output += cluster.text;
-    currentWidth += clusterWidth;
-    index += cluster.text.length;
-  }
-  if (!didTruncate) {
-    return text;
-  }
-  if (openOsc8Terminator) {
-    output += getOsc8CloseSequence(openOsc8Terminator);
-  }
-  return output + ellipsis;
-}
-function applyLineGradientSegment(text, stops, colorLevel, startColumn, totalWidth) {
-  const visibleWidth = getVisibleWidth(text);
-  if (stops.length === 0 || colorLevel === "ansi16") {
-    return {
-      text,
-      nextColumn: startColumn + visibleWidth
-    };
-  }
-  if (totalWidth <= 1) {
-    return {
-      text,
-      nextColumn: startColumn + visibleWidth
-    };
-  }
-  const denominator = totalWidth - 1;
-  let output = "";
-  let column = startColumn;
-  let index = 0;
-  while (index < text.length) {
-    const escape = parseEscapeSequence(text, index);
-    if (escape) {
-      output += escape.sequence;
-      index = escape.nextIndex;
-      continue;
-    }
-    const cluster = consumeDisplayCluster(text, index);
-    if (!cluster) {
-      break;
-    }
-    output += gradientCodeAt(stops, column / denominator, colorLevel) + cluster.text;
-    column += getClusterWidth(cluster.text);
-    index = cluster.nextIndex;
-  }
-  return {
-    text: output,
-    nextColumn: column
-  };
-}
-function applyLineGradient(text, stops, colorLevel) {
-  const totalWidth = getVisibleWidth(text);
-  const result = applyLineGradientSegment(text, stops, colorLevel, 0, totalWidth);
-  if (result.text === text) {
-    return text;
-  }
-  return `${result.text}\x1B[39m`;
-}
-
-// src/utils/colors.ts
-function createColorMap() {
-  return [
-    { name: "black", displayName: "Black", isBackground: false, ansi16: source_default.black, ansi256: source_default.ansi256(16), truecolor: source_default.hex("#000000") },
-    { name: "red", displayName: "Red", isBackground: false, ansi16: source_default.red, ansi256: source_default.ansi256(160), truecolor: source_default.hex("#cc0000") },
-    { name: "green", displayName: "Green", isBackground: false, ansi16: source_default.green, ansi256: source_default.ansi256(70), truecolor: source_default.hex("#4e9a06") },
-    { name: "yellow", displayName: "Yellow", isBackground: false, ansi16: source_default.yellow, ansi256: source_default.ansi256(178), truecolor: source_default.hex("#c4a000") },
-    { name: "blue", displayName: "Blue", isBackground: false, ansi16: source_default.blue, ansi256: source_default.ansi256(26), truecolor: source_default.hex("#3465a4") },
-    { name: "magenta", displayName: "Magenta", isBackground: false, ansi16: source_default.magenta, ansi256: source_default.ansi256(96), truecolor: source_default.hex("#75507b") },
-    { name: "cyan", displayName: "Cyan", isBackground: false, ansi16: source_default.cyan, ansi256: source_default.ansi256(30), truecolor: source_default.hex("#06989a") },
-    { name: "white", displayName: "White", isBackground: false, ansi16: source_default.white, ansi256: source_default.ansi256(188), truecolor: source_default.hex("#d3d7cf") },
-    { name: "brightBlack", displayName: "Bright Black", isBackground: false, ansi16: source_default.blackBright, ansi256: source_default.ansi256(59), truecolor: source_default.hex("#555753") },
-    { name: "brightRed", displayName: "Bright Red", isBackground: false, ansi16: source_default.redBright, ansi256: source_default.ansi256(203), truecolor: source_default.hex("#ef2929") },
-    { name: "brightGreen", displayName: "Bright Green", isBackground: false, ansi16: source_default.greenBright, ansi256: source_default.ansi256(155), truecolor: source_default.hex("#8ae234") },
-    { name: "brightYellow", displayName: "Bright Yellow", isBackground: false, ansi16: source_default.yellowBright, ansi256: source_default.ansi256(227), truecolor: source_default.hex("#fce94f") },
-    { name: "brightBlue", displayName: "Bright Blue", isBackground: false, ansi16: source_default.blueBright, ansi256: source_default.ansi256(111), truecolor: source_default.hex("#729fcf") },
-    { name: "brightMagenta", displayName: "Bright Magenta", isBackground: false, ansi16: source_default.magentaBright, ansi256: source_default.ansi256(140), truecolor: source_default.hex("#ad7fa8") },
-    { name: "brightCyan", displayName: "Bright Cyan", isBackground: false, ansi16: source_default.cyanBright, ansi256: source_default.ansi256(80), truecolor: source_default.hex("#34e2e2") },
-    { name: "brightWhite", displayName: "Bright White", isBackground: false, ansi16: source_default.whiteBright, ansi256: source_default.ansi256(231), truecolor: source_default.hex("#eeeeec") },
-    { name: "bgBlack", displayName: "Black", isBackground: true, ansi16: source_default.bgBlack, ansi256: source_default.bgAnsi256(16), truecolor: source_default.bgHex("#000000") },
-    { name: "bgRed", displayName: "Red", isBackground: true, ansi16: source_default.bgRed, ansi256: source_default.bgAnsi256(160), truecolor: source_default.bgHex("#cc0000") },
-    { name: "bgGreen", displayName: "Green", isBackground: true, ansi16: source_default.bgGreen, ansi256: source_default.bgAnsi256(70), truecolor: source_default.bgHex("#4e9a06") },
-    { name: "bgYellow", displayName: "Yellow", isBackground: true, ansi16: source_default.bgYellow, ansi256: source_default.bgAnsi256(178), truecolor: source_default.bgHex("#c4a000") },
-    { name: "bgBlue", displayName: "Blue", isBackground: true, ansi16: source_default.bgBlue, ansi256: source_default.bgAnsi256(26), truecolor: source_default.bgHex("#3465a4") },
-    { name: "bgMagenta", displayName: "Magenta", isBackground: true, ansi16: source_default.bgMagenta, ansi256: source_default.bgAnsi256(96), truecolor: source_default.bgHex("#75507b") },
-    { name: "bgCyan", displayName: "Cyan", isBackground: true, ansi16: source_default.bgCyan, ansi256: source_default.bgAnsi256(30), truecolor: source_default.bgHex("#06989a") },
-    { name: "bgWhite", displayName: "White", isBackground: true, ansi16: source_default.bgWhite, ansi256: source_default.bgAnsi256(188), truecolor: source_default.bgHex("#d3d7cf") },
-    { name: "bgBrightBlack", displayName: "Bright Black", isBackground: true, ansi16: source_default.bgBlackBright, ansi256: source_default.bgAnsi256(59), truecolor: source_default.bgHex("#555753") },
-    { name: "bgBrightRed", displayName: "Bright Red", isBackground: true, ansi16: source_default.bgRedBright, ansi256: source_default.bgAnsi256(203), truecolor: source_default.bgHex("#ef2929") },
-    { name: "bgBrightGreen", displayName: "Bright Green", isBackground: true, ansi16: source_default.bgGreenBright, ansi256: source_default.bgAnsi256(155), truecolor: source_default.bgHex("#8ae234") },
-    { name: "bgBrightYellow", displayName: "Bright Yellow", isBackground: true, ansi16: source_default.bgYellowBright, ansi256: source_default.bgAnsi256(227), truecolor: source_default.bgHex("#fce94f") },
-    { name: "bgBrightBlue", displayName: "Bright Blue", isBackground: true, ansi16: source_default.bgBlueBright, ansi256: source_default.bgAnsi256(111), truecolor: source_default.bgHex("#729fcf") },
-    { name: "bgBrightMagenta", displayName: "Bright Magenta", isBackground: true, ansi16: source_default.bgMagentaBright, ansi256: source_default.bgAnsi256(140), truecolor: source_default.bgHex("#ad7fa8") },
-    { name: "bgBrightCyan", displayName: "Bright Cyan", isBackground: true, ansi16: source_default.bgCyanBright, ansi256: source_default.bgAnsi256(80), truecolor: source_default.bgHex("#34e2e2") },
-    { name: "bgBrightWhite", displayName: "Bright White", isBackground: true, ansi16: source_default.bgWhiteBright, ansi256: source_default.bgAnsi256(231), truecolor: source_default.bgHex("#eeeeec") }
-  ];
-}
-var COLOR_MAP = createColorMap();
-function updateColorMap() {
-  COLOR_MAP = createColorMap();
-}
-function bgToFg(colorName) {
-  if (!colorName)
-    return;
-  if (colorName.startsWith("ansi256:") || colorName.startsWith("hex:")) {
-    return colorName;
-  }
-  if (colorName.startsWith("bgBright")) {
-    const baseName = colorName.substring(8);
-    return "bright" + baseName.charAt(0).toUpperCase() + baseName.slice(1).toLowerCase();
-  } else if (colorName.startsWith("bg")) {
-    const baseName = colorName.substring(2);
-    return baseName.charAt(0).toLowerCase() + baseName.slice(1);
-  }
-  return colorName;
-}
-function getChalkColor(colorName, colorLevel = "ansi16", isBackground = false) {
-  if (!colorName)
-    return;
-  if (colorName.startsWith("ansi256:")) {
-    const code = parseInt(colorName.substring(8), 10);
-    if (!isNaN(code) && code >= 0 && code <= 255) {
-      return isBackground ? source_default.bgAnsi256(code) : source_default.ansi256(code);
-    }
-    return;
-  }
-  if (colorName.startsWith("hex:")) {
-    const hex = colorName.substring(4);
-    if (/^[0-9A-Fa-f]{6}$/.test(hex)) {
-      return isBackground ? source_default.bgHex("#" + hex) : source_default.hex("#" + hex);
-    }
-    return;
-  }
-  const colorEntry = COLOR_MAP.find((c) => c.name === colorName);
-  if (!colorEntry) {
-    return;
-  }
-  switch (colorLevel) {
-    case "ansi256":
-      return colorEntry.ansi256;
-    case "truecolor":
-      return colorEntry.truecolor;
-    case "ansi16":
-    default:
-      return colorEntry.ansi16;
-  }
-}
-function getColorHex(name) {
-  const entry = COLOR_MAP.find((c) => c.name === name && !c.isBackground);
-  if (!entry) {
-    return;
-  }
-  const level = source_default.level;
-  source_default.level = 3;
-  const rgb = /38;2;(\d+);(\d+);(\d+)/.exec(entry.truecolor("x"));
-  source_default.level = level;
-  return rgb ? "#" + rgb.slice(1).map((n) => Number(n).toString(16).padStart(2, "0")).join("") : undefined;
-}
-function applyParensDim(text, bold) {
-  const intensityReset = bold ? "\x1B[22;1m" : "\x1B[22m";
-  return text.replace(/\([^()]*\)/g, (span) => `\x1B[2m${span}${intensityReset}`);
-}
-function reopenOuterColors(text, fgCode, bgCode) {
-  let out = text;
-  if (fgCode) {
-    out = out.split("\x1B[39m").join("\x1B[39m" + fgCode);
-  }
-  if (bgCode) {
-    out = out.split("\x1B[49m").join("\x1B[49m" + bgCode);
-  }
-  return out;
-}
-function applyColors(text, foregroundColor, backgroundColor, bold, colorLevel = "ansi16", dim) {
-  const styledText = dim === "parens" ? applyParensDim(text, bold) : text;
-  if (!foregroundColor && !backgroundColor && !bold && dim !== true) {
-    return styledText;
-  }
-  let prefix = "";
-  let suffix = "";
-  let outerFg = "";
-  let outerBg = "";
-  if (bold) {
-    prefix += "\x1B[1m";
-  }
-  if (dim === true) {
-    prefix += "\x1B[2m";
-  }
-  if (bold || dim === true) {
-    suffix = "\x1B[22m" + suffix;
-  }
-  if (backgroundColor) {
-    const bgCode = getColorAnsiCode(backgroundColor, colorLevel, true);
-    if (bgCode) {
-      prefix += bgCode;
-      suffix = "\x1B[49m" + suffix;
-      outerBg = bgCode;
-    }
-  }
-  if (foregroundColor) {
-    const gradientStops = parseGradientSpec(foregroundColor);
-    if (gradientStops && colorLevel !== "ansi16") {
-      return prefix + applyGradientToText(styledText, gradientStops, colorLevel) + "\x1B[39m" + suffix;
-    }
-    const fgCode = getColorAnsiCode(foregroundColor, colorLevel, false);
-    if (fgCode) {
-      prefix += fgCode;
-      suffix = "\x1B[39m" + suffix;
-      outerFg = fgCode;
-    }
-  }
-  return prefix + reopenOuterColors(styledText, outerFg, outerBg) + suffix;
-}
-function getColorAnsiCode(colorName, colorLevel = "ansi16", isBackground = false) {
-  if (!colorName)
-    return "";
-  if (isGradientSpec(colorName)) {
-    const stops = parseGradientSpec(colorName);
-    const first = stops?.[0];
-    if (!first)
-      return "";
-    if (colorLevel === "ansi16") {
-      return "";
-    }
-    if (colorLevel === "ansi256") {
-      const code = rgbToAnsi256(first);
-      return isBackground ? `\x1B[48;5;${code}m` : `\x1B[38;5;${code}m`;
-    }
-    return isBackground ? `\x1B[48;2;${first.r};${first.g};${first.b}m` : `\x1B[38;2;${first.r};${first.g};${first.b}m`;
-  }
-  if (colorName.startsWith("ansi256:")) {
-    const code = parseInt(colorName.substring(8), 10);
-    if (!isNaN(code) && code >= 0 && code <= 255) {
-      return isBackground ? `\x1B[48;5;${code}m` : `\x1B[38;5;${code}m`;
-    }
-    return "";
-  }
-  if (colorName.startsWith("hex:")) {
-    const hex = colorName.substring(4);
-    if (/^[0-9A-Fa-f]{6}$/.test(hex)) {
-      const r = parseInt(hex.substring(0, 2), 16);
-      const g = parseInt(hex.substring(2, 4), 16);
-      const b = parseInt(hex.substring(4, 6), 16);
-      return isBackground ? `\x1B[48;2;${r};${g};${b}m` : `\x1B[38;2;${r};${g};${b}m`;
-    }
-    return "";
-  }
-  const colorEntry = COLOR_MAP.find((c) => c.name === colorName);
-  if (!colorEntry)
-    return "";
-  let chalkFn;
-  switch (colorLevel) {
-    case "ansi256":
-      chalkFn = colorEntry.ansi256;
-      break;
-    case "truecolor":
-      chalkFn = colorEntry.truecolor;
-      break;
-    default:
-      chalkFn = colorEntry.ansi16;
-      break;
-  }
-  const colored = chalkFn("TEST");
-  const escapeChar = "\x1B";
-  const ansiRegex = new RegExp(`^(${escapeChar.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\[[^m]+m)`);
-  const match = ansiRegex.exec(colored);
-  return match?.[1] ?? "";
-}
-function getColorDisplayName(colorName) {
-  const colorEntry = COLOR_MAP.find((c) => c.name === colorName);
-  return colorEntry?.displayName ?? colorName;
-}
-function getAvailableColorsForUI() {
-  return [
-    { name: "Default", value: "" },
-    ...COLOR_MAP.filter((c) => !c.isBackground).map((c) => ({ name: c.displayName, value: c.name }))
-  ];
-}
-function getAvailableBackgroundColorsForUI() {
-  return [
-    { name: "Default", value: "" },
-    ...COLOR_MAP.filter((c) => c.isBackground).map((c) => ({ name: c.displayName, value: c.name }))
-  ];
-}
-function getBackgroundColorsForPowerline() {
-  return COLOR_MAP.filter((c) => c.isBackground && c.name !== "bgBlack").map((c) => c.name);
-}
-var POWERLINE_THEMES = {
-  custom: {
-    name: "Custom",
-    description: "Uses individual widget background colors"
-  },
-  nord: {
-    name: "Nord",
-    description: "Arctic, north-bluish color palette",
-    1: {
-      fg: ["black", "brightWhite", "brightWhite", "black", "black"],
-      bg: ["bgBrightCyan", "bgBrightBlack", "bgBlue", "bgBrightYellow", "bgBrightGreen"]
-    },
-    2: {
-      fg: ["ansi256:16", "ansi256:254", "ansi256:231", "ansi256:231", "ansi256:16"],
-      bg: ["ansi256:73", "ansi256:239", "ansi256:25", "ansi256:96", "ansi256:152"]
-    },
-    3: {
-      fg: ["hex:2E3440", "hex:D8DEE9", "hex:FDF6E3", "hex:2E3440", "hex:2E3440"],
-      bg: ["hex:88C0D0", "hex:4C566A", "hex:5E81AC", "hex:B48EAD", "hex:A3BE8C"]
-    }
-  },
-  "nord-aurora": {
-    name: "Nord Aurora",
-    description: "Nord theme with aurora colors",
-    1: {
-      fg: ["brightWhite", "black", "black", "black", "black"],
-      bg: ["bgRed", "bgBrightYellow", "bgBrightBlue", "bgGreen", "bgBrightMagenta"]
-    },
-    2: {
-      fg: ["ansi256:231", "ansi256:16", "ansi256:231", "ansi256:16", "ansi256:16"],
-      bg: ["ansi256:131", "ansi256:220", "ansi256:68", "ansi256:108", "ansi256:176"]
-    },
-    3: {
-      fg: ["hex:ECEFF4", "hex:2E3440", "hex:FDF6E3", "hex:2E3440", "hex:2E3440"],
-      bg: ["hex:BF616A", "hex:EBCB8B", "hex:5E81AC", "hex:A3BE8C", "hex:B48EAD"]
-    }
-  },
-  monokai: {
-    name: "Monokai",
-    description: "Dark background with vibrant colors",
-    1: {
-      fg: ["black", "brightWhite", "black", "white", "black"],
-      bg: ["bgBrightGreen", "bgBrightBlack", "bgBrightYellow", "bgMagenta", "bgBrightCyan"]
-    },
-    2: {
-      fg: ["ansi256:235", "ansi256:255", "ansi256:235", "ansi256:16", "ansi256:235"],
-      bg: ["ansi256:148", "ansi256:238", "ansi256:186", "ansi256:141", "ansi256:81"]
-    },
-    3: {
-      fg: ["hex:272822", "hex:F8F8F2", "hex:272822", "hex:272822", "hex:272822"],
-      bg: ["hex:A6E22E", "hex:49483E", "hex:E6DB74", "hex:AE81FF", "hex:66D9EF"]
-    }
-  },
-  solarized: {
-    name: "Solarized",
-    description: "Precision colors for readability",
-    1: {
-      fg: ["brightWhite", "black", "brightWhite", "black", "black"],
-      bg: ["bgBlue", "bgBrightYellow", "bgBrightBlack", "bgCyan", "bgBrightWhite"]
-    },
-    2: {
-      fg: ["ansi256:231", "ansi256:234", "ansi256:254", "ansi256:16", "ansi256:234"],
-      bg: ["ansi256:33", "ansi256:136", "ansi256:240", "ansi256:37", "ansi256:254"]
-    },
-    3: {
-      fg: ["hex:073642", "hex:073642", "hex:FDF6E3", "hex:073642", "hex:073642"],
-      bg: ["hex:268BD2", "hex:B58900", "hex:586E75", "hex:2AA198", "hex:EEE8D5"]
-    }
-  },
-  minimal: {
-    name: "Minimal",
-    description: "Clean monochrome theme",
-    1: {
-      fg: ["brightWhite", "black", "white", "black", "black"],
-      bg: ["bgBrightBlack", "bgBrightWhite", "bgBlack", "bgWhite", "bgBrightWhite"]
-    },
-    2: {
-      fg: ["ansi256:255", "ansi256:232", "ansi256:255", "ansi256:232", "ansi256:252"],
-      bg: ["ansi256:240", "ansi256:251", "ansi256:233", "ansi256:248", "ansi256:236"]
-    },
-    3: {
-      fg: ["hex:FFFFFF", "hex:1C1C1C", "hex:FFFFFF", "hex:1C1C1C", "hex:E4E4E4"],
-      bg: ["hex:585858", "hex:D0D0D0", "hex:1A1A1A", "hex:A8A8A8", "hex:303030"]
-    }
-  },
-  dracula: {
-    name: "Dracula",
-    description: "Dark theme with purple accents",
-    1: {
-      fg: ["brightWhite", "black", "brightWhite", "black", "white"],
-      bg: ["bgMagenta", "bgBrightWhite", "bgRed", "bgBrightCyan", "bgBrightBlack"]
-    },
-    2: {
-      fg: ["ansi256:235", "ansi256:235", "ansi256:235", "ansi256:235", "ansi256:231"],
-      bg: ["ansi256:141", "ansi256:253", "ansi256:204", "ansi256:117", "ansi256:236"]
-    },
-    3: {
-      fg: ["hex:282A36", "hex:282A36", "hex:282A36", "hex:282A36", "hex:F8F8F2"],
-      bg: ["hex:BD93F9", "hex:F8F8F2", "hex:FF5555", "hex:8BE9FD", "hex:44475A"]
-    }
-  },
-  catppuccin: {
-    name: "Catppuccin",
-    description: "Soothing pastel theme",
-    1: {
-      fg: ["black", "brightWhite", "black", "brightWhite", "black"],
-      bg: ["bgBrightMagenta", "bgBrightBlack", "bgBrightGreen", "bgBlue", "bgBrightYellow"]
-    },
-    2: {
-      fg: ["ansi256:235", "ansi256:255", "ansi256:235", "ansi256:235", "ansi256:235"],
-      bg: ["ansi256:176", "ansi256:238", "ansi256:150", "ansi256:210", "ansi256:111"]
-    },
-    3: {
-      fg: ["hex:1E1E2E", "hex:CDD6F4", "hex:1E1E2E", "hex:1E1E2E", "hex:CDD6F4"],
-      bg: ["hex:CBA6F7", "hex:45475A", "hex:A6E3A1", "hex:F38BA8", "hex:585B70"]
-    }
-  },
-  gruvbox: {
-    name: "Gruvbox",
-    description: "Retro groove color scheme",
-    1: {
-      fg: ["brightWhite", "black", "black", "brightWhite", "black"],
-      bg: ["bgRed", "bgBrightYellow", "bgBrightWhite", "bgBlue", "bgBrightGreen"]
-    },
-    2: {
-      fg: ["ansi256:16", "ansi256:235", "ansi256:235", "ansi256:16", "ansi256:235"],
-      bg: ["ansi256:167", "ansi256:214", "ansi256:246", "ansi256:109", "ansi256:142"]
-    },
-    3: {
-      fg: ["hex:EBDBB2", "hex:282828", "hex:282828", "hex:FDF6E3", "hex:282828"],
-      bg: ["hex:CC241D", "hex:FABD2F", "hex:A89984", "hex:458588", "hex:98971A"]
-    }
-  },
-  onedark: {
-    name: "One Dark",
-    description: "Atom-inspired dark theme",
-    1: {
-      fg: ["black", "brightWhite", "black", "brightWhite", "black"],
-      bg: ["bgBrightBlue", "bgBrightBlack", "bgBrightGreen", "bgRed", "bgBrightYellow"]
-    },
-    2: {
-      fg: ["ansi256:235", "ansi256:251", "ansi256:235", "ansi256:16", "ansi256:235"],
-      bg: ["ansi256:75", "ansi256:237", "ansi256:114", "ansi256:204", "ansi256:180"]
-    },
-    3: {
-      fg: ["hex:282C34", "hex:ABB2BF", "hex:282C34", "hex:282C34", "hex:282C34"],
-      bg: ["hex:61AFEF", "hex:3E4452", "hex:98C379", "hex:E06C75", "hex:E5C07B"]
-    }
-  },
-  tokyonight: {
-    name: "Tokyo Night",
-    description: "Clean, dark theme inspired by Tokyo nightlife",
-    1: {
-      fg: ["brightWhite", "black", "brightWhite", "black", "black"],
-      bg: ["bgBlue", "bgBrightWhite", "bgMagenta", "bgBrightYellow", "bgBrightCyan"]
-    },
-    2: {
-      fg: ["ansi256:16", "ansi256:234", "ansi256:16", "ansi256:234", "ansi256:234"],
-      bg: ["ansi256:111", "ansi256:248", "ansi256:176", "ansi256:221", "ansi256:80"]
-    },
-    3: {
-      fg: ["hex:1A1B26", "hex:1A1B26", "hex:1A1B26", "hex:1A1B26", "hex:1A1B26"],
-      bg: ["hex:7AA2F7", "hex:D5D6DB", "hex:BB9AF7", "hex:E0AF68", "hex:7DCFFF"]
-    }
-  }
-};
-function getPowerlineThemes() {
-  return Object.keys(POWERLINE_THEMES);
-}
-function getPowerlineTheme(name) {
-  return POWERLINE_THEMES[name];
-}
-function getDefaultPowerlineTheme() {
-  return "nord-aurora";
-}
-
-// src/utils/claude-service-status.ts
-import * as fs from "fs";
-import * as https from "https";
-
-// node_modules/https-proxy-agent/dist/index.js
-var import_debug2 = __toESM(require_src(), 1);
-import * as net2 from "net";
-import * as tls from "tls";
-import assert from "assert";
-
-// node_modules/agent-base/dist/index.js
-import * as net from "net";
-import * as http from "http";
-import { Agent as HttpsAgent } from "https";
-var INTERNAL = Symbol("AgentBaseInternalState");
-
-class Agent2 extends http.Agent {
-  constructor(opts) {
-    super(opts);
-    this[INTERNAL] = {};
-  }
-  isSecureEndpoint(options) {
-    if (options) {
-      if (typeof options.secureEndpoint === "boolean") {
-        return options.secureEndpoint;
-      }
-      if (typeof options.protocol === "string") {
-        return options.protocol === "https:";
-      }
-    }
-    const { stack } = new Error;
-    if (typeof stack !== "string")
-      return false;
-    return stack.split(`
-`).some((l) => l.indexOf("(https.js:") !== -1 || l.indexOf("node:https:") !== -1);
-  }
-  incrementSockets(name) {
-    if (this.maxSockets === Infinity && this.maxTotalSockets === Infinity) {
-      return null;
-    }
-    if (!this.sockets[name]) {
-      this.sockets[name] = [];
-    }
-    const fakeSocket = new net.Socket({ writable: false });
-    this.sockets[name].push(fakeSocket);
-    this.totalSocketCount++;
-    return fakeSocket;
-  }
-  decrementSockets(name, socket) {
-    if (!this.sockets[name] || socket === null) {
-      return;
-    }
-    const sockets = this.sockets[name];
-    const index = sockets.indexOf(socket);
-    if (index !== -1) {
-      sockets.splice(index, 1);
-      this.totalSocketCount--;
-      if (sockets.length === 0) {
-        delete this.sockets[name];
-      }
-    }
-  }
-  getName(options) {
-    const secureEndpoint = this.isSecureEndpoint(options);
-    if (secureEndpoint) {
-      return HttpsAgent.prototype.getName.call(this, options);
-    }
-    return super.getName(options);
-  }
-  createSocket(req, options, cb) {
-    const connectOpts = {
-      ...options,
-      secureEndpoint: this.isSecureEndpoint(options)
-    };
-    const name = this.getName(connectOpts);
-    const fakeSocket = this.incrementSockets(name);
-    Promise.resolve().then(() => this.connect(req, connectOpts)).then((socket) => {
-      this.decrementSockets(name, fakeSocket);
-      if (socket instanceof http.Agent) {
-        try {
-          return socket.addRequest(req, connectOpts);
-        } catch (err) {
-          return cb(err);
-        }
-      }
-      this[INTERNAL].currentSocket = socket;
-      super.createSocket(req, options, cb);
-    }, (err) => {
-      this.decrementSockets(name, fakeSocket);
-      cb(err);
-    });
-  }
-  createConnection() {
-    const socket = this[INTERNAL].currentSocket;
-    this[INTERNAL].currentSocket = undefined;
-    if (!socket) {
-      throw new Error("No socket was returned in the `connect()` function");
-    }
-    return socket;
-  }
-  get defaultPort() {
-    return this[INTERNAL].defaultPort ?? (this.protocol === "https:" ? 443 : 80);
-  }
-  set defaultPort(v) {
-    if (this[INTERNAL]) {
-      this[INTERNAL].defaultPort = v;
-    }
-  }
-  get protocol() {
-    return this[INTERNAL].protocol ?? (this.isSecureEndpoint() ? "https:" : "http:");
-  }
-  set protocol(v) {
-    if (this[INTERNAL]) {
-      this[INTERNAL].protocol = v;
-    }
-  }
-}
-
-// node_modules/https-proxy-agent/dist/index.js
-import { URL as URL2 } from "url";
-
-// node_modules/https-proxy-agent/dist/parse-proxy-response.js
-var import_debug = __toESM(require_src(), 1);
-var debug = import_debug.default("https-proxy-agent:parse-proxy-response");
-function parseProxyResponse(socket) {
-  return new Promise((resolve, reject) => {
-    let buffersLength = 0;
-    const buffers = [];
-    function read() {
-      const b = socket.read();
-      if (b)
-        ondata(b);
-      else
-        socket.once("readable", read);
-    }
-    function cleanup() {
-      socket.removeListener("end", onend);
-      socket.removeListener("error", onerror);
-      socket.removeListener("readable", read);
-    }
-    function onend() {
-      cleanup();
-      debug("onend");
-      reject(new Error("Proxy connection ended before receiving CONNECT response"));
-    }
-    function onerror(err) {
-      cleanup();
-      debug("onerror %o", err);
-      reject(err);
-    }
-    function ondata(b) {
-      buffers.push(b);
-      buffersLength += b.length;
-      const buffered = Buffer.concat(buffers, buffersLength);
-      const endOfHeaders = buffered.indexOf(`\r
-\r
-`);
-      if (endOfHeaders === -1) {
-        debug("have not received end of HTTP headers yet...");
-        read();
-        return;
-      }
-      const headerParts = buffered.slice(0, endOfHeaders).toString("ascii").split(`\r
-`);
-      const firstLine = headerParts.shift();
-      if (!firstLine) {
-        socket.destroy();
-        return reject(new Error("No header received from proxy CONNECT response"));
-      }
-      const firstLineParts = firstLine.split(" ");
-      const statusCode = +firstLineParts[1];
-      const statusText = firstLineParts.slice(2).join(" ");
-      const headers = {};
-      for (const header of headerParts) {
-        if (!header)
-          continue;
-        const firstColon = header.indexOf(":");
-        if (firstColon === -1) {
-          socket.destroy();
-          return reject(new Error(`Invalid header from proxy CONNECT response: "${header}"`));
-        }
-        const key = header.slice(0, firstColon).toLowerCase();
-        const value = header.slice(firstColon + 1).trimStart();
-        const current = headers[key];
-        if (typeof current === "string") {
-          headers[key] = [current, value];
-        } else if (Array.isArray(current)) {
-          current.push(value);
-        } else {
-          headers[key] = value;
-        }
-      }
-      debug("got proxy server response: %o %o", firstLine, headers);
-      cleanup();
-      resolve({
-        connect: {
-          statusCode,
-          statusText,
-          headers
-        },
-        buffered
-      });
-    }
-    socket.on("error", onerror);
-    socket.on("end", onend);
-    read();
-  });
-}
-
-// node_modules/https-proxy-agent/dist/index.js
-var debug2 = import_debug2.default("https-proxy-agent");
-var setServernameFromNonIpHost = (options) => {
-  if (options.servername === undefined && options.host && !net2.isIP(options.host)) {
-    return {
-      ...options,
-      servername: options.host
-    };
-  }
-  return options;
-};
-
-class HttpsProxyAgent extends Agent2 {
-  constructor(proxy, opts) {
-    super(opts);
-    this.options = { path: undefined };
-    this.proxy = typeof proxy === "string" ? new URL2(proxy) : proxy;
-    this.proxyHeaders = opts?.headers ?? {};
-    debug2("Creating new HttpsProxyAgent instance: %o", this.proxy.href);
-    const host = (this.proxy.hostname || this.proxy.host).replace(/^\[|\]$/g, "");
-    const port = this.proxy.port ? parseInt(this.proxy.port, 10) : this.proxy.protocol === "https:" ? 443 : 80;
-    this.connectOpts = {
-      ALPNProtocols: ["http/1.1"],
-      ...opts ? omit(opts, "headers") : null,
-      host,
-      port
-    };
-  }
-  async connect(req, opts) {
-    const { proxy } = this;
-    if (!opts.host) {
-      throw new TypeError('No "host" provided');
-    }
-    let socket;
-    if (proxy.protocol === "https:") {
-      debug2("Creating `tls.Socket`: %o", this.connectOpts);
-      socket = tls.connect(setServernameFromNonIpHost(this.connectOpts));
-    } else {
-      debug2("Creating `net.Socket`: %o", this.connectOpts);
-      socket = net2.connect(this.connectOpts);
-    }
-    const headers = typeof this.proxyHeaders === "function" ? this.proxyHeaders() : { ...this.proxyHeaders };
-    const host = net2.isIPv6(opts.host) ? `[${opts.host}]` : opts.host;
-    let payload = `CONNECT ${host}:${opts.port} HTTP/1.1\r
-`;
-    if (proxy.username || proxy.password) {
-      const auth = `${decodeURIComponent(proxy.username)}:${decodeURIComponent(proxy.password)}`;
-      headers["Proxy-Authorization"] = `Basic ${Buffer.from(auth).toString("base64")}`;
-    }
-    headers.Host = `${host}:${opts.port}`;
-    if (!headers["Proxy-Connection"]) {
-      headers["Proxy-Connection"] = this.keepAlive ? "Keep-Alive" : "close";
-    }
-    for (const name of Object.keys(headers)) {
-      payload += `${name}: ${headers[name]}\r
-`;
-    }
-    const proxyResponsePromise = parseProxyResponse(socket);
-    socket.write(`${payload}\r
-`);
-    const { connect: connect3, buffered } = await proxyResponsePromise;
-    req.emit("proxyConnect", connect3);
-    this.emit("proxyConnect", connect3, req);
-    if (connect3.statusCode === 200) {
-      req.once("socket", resume);
-      if (opts.secureEndpoint) {
-        debug2("Upgrading socket connection to TLS");
-        return tls.connect({
-          ...omit(setServernameFromNonIpHost(opts), "host", "path", "port"),
-          socket
-        });
-      }
-      return socket;
-    }
-    socket.destroy();
-    const fakeSocket = new net2.Socket({ writable: false });
-    fakeSocket.readable = true;
-    req.once("socket", (s) => {
-      debug2("Replaying proxy buffer for failed request");
-      assert(s.listenerCount("data") > 0);
-      s.push(buffered);
-      s.push(null);
-    });
-    return fakeSocket;
-  }
-}
-HttpsProxyAgent.protocols = ["http", "https"];
-function resume(socket) {
-  socket.resume();
-}
-function omit(obj, ...keys) {
-  const ret = {};
-  let key;
-  for (key in obj) {
-    if (!keys.includes(key)) {
-      ret[key] = obj[key];
-    }
-  }
-  return ret;
-}
-
-// src/utils/claude-service-status.ts
-import * as os2 from "os";
-import * as path from "path";
-
 // node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
   const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -16075,7 +14518,7 @@ function pick(schema, mask) {
   });
   return clone(schema, def);
 }
-function omit2(schema, mask) {
+function omit(schema, mask) {
   const currDef = schema._zod.def;
   const checks = currDef.checks;
   const hasChecks = checks && checks.length > 0;
@@ -21256,7 +19699,7 @@ var ZodObject = /* @__PURE__ */ $constructor("ZodObject", (inst, def) => {
     return pick(this, mask);
   },
   omit(mask) {
-    return omit2(this, mask);
+    return omit(this, mask);
   },
   partial(...args) {
     return partial(ZodOptional, this, args[0]);
@@ -21594,6 +20037,1563 @@ function preprocess(fn, schema) {
     out: schema
   });
 }
+// node_modules/ansi-regex/index.js
+function ansiRegex({ onlyFirst = false } = {}) {
+  const ST = "(?:\\u0007|\\u001B\\u005C|\\u009C)";
+  const osc = `(?:\\u001B\\][\\s\\S]*?${ST})`;
+  const csi = "[\\u001B\\u009B][[\\]()#;?]*(?:\\d{1,4}(?:[;:]\\d{0,4})*)?[\\dA-PR-TZcf-nq-uy=><~]";
+  const pattern = `${osc}|${csi}`;
+  return new RegExp(pattern, onlyFirst ? undefined : "g");
+}
+
+// node_modules/strip-ansi/index.js
+var regex = ansiRegex();
+function stripAnsi(string) {
+  if (typeof string !== "string") {
+    throw new TypeError(`Expected a \`string\`, got \`${typeof string}\``);
+  }
+  if (!string.includes("\x1B") && !string.includes("")) {
+    return string;
+  }
+  return string.replace(regex, "");
+}
+
+// node_modules/get-east-asian-width/lookup-data.js
+var ambiguousRanges = [161, 161, 164, 164, 167, 168, 170, 170, 173, 174, 176, 180, 182, 186, 188, 191, 198, 198, 208, 208, 215, 216, 222, 225, 230, 230, 232, 234, 236, 237, 240, 240, 242, 243, 247, 250, 252, 252, 254, 254, 257, 257, 273, 273, 275, 275, 283, 283, 294, 295, 299, 299, 305, 307, 312, 312, 319, 322, 324, 324, 328, 331, 333, 333, 338, 339, 358, 359, 363, 363, 462, 462, 464, 464, 466, 466, 468, 468, 470, 470, 472, 472, 474, 474, 476, 476, 593, 593, 609, 609, 708, 708, 711, 711, 713, 715, 717, 717, 720, 720, 728, 731, 733, 733, 735, 735, 768, 879, 913, 929, 931, 937, 945, 961, 963, 969, 1025, 1025, 1040, 1103, 1105, 1105, 8208, 8208, 8211, 8214, 8216, 8217, 8220, 8221, 8224, 8226, 8228, 8231, 8240, 8240, 8242, 8243, 8245, 8245, 8251, 8251, 8254, 8254, 8308, 8308, 8319, 8319, 8321, 8324, 8364, 8364, 8451, 8451, 8453, 8453, 8457, 8457, 8467, 8467, 8470, 8470, 8481, 8482, 8486, 8486, 8491, 8491, 8531, 8532, 8539, 8542, 8544, 8555, 8560, 8569, 8585, 8585, 8592, 8601, 8632, 8633, 8658, 8658, 8660, 8660, 8679, 8679, 8704, 8704, 8706, 8707, 8711, 8712, 8715, 8715, 8719, 8719, 8721, 8721, 8725, 8725, 8730, 8730, 8733, 8736, 8739, 8739, 8741, 8741, 8743, 8748, 8750, 8750, 8756, 8759, 8764, 8765, 8776, 8776, 8780, 8780, 8786, 8786, 8800, 8801, 8804, 8807, 8810, 8811, 8814, 8815, 8834, 8835, 8838, 8839, 8853, 8853, 8857, 8857, 8869, 8869, 8895, 8895, 8978, 8978, 9312, 9449, 9451, 9547, 9552, 9587, 9600, 9615, 9618, 9621, 9632, 9633, 9635, 9641, 9650, 9651, 9654, 9655, 9660, 9661, 9664, 9665, 9670, 9672, 9675, 9675, 9678, 9681, 9698, 9701, 9711, 9711, 9733, 9734, 9737, 9737, 9742, 9743, 9756, 9756, 9758, 9758, 9792, 9792, 9794, 9794, 9824, 9825, 9827, 9829, 9831, 9834, 9836, 9837, 9839, 9839, 9886, 9887, 9919, 9919, 9926, 9933, 9935, 9939, 9941, 9953, 9955, 9955, 9960, 9961, 9963, 9969, 9972, 9972, 9974, 9977, 9979, 9980, 9982, 9983, 10045, 10045, 10102, 10111, 11094, 11097, 12872, 12879, 57344, 63743, 65024, 65039, 65533, 65533, 127232, 127242, 127248, 127277, 127280, 127337, 127344, 127373, 127375, 127376, 127387, 127404, 917760, 917999, 983040, 1048573, 1048576, 1114109];
+var fullwidthRanges = [12288, 12288, 65281, 65376, 65504, 65510];
+var halfwidthRanges = [8361, 8361, 65377, 65470, 65474, 65479, 65482, 65487, 65490, 65495, 65498, 65500, 65512, 65518];
+var narrowRanges = [32, 126, 162, 163, 165, 166, 172, 172, 175, 175, 10214, 10221, 10629, 10630];
+var wideRanges = [4352, 4447, 8986, 8987, 9001, 9002, 9193, 9196, 9200, 9200, 9203, 9203, 9725, 9726, 9748, 9749, 9776, 9783, 9800, 9811, 9855, 9855, 9866, 9871, 9875, 9875, 9889, 9889, 9898, 9899, 9917, 9918, 9924, 9925, 9934, 9934, 9940, 9940, 9962, 9962, 9970, 9971, 9973, 9973, 9978, 9978, 9981, 9981, 9989, 9989, 9994, 9995, 10024, 10024, 10060, 10060, 10062, 10062, 10067, 10069, 10071, 10071, 10133, 10135, 10160, 10160, 10175, 10175, 11035, 11036, 11088, 11088, 11093, 11093, 11904, 11929, 11931, 12019, 12032, 12245, 12272, 12287, 12289, 12350, 12353, 12438, 12441, 12543, 12549, 12591, 12593, 12686, 12688, 12773, 12783, 12830, 12832, 12871, 12880, 42124, 42128, 42182, 43360, 43388, 44032, 55203, 63744, 64255, 65040, 65049, 65072, 65106, 65108, 65126, 65128, 65131, 94176, 94180, 94192, 94198, 94208, 101589, 101631, 101662, 101760, 101874, 110576, 110579, 110581, 110587, 110589, 110590, 110592, 110882, 110898, 110898, 110928, 110930, 110933, 110933, 110948, 110951, 110960, 111355, 119552, 119638, 119648, 119670, 126980, 126980, 127183, 127183, 127374, 127374, 127377, 127386, 127488, 127490, 127504, 127547, 127552, 127560, 127568, 127569, 127584, 127589, 127744, 127776, 127789, 127797, 127799, 127868, 127870, 127891, 127904, 127946, 127951, 127955, 127968, 127984, 127988, 127988, 127992, 128062, 128064, 128064, 128066, 128252, 128255, 128317, 128331, 128334, 128336, 128359, 128378, 128378, 128405, 128406, 128420, 128420, 128507, 128591, 128640, 128709, 128716, 128716, 128720, 128722, 128725, 128728, 128732, 128735, 128747, 128748, 128756, 128764, 128992, 129003, 129008, 129008, 129292, 129338, 129340, 129349, 129351, 129535, 129648, 129660, 129664, 129674, 129678, 129734, 129736, 129736, 129741, 129756, 129759, 129770, 129775, 129784, 131072, 196605, 196608, 262141];
+
+// node_modules/get-east-asian-width/utilities.js
+var isInRange = (ranges, codePoint) => {
+  let low = 0;
+  let high = Math.floor(ranges.length / 2) - 1;
+  while (low <= high) {
+    const mid = Math.floor((low + high) / 2);
+    const i = mid * 2;
+    if (codePoint < ranges[i]) {
+      high = mid - 1;
+    } else if (codePoint > ranges[i + 1]) {
+      low = mid + 1;
+    } else {
+      return true;
+    }
+  }
+  return false;
+};
+
+// node_modules/get-east-asian-width/lookup.js
+var minimumAmbiguousCodePoint = ambiguousRanges[0];
+var maximumAmbiguousCodePoint = ambiguousRanges.at(-1);
+var minimumFullWidthCodePoint = fullwidthRanges[0];
+var maximumFullWidthCodePoint = fullwidthRanges.at(-1);
+var minimumHalfWidthCodePoint = halfwidthRanges[0];
+var maximumHalfWidthCodePoint = halfwidthRanges.at(-1);
+var minimumNarrowCodePoint = narrowRanges[0];
+var maximumNarrowCodePoint = narrowRanges.at(-1);
+var minimumWideCodePoint = wideRanges[0];
+var maximumWideCodePoint = wideRanges.at(-1);
+var commonCjkCodePoint = 19968;
+var [wideFastPathStart, wideFastPathEnd] = findWideFastPathRange(wideRanges);
+function findWideFastPathRange(ranges) {
+  let fastPathStart = ranges[0];
+  let fastPathEnd = ranges[1];
+  for (let index = 0;index < ranges.length; index += 2) {
+    const start = ranges[index];
+    const end = ranges[index + 1];
+    if (commonCjkCodePoint >= start && commonCjkCodePoint <= end) {
+      return [start, end];
+    }
+    if (end - start > fastPathEnd - fastPathStart) {
+      fastPathStart = start;
+      fastPathEnd = end;
+    }
+  }
+  return [fastPathStart, fastPathEnd];
+}
+var isAmbiguous = (codePoint) => {
+  if (codePoint < minimumAmbiguousCodePoint || codePoint > maximumAmbiguousCodePoint) {
+    return false;
+  }
+  return isInRange(ambiguousRanges, codePoint);
+};
+var isFullWidth = (codePoint) => {
+  if (codePoint < minimumFullWidthCodePoint || codePoint > maximumFullWidthCodePoint) {
+    return false;
+  }
+  return isInRange(fullwidthRanges, codePoint);
+};
+var isWide = (codePoint) => {
+  if (codePoint >= wideFastPathStart && codePoint <= wideFastPathEnd) {
+    return true;
+  }
+  if (codePoint < minimumWideCodePoint || codePoint > maximumWideCodePoint) {
+    return false;
+  }
+  return isInRange(wideRanges, codePoint);
+};
+
+// node_modules/get-east-asian-width/index.js
+function validate(codePoint) {
+  if (!Number.isSafeInteger(codePoint)) {
+    throw new TypeError(`Expected a code point, got \`${typeof codePoint}\`.`);
+  }
+}
+function eastAsianWidth(codePoint, { ambiguousAsWide = false } = {}) {
+  validate(codePoint);
+  if (isFullWidth(codePoint) || isWide(codePoint) || ambiguousAsWide && isAmbiguous(codePoint)) {
+    return 2;
+  }
+  return 1;
+}
+
+// node_modules/string-width/index.js
+var import_emoji_regex = __toESM(require_emoji_regex(), 1);
+var segmenter = new Intl.Segmenter;
+var defaultIgnorableCodePointRegex = /^\p{Default_Ignorable_Code_Point}$/u;
+function stringWidth(string, options = {}) {
+  if (typeof string !== "string" || string.length === 0) {
+    return 0;
+  }
+  const {
+    ambiguousIsNarrow = true,
+    countAnsiEscapeCodes = false
+  } = options;
+  if (!countAnsiEscapeCodes) {
+    string = stripAnsi(string);
+  }
+  if (string.length === 0) {
+    return 0;
+  }
+  let width = 0;
+  const eastAsianWidthOptions = { ambiguousAsWide: !ambiguousIsNarrow };
+  for (const { segment: character } of segmenter.segment(string)) {
+    const codePoint = character.codePointAt(0);
+    if (codePoint <= 31 || codePoint >= 127 && codePoint <= 159) {
+      continue;
+    }
+    if (codePoint >= 8203 && codePoint <= 8207 || codePoint === 65279) {
+      continue;
+    }
+    if (codePoint >= 768 && codePoint <= 879 || codePoint >= 6832 && codePoint <= 6911 || codePoint >= 7616 && codePoint <= 7679 || codePoint >= 8400 && codePoint <= 8447 || codePoint >= 65056 && codePoint <= 65071) {
+      continue;
+    }
+    if (codePoint >= 55296 && codePoint <= 57343) {
+      continue;
+    }
+    if (codePoint >= 65024 && codePoint <= 65039) {
+      continue;
+    }
+    if (defaultIgnorableCodePointRegex.test(character)) {
+      continue;
+    }
+    if (import_emoji_regex.default().test(character)) {
+      width += 2;
+      continue;
+    }
+    width += eastAsianWidth(codePoint, eastAsianWidthOptions);
+  }
+  return width;
+}
+
+// src/utils/gradient.ts
+var GRADIENT_PREFIX = "gradient:";
+var HEX_PATTERN = /^[0-9A-Fa-f]{6}$/;
+var ESC = "\x1B";
+var BEL = "\x07";
+var C1_CSI = "";
+var C1_OSC = "";
+var ST = "";
+var GRADIENT_PRESETS = {
+  atlas: ["#feac5e", "#c779d0", "#4bc0c8"],
+  cristal: ["#bdfff3", "#4ac29a"],
+  teen: ["#77a1d3", "#79cbca", "#e684ae"],
+  mind: ["#473b7b", "#3584a7", "#30d2be"],
+  morning: ["#ff5f6d", "#ffc371"],
+  vice: ["#5ee7df", "#b490ca"],
+  passion: ["#f43b47", "#453a94"],
+  fruit: ["#ff4e50", "#f9d423"],
+  instagram: ["#833ab4", "#fd1d1d", "#fcb045"],
+  retro: ["#3f51b1", "#5a55ae", "#7b5fac", "#8f6aae", "#a86aa4", "#cc6b8e", "#f18271", "#f3a469", "#f7c978"],
+  summer: ["#fdbb2d", "#22c1c3"],
+  rainbow: ["#ff0000", "#ffff00", "#00ff00", "#00ffff", "#0000ff", "#ff00ff", "#ff0000"],
+  pastel: ["#aee9d8", "#cdeeb0", "#f6f0a8", "#f7c8a8", "#f3aecb", "#c3b6f0", "#aee9d8"]
+};
+var GRADIENT_PRESET_NAMES = Object.keys(GRADIENT_PRESETS);
+function isGradientSpec(value) {
+  return value?.startsWith(GRADIENT_PREFIX) ?? false;
+}
+function parseGradientSpec(value) {
+  if (!value?.startsWith(GRADIENT_PREFIX)) {
+    return null;
+  }
+  const body = value.slice(GRADIENT_PREFIX.length).trim();
+  if (!body) {
+    return null;
+  }
+  const preset = GRADIENT_PRESETS[body.toLowerCase()];
+  const rawStops = preset ?? body.split(body.includes(",") ? "," : "-");
+  const stops = rawStops.map((stop) => stop.trim()).filter((stop) => stop.length > 0).map(resolveStopToRgb).filter((rgb) => rgb !== null);
+  return stops.length >= 2 ? stops : null;
+}
+function hexToRgb(hex) {
+  if (!HEX_PATTERN.test(hex)) {
+    return null;
+  }
+  return {
+    r: parseInt(hex.slice(0, 2), 16),
+    g: parseInt(hex.slice(2, 4), 16),
+    b: parseInt(hex.slice(4, 6), 16)
+  };
+}
+function resolveStopToRgb(stop) {
+  if (stop.startsWith("hex:")) {
+    return hexToRgb(stop.slice(4));
+  }
+  if (stop.startsWith("#")) {
+    return hexToRgb(stop.slice(1));
+  }
+  return hexToRgb(stop);
+}
+function srgbToLinear(channel) {
+  const normalized = channel / 255;
+  return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+}
+function linearToSrgb(channel) {
+  const value = channel <= 0.0031308 ? 12.92 * channel : 1.055 * channel ** (1 / 2.4) - 0.055;
+  return Math.round(Math.min(1, Math.max(0, value)) * 255);
+}
+function rgbToOklab(rgb) {
+  const lr = srgbToLinear(rgb.r);
+  const lg = srgbToLinear(rgb.g);
+  const lb = srgbToLinear(rgb.b);
+  const l = 0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb;
+  const m = 0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb;
+  const s = 0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb;
+  const lCbrt = Math.cbrt(l);
+  const mCbrt = Math.cbrt(m);
+  const sCbrt = Math.cbrt(s);
+  return {
+    L: 0.2104542553 * lCbrt + 0.793617785 * mCbrt - 0.0040720468 * sCbrt,
+    a: 1.9779984951 * lCbrt - 2.428592205 * mCbrt + 0.4505937099 * sCbrt,
+    b: 0.0259040371 * lCbrt + 0.7827717662 * mCbrt - 0.808675766 * sCbrt
+  };
+}
+function oklabToRgb(lab) {
+  const lCbrt = lab.L + 0.3963377774 * lab.a + 0.2158037573 * lab.b;
+  const mCbrt = lab.L - 0.1055613458 * lab.a - 0.0638541728 * lab.b;
+  const sCbrt = lab.L - 0.0894841775 * lab.a - 1.291485548 * lab.b;
+  const l = lCbrt ** 3;
+  const m = mCbrt ** 3;
+  const s = sCbrt ** 3;
+  return {
+    r: linearToSrgb(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+    g: linearToSrgb(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+    b: linearToSrgb(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)
+  };
+}
+function sampleGradient(stops, t) {
+  const first = stops[0];
+  if (first === undefined) {
+    return { r: 0, g: 0, b: 0 };
+  }
+  if (stops.length === 1) {
+    return first;
+  }
+  const clamped = Math.min(1, Math.max(0, t));
+  const scaled = clamped * (stops.length - 1);
+  const lowerIndex = Math.min(stops.length - 2, Math.floor(scaled));
+  const lower = stops[lowerIndex];
+  const upper = stops[lowerIndex + 1];
+  if (lower === undefined || upper === undefined) {
+    return first;
+  }
+  const fraction = scaled - lowerIndex;
+  const labLower = rgbToOklab(lower);
+  const labUpper = rgbToOklab(upper);
+  return oklabToRgb({
+    L: labLower.L + (labUpper.L - labLower.L) * fraction,
+    a: labLower.a + (labUpper.a - labLower.a) * fraction,
+    b: labLower.b + (labUpper.b - labLower.b) * fraction
+  });
+}
+function rgbToAnsi256(rgb) {
+  if (rgb.r === rgb.g && rgb.g === rgb.b) {
+    if (rgb.r < 8) {
+      return 16;
+    }
+    if (rgb.r > 248) {
+      return 231;
+    }
+    return Math.round((rgb.r - 8) / 247 * 24) + 232;
+  }
+  return 16 + 36 * Math.round(rgb.r / 255 * 5) + 6 * Math.round(rgb.g / 255 * 5) + Math.round(rgb.b / 255 * 5);
+}
+function gradientCodeAt(stops, t, colorLevel) {
+  const rgb = sampleGradient(stops, t);
+  if (colorLevel === "truecolor") {
+    return `\x1B[38;2;${rgb.r};${rgb.g};${rgb.b}m`;
+  }
+  return `\x1B[38;5;${rgbToAnsi256(rgb)}m`;
+}
+var WHITESPACE = /\s/;
+function isCsiFinalByte(codePoint) {
+  return codePoint >= 64 && codePoint <= 126;
+}
+function consumeCsi(input, start, bodyStart) {
+  let index = bodyStart;
+  while (index < input.length) {
+    const codePoint = input.charCodeAt(index);
+    if (isCsiFinalByte(codePoint)) {
+      const end = index + 1;
+      return {
+        nextIndex: end,
+        sequence: input.slice(start, end)
+      };
+    }
+    index++;
+  }
+  return {
+    nextIndex: input.length,
+    sequence: input.slice(start)
+  };
+}
+function consumeOsc(input, start, bodyStart) {
+  let index = bodyStart;
+  while (index < input.length) {
+    const current = input[index];
+    if (!current) {
+      break;
+    }
+    if (current === BEL || current === ST) {
+      const end = index + 1;
+      return {
+        nextIndex: end,
+        sequence: input.slice(start, end)
+      };
+    }
+    if (current === ESC && input[index + 1] === "\\") {
+      const end = index + 2;
+      return {
+        nextIndex: end,
+        sequence: input.slice(start, end)
+      };
+    }
+    index++;
+  }
+  return {
+    nextIndex: input.length,
+    sequence: input.slice(start)
+  };
+}
+function consumeEscapeSequence(input, index) {
+  const current = input[index];
+  if (!current) {
+    return null;
+  }
+  if (current === ESC) {
+    const next = input[index + 1];
+    if (next === "[") {
+      return consumeCsi(input, index, index + 2);
+    }
+    if (next === "]") {
+      return consumeOsc(input, index, index + 2);
+    }
+    if (next) {
+      return {
+        nextIndex: index + 2,
+        sequence: input.slice(index, index + 2)
+      };
+    }
+    return {
+      nextIndex: input.length,
+      sequence: current
+    };
+  }
+  if (current === C1_CSI) {
+    return consumeCsi(input, index, index + 1);
+  }
+  if (current === C1_OSC) {
+    return consumeOsc(input, index, index + 1);
+  }
+  return null;
+}
+function applyGradientToText(text, stops, colorLevel) {
+  if (colorLevel === "ansi16" || text.length === 0) {
+    return text;
+  }
+  let visibleCount = 0;
+  let scanIndex = 0;
+  while (scanIndex < text.length) {
+    const escape = consumeEscapeSequence(text, scanIndex);
+    if (escape) {
+      scanIndex = escape.nextIndex;
+      continue;
+    }
+    const codePoint = text.codePointAt(scanIndex);
+    if (codePoint === undefined) {
+      break;
+    }
+    const ch = String.fromCodePoint(codePoint);
+    if (!WHITESPACE.test(ch)) {
+      visibleCount++;
+    }
+    scanIndex += ch.length;
+  }
+  if (visibleCount === 0) {
+    return text;
+  }
+  const denominator = Math.max(1, visibleCount - 1);
+  let result = "";
+  let index = 0;
+  let textIndex = 0;
+  while (textIndex < text.length) {
+    const escape = consumeEscapeSequence(text, textIndex);
+    if (escape) {
+      result += escape.sequence;
+      textIndex = escape.nextIndex;
+      continue;
+    }
+    const codePoint = text.codePointAt(textIndex);
+    if (codePoint === undefined) {
+      break;
+    }
+    const ch = String.fromCodePoint(codePoint);
+    if (WHITESPACE.test(ch)) {
+      result += ch;
+      textIndex += ch.length;
+      continue;
+    }
+    result += gradientCodeAt(stops, index / denominator, colorLevel) + ch;
+    index++;
+    textIndex += ch.length;
+  }
+  return result;
+}
+
+// src/utils/ansi.ts
+var ESC2 = "\x1B";
+var BEL2 = "\x07";
+var C1_CSI2 = "";
+var C1_OSC2 = "";
+var ST2 = "";
+var ZERO_WIDTH_JOINER = 8205;
+var COMBINING_ENCLOSING_KEYCAP = 8419;
+var VARIATION_SELECTOR_START = 65024;
+var VARIATION_SELECTOR_END = 65039;
+var VARIATION_SELECTOR_SUPPLEMENT_START = 917760;
+var VARIATION_SELECTOR_SUPPLEMENT_END = 917999;
+var REGIONAL_INDICATOR_START = 127462;
+var REGIONAL_INDICATOR_END = 127487;
+var SGR_REGEX = /\x1b\[[0-9;]*m/g;
+var EXTENDED_PICTOGRAPHIC_REGEX = createUnicodePropertyRegex("\\p{Extended_Pictographic}");
+var EMOJI_PRESENTATION_REGEX = createUnicodePropertyRegex("\\p{Emoji_Presentation}");
+var EMOJI_MODIFIER_REGEX = createUnicodePropertyRegex("\\p{Emoji_Modifier}");
+var COMBINING_MARK_REGEX = createUnicodePropertyRegex("\\p{Mark}");
+function createUnicodePropertyRegex(pattern) {
+  try {
+    return new RegExp(pattern, "u");
+  } catch {
+    return null;
+  }
+}
+function matchesUnicodeProperty(character, regex) {
+  return regex?.test(character) ?? false;
+}
+function isVariationSelector(codePoint) {
+  return codePoint >= VARIATION_SELECTOR_START && codePoint <= VARIATION_SELECTOR_END || codePoint >= VARIATION_SELECTOR_SUPPLEMENT_START && codePoint <= VARIATION_SELECTOR_SUPPLEMENT_END;
+}
+function isRegionalIndicator(codePoint) {
+  return codePoint >= REGIONAL_INDICATOR_START && codePoint <= REGIONAL_INDICATOR_END;
+}
+function consumeDisplayCluster(text, start) {
+  const firstCodePoint = text.codePointAt(start);
+  if (firstCodePoint === undefined) {
+    return null;
+  }
+  const firstCharacter = String.fromCodePoint(firstCodePoint);
+  let cluster = firstCharacter;
+  let index = start + firstCharacter.length;
+  if (isRegionalIndicator(firstCodePoint)) {
+    const nextCodePoint = text.codePointAt(index);
+    if (nextCodePoint !== undefined && isRegionalIndicator(nextCodePoint)) {
+      const nextCharacter = String.fromCodePoint(nextCodePoint);
+      cluster += nextCharacter;
+      index += nextCharacter.length;
+    }
+    return {
+      text: cluster,
+      nextIndex: index
+    };
+  }
+  while (index < text.length) {
+    const nextCodePoint = text.codePointAt(index);
+    if (nextCodePoint === undefined) {
+      break;
+    }
+    const nextCharacter = String.fromCodePoint(nextCodePoint);
+    if (isVariationSelector(nextCodePoint) || nextCodePoint === COMBINING_ENCLOSING_KEYCAP || matchesUnicodeProperty(nextCharacter, COMBINING_MARK_REGEX) || matchesUnicodeProperty(nextCharacter, EMOJI_MODIFIER_REGEX)) {
+      cluster += nextCharacter;
+      index += nextCharacter.length;
+      continue;
+    }
+    if (nextCodePoint === ZERO_WIDTH_JOINER) {
+      cluster += nextCharacter;
+      index += nextCharacter.length;
+      const joinedCodePoint = text.codePointAt(index);
+      if (joinedCodePoint === undefined) {
+        break;
+      }
+      const joinedCharacter = String.fromCodePoint(joinedCodePoint);
+      cluster += joinedCharacter;
+      index += joinedCharacter.length;
+      continue;
+    }
+    break;
+  }
+  return {
+    text: cluster,
+    nextIndex: index
+  };
+}
+function isZeroWidthStandaloneCluster(cluster) {
+  const characters = Array.from(cluster);
+  return characters.length > 0 && characters.every((character) => {
+    const codePoint = character.codePointAt(0);
+    if (codePoint === undefined) {
+      return false;
+    }
+    return codePoint === ZERO_WIDTH_JOINER || codePoint === COMBINING_ENCLOSING_KEYCAP || isVariationSelector(codePoint) || matchesUnicodeProperty(character, COMBINING_MARK_REGEX) || matchesUnicodeProperty(character, EMOJI_MODIFIER_REGEX);
+  });
+}
+function shouldTreatClusterAsNarrowTextPictograph(cluster) {
+  if (stringWidth(cluster) <= 1) {
+    return false;
+  }
+  const characters = Array.from(cluster);
+  if (characters.length === 0) {
+    return false;
+  }
+  for (const character of characters) {
+    const codePoint = character.codePointAt(0);
+    if (codePoint === undefined) {
+      continue;
+    }
+    if (codePoint === ZERO_WIDTH_JOINER || codePoint === COMBINING_ENCLOSING_KEYCAP || isVariationSelector(codePoint) || isRegionalIndicator(codePoint) || matchesUnicodeProperty(character, EMOJI_PRESENTATION_REGEX) || matchesUnicodeProperty(character, EMOJI_MODIFIER_REGEX)) {
+      return false;
+    }
+  }
+  return characters.some((character) => matchesUnicodeProperty(character, EXTENDED_PICTOGRAPHIC_REGEX));
+}
+function getClusterWidth(cluster) {
+  if (cluster.length === 0 || isZeroWidthStandaloneCluster(cluster)) {
+    return 0;
+  }
+  if (shouldTreatClusterAsNarrowTextPictograph(cluster)) {
+    return 1;
+  }
+  return stringWidth(cluster);
+}
+function getTextDisplayWidth(text) {
+  let width = 0;
+  let index = 0;
+  while (index < text.length) {
+    const cluster = consumeDisplayCluster(text, index);
+    if (!cluster) {
+      break;
+    }
+    width += getClusterWidth(cluster.text);
+    index = cluster.nextIndex;
+  }
+  return width;
+}
+function isCsiFinalByte2(codePoint) {
+  return codePoint >= 64 && codePoint <= 126;
+}
+function parseCsi(input, start, bodyStart) {
+  let index = bodyStart;
+  while (index < input.length) {
+    const codePoint = input.charCodeAt(index);
+    if (isCsiFinalByte2(codePoint)) {
+      const end = index + 1;
+      return {
+        nextIndex: end,
+        sequence: input.slice(start, end)
+      };
+    }
+    index++;
+  }
+  return {
+    nextIndex: input.length,
+    sequence: input.slice(start)
+  };
+}
+function getOsc8Action(body) {
+  if (!body.startsWith("8;")) {
+    return;
+  }
+  const urlStart = body.indexOf(";", 2);
+  if (urlStart === -1) {
+    return;
+  }
+  const url = body.slice(urlStart + 1);
+  return url.length > 0 ? "open" : "close";
+}
+function parseOsc(input, start, bodyStart) {
+  let index = bodyStart;
+  while (index < input.length) {
+    const current = input[index];
+    if (!current) {
+      break;
+    }
+    if (current === BEL2) {
+      const end = index + 1;
+      const body = input.slice(bodyStart, index);
+      return {
+        nextIndex: end,
+        sequence: input.slice(start, end),
+        osc8Action: getOsc8Action(body),
+        osc8Terminator: "bel"
+      };
+    }
+    if (current === ST2) {
+      const end = index + 1;
+      const body = input.slice(bodyStart, index);
+      return {
+        nextIndex: end,
+        sequence: input.slice(start, end),
+        osc8Action: getOsc8Action(body),
+        osc8Terminator: "st"
+      };
+    }
+    if (current === ESC2 && input[index + 1] === "\\") {
+      const end = index + 2;
+      const body = input.slice(bodyStart, index);
+      return {
+        nextIndex: end,
+        sequence: input.slice(start, end),
+        osc8Action: getOsc8Action(body),
+        osc8Terminator: "st"
+      };
+    }
+    index++;
+  }
+  return {
+    nextIndex: input.length,
+    sequence: input.slice(start)
+  };
+}
+function parseEscapeSequence(input, index) {
+  const current = input[index];
+  if (!current) {
+    return null;
+  }
+  if (current === ESC2) {
+    const next = input[index + 1];
+    if (next === "[") {
+      return parseCsi(input, index, index + 2);
+    }
+    if (next === "]") {
+      return parseOsc(input, index, index + 2);
+    }
+    if (next) {
+      return {
+        nextIndex: index + 2,
+        sequence: input.slice(index, index + 2)
+      };
+    }
+    return {
+      nextIndex: input.length,
+      sequence: current
+    };
+  }
+  if (current === C1_CSI2) {
+    return parseCsi(input, index, index + 1);
+  }
+  if (current === C1_OSC2) {
+    return parseOsc(input, index, index + 1);
+  }
+  return null;
+}
+function getOsc8CloseSequence(terminator) {
+  if (terminator === "bel") {
+    return `${ESC2}]8;;${BEL2}`;
+  }
+  return `${ESC2}]8;;${ESC2}\\`;
+}
+function stripSgrCodes(text) {
+  return text.replace(SGR_REGEX, "");
+}
+function stripOscCodes(text) {
+  let result = "";
+  let index = 0;
+  while (index < text.length) {
+    const escape = parseEscapeSequence(text, index);
+    if (escape) {
+      const isOsc = escape.sequence.startsWith(`${ESC2}]`) || escape.sequence.startsWith(C1_OSC2);
+      if (!isOsc) {
+        result += escape.sequence;
+      }
+      index = escape.nextIndex;
+      continue;
+    }
+    const codePoint = text.codePointAt(index);
+    if (codePoint === undefined) {
+      break;
+    }
+    const character = String.fromCodePoint(codePoint);
+    result += character;
+    index += character.length;
+  }
+  return result;
+}
+function getVisibleText(text) {
+  let result = "";
+  let index = 0;
+  while (index < text.length) {
+    const escape = parseEscapeSequence(text, index);
+    if (escape) {
+      index = escape.nextIndex;
+      continue;
+    }
+    const codePoint = text.codePointAt(index);
+    if (codePoint === undefined) {
+      break;
+    }
+    const character = String.fromCodePoint(codePoint);
+    result += character;
+    index += character.length;
+  }
+  return result;
+}
+function getVisibleWidth(text) {
+  return getTextDisplayWidth(getVisibleText(text));
+}
+function truncateStyledText(text, maxWidth, options = {}) {
+  if (maxWidth <= 0) {
+    return "";
+  }
+  if (getVisibleWidth(text) <= maxWidth) {
+    return text;
+  }
+  const addEllipsis = options.ellipsis ?? true;
+  const ellipsis = addEllipsis ? "..." : "";
+  const ellipsisWidth = addEllipsis ? stringWidth(ellipsis) : 0;
+  if (addEllipsis && maxWidth <= ellipsisWidth) {
+    return ".".repeat(maxWidth);
+  }
+  const targetWidth = Math.max(0, maxWidth - ellipsisWidth);
+  let output = "";
+  let currentWidth = 0;
+  let index = 0;
+  let didTruncate = false;
+  let openOsc8Terminator = null;
+  while (index < text.length) {
+    const escape = parseEscapeSequence(text, index);
+    if (escape) {
+      output += escape.sequence;
+      index = escape.nextIndex;
+      if (escape.osc8Action === "open") {
+        openOsc8Terminator = escape.osc8Terminator ?? "st";
+      } else if (escape.osc8Action === "close") {
+        openOsc8Terminator = null;
+      }
+      continue;
+    }
+    let visibleSegmentEnd = index;
+    while (visibleSegmentEnd < text.length && !parseEscapeSequence(text, visibleSegmentEnd)) {
+      const codePoint = text.codePointAt(visibleSegmentEnd);
+      if (codePoint === undefined) {
+        break;
+      }
+      visibleSegmentEnd += String.fromCodePoint(codePoint).length;
+    }
+    const visibleSegment = text.slice(index, visibleSegmentEnd);
+    const cluster = consumeDisplayCluster(visibleSegment, 0);
+    if (!cluster) {
+      break;
+    }
+    const clusterWidth = getClusterWidth(cluster.text);
+    if (currentWidth + clusterWidth > targetWidth) {
+      didTruncate = true;
+      break;
+    }
+    output += cluster.text;
+    currentWidth += clusterWidth;
+    index += cluster.text.length;
+  }
+  if (!didTruncate) {
+    return text;
+  }
+  if (openOsc8Terminator) {
+    output += getOsc8CloseSequence(openOsc8Terminator);
+  }
+  return output + ellipsis;
+}
+function applyLineGradientSegment(text, stops, colorLevel, startColumn, totalWidth) {
+  const visibleWidth = getVisibleWidth(text);
+  if (stops.length === 0 || colorLevel === "ansi16") {
+    return {
+      text,
+      nextColumn: startColumn + visibleWidth
+    };
+  }
+  if (totalWidth <= 1) {
+    return {
+      text,
+      nextColumn: startColumn + visibleWidth
+    };
+  }
+  const denominator = totalWidth - 1;
+  let output = "";
+  let column = startColumn;
+  let index = 0;
+  while (index < text.length) {
+    const escape = parseEscapeSequence(text, index);
+    if (escape) {
+      output += escape.sequence;
+      index = escape.nextIndex;
+      continue;
+    }
+    const cluster = consumeDisplayCluster(text, index);
+    if (!cluster) {
+      break;
+    }
+    output += gradientCodeAt(stops, column / denominator, colorLevel) + cluster.text;
+    column += getClusterWidth(cluster.text);
+    index = cluster.nextIndex;
+  }
+  return {
+    text: output,
+    nextColumn: column
+  };
+}
+function applyLineGradient(text, stops, colorLevel) {
+  const totalWidth = getVisibleWidth(text);
+  const result = applyLineGradientSegment(text, stops, colorLevel, 0, totalWidth);
+  if (result.text === text) {
+    return text;
+  }
+  return `${result.text}\x1B[39m`;
+}
+
+// src/utils/claude-service-status.ts
+import * as fs from "fs";
+import * as https from "https";
+
+// node_modules/https-proxy-agent/dist/index.js
+var import_debug2 = __toESM(require_src(), 1);
+import * as net2 from "net";
+import * as tls from "tls";
+import assert from "assert";
+
+// node_modules/agent-base/dist/index.js
+import * as net from "net";
+import * as http from "http";
+import { Agent as HttpsAgent } from "https";
+var INTERNAL = Symbol("AgentBaseInternalState");
+
+class Agent2 extends http.Agent {
+  constructor(opts) {
+    super(opts);
+    this[INTERNAL] = {};
+  }
+  isSecureEndpoint(options) {
+    if (options) {
+      if (typeof options.secureEndpoint === "boolean") {
+        return options.secureEndpoint;
+      }
+      if (typeof options.protocol === "string") {
+        return options.protocol === "https:";
+      }
+    }
+    const { stack } = new Error;
+    if (typeof stack !== "string")
+      return false;
+    return stack.split(`
+`).some((l) => l.indexOf("(https.js:") !== -1 || l.indexOf("node:https:") !== -1);
+  }
+  incrementSockets(name) {
+    if (this.maxSockets === Infinity && this.maxTotalSockets === Infinity) {
+      return null;
+    }
+    if (!this.sockets[name]) {
+      this.sockets[name] = [];
+    }
+    const fakeSocket = new net.Socket({ writable: false });
+    this.sockets[name].push(fakeSocket);
+    this.totalSocketCount++;
+    return fakeSocket;
+  }
+  decrementSockets(name, socket) {
+    if (!this.sockets[name] || socket === null) {
+      return;
+    }
+    const sockets = this.sockets[name];
+    const index = sockets.indexOf(socket);
+    if (index !== -1) {
+      sockets.splice(index, 1);
+      this.totalSocketCount--;
+      if (sockets.length === 0) {
+        delete this.sockets[name];
+      }
+    }
+  }
+  getName(options) {
+    const secureEndpoint = this.isSecureEndpoint(options);
+    if (secureEndpoint) {
+      return HttpsAgent.prototype.getName.call(this, options);
+    }
+    return super.getName(options);
+  }
+  createSocket(req, options, cb) {
+    const connectOpts = {
+      ...options,
+      secureEndpoint: this.isSecureEndpoint(options)
+    };
+    const name = this.getName(connectOpts);
+    const fakeSocket = this.incrementSockets(name);
+    Promise.resolve().then(() => this.connect(req, connectOpts)).then((socket) => {
+      this.decrementSockets(name, fakeSocket);
+      if (socket instanceof http.Agent) {
+        try {
+          return socket.addRequest(req, connectOpts);
+        } catch (err) {
+          return cb(err);
+        }
+      }
+      this[INTERNAL].currentSocket = socket;
+      super.createSocket(req, options, cb);
+    }, (err) => {
+      this.decrementSockets(name, fakeSocket);
+      cb(err);
+    });
+  }
+  createConnection() {
+    const socket = this[INTERNAL].currentSocket;
+    this[INTERNAL].currentSocket = undefined;
+    if (!socket) {
+      throw new Error("No socket was returned in the `connect()` function");
+    }
+    return socket;
+  }
+  get defaultPort() {
+    return this[INTERNAL].defaultPort ?? (this.protocol === "https:" ? 443 : 80);
+  }
+  set defaultPort(v) {
+    if (this[INTERNAL]) {
+      this[INTERNAL].defaultPort = v;
+    }
+  }
+  get protocol() {
+    return this[INTERNAL].protocol ?? (this.isSecureEndpoint() ? "https:" : "http:");
+  }
+  set protocol(v) {
+    if (this[INTERNAL]) {
+      this[INTERNAL].protocol = v;
+    }
+  }
+}
+
+// node_modules/https-proxy-agent/dist/index.js
+import { URL as URL2 } from "url";
+
+// node_modules/https-proxy-agent/dist/parse-proxy-response.js
+var import_debug = __toESM(require_src(), 1);
+var debug = import_debug.default("https-proxy-agent:parse-proxy-response");
+function parseProxyResponse(socket) {
+  return new Promise((resolve, reject) => {
+    let buffersLength = 0;
+    const buffers = [];
+    function read() {
+      const b = socket.read();
+      if (b)
+        ondata(b);
+      else
+        socket.once("readable", read);
+    }
+    function cleanup() {
+      socket.removeListener("end", onend);
+      socket.removeListener("error", onerror);
+      socket.removeListener("readable", read);
+    }
+    function onend() {
+      cleanup();
+      debug("onend");
+      reject(new Error("Proxy connection ended before receiving CONNECT response"));
+    }
+    function onerror(err) {
+      cleanup();
+      debug("onerror %o", err);
+      reject(err);
+    }
+    function ondata(b) {
+      buffers.push(b);
+      buffersLength += b.length;
+      const buffered = Buffer.concat(buffers, buffersLength);
+      const endOfHeaders = buffered.indexOf(`\r
+\r
+`);
+      if (endOfHeaders === -1) {
+        debug("have not received end of HTTP headers yet...");
+        read();
+        return;
+      }
+      const headerParts = buffered.slice(0, endOfHeaders).toString("ascii").split(`\r
+`);
+      const firstLine = headerParts.shift();
+      if (!firstLine) {
+        socket.destroy();
+        return reject(new Error("No header received from proxy CONNECT response"));
+      }
+      const firstLineParts = firstLine.split(" ");
+      const statusCode = +firstLineParts[1];
+      const statusText = firstLineParts.slice(2).join(" ");
+      const headers = {};
+      for (const header of headerParts) {
+        if (!header)
+          continue;
+        const firstColon = header.indexOf(":");
+        if (firstColon === -1) {
+          socket.destroy();
+          return reject(new Error(`Invalid header from proxy CONNECT response: "${header}"`));
+        }
+        const key = header.slice(0, firstColon).toLowerCase();
+        const value = header.slice(firstColon + 1).trimStart();
+        const current = headers[key];
+        if (typeof current === "string") {
+          headers[key] = [current, value];
+        } else if (Array.isArray(current)) {
+          current.push(value);
+        } else {
+          headers[key] = value;
+        }
+      }
+      debug("got proxy server response: %o %o", firstLine, headers);
+      cleanup();
+      resolve({
+        connect: {
+          statusCode,
+          statusText,
+          headers
+        },
+        buffered
+      });
+    }
+    socket.on("error", onerror);
+    socket.on("end", onend);
+    read();
+  });
+}
+
+// node_modules/https-proxy-agent/dist/index.js
+var debug2 = import_debug2.default("https-proxy-agent");
+var setServernameFromNonIpHost = (options) => {
+  if (options.servername === undefined && options.host && !net2.isIP(options.host)) {
+    return {
+      ...options,
+      servername: options.host
+    };
+  }
+  return options;
+};
+
+class HttpsProxyAgent extends Agent2 {
+  constructor(proxy, opts) {
+    super(opts);
+    this.options = { path: undefined };
+    this.proxy = typeof proxy === "string" ? new URL2(proxy) : proxy;
+    this.proxyHeaders = opts?.headers ?? {};
+    debug2("Creating new HttpsProxyAgent instance: %o", this.proxy.href);
+    const host = (this.proxy.hostname || this.proxy.host).replace(/^\[|\]$/g, "");
+    const port = this.proxy.port ? parseInt(this.proxy.port, 10) : this.proxy.protocol === "https:" ? 443 : 80;
+    this.connectOpts = {
+      ALPNProtocols: ["http/1.1"],
+      ...opts ? omit2(opts, "headers") : null,
+      host,
+      port
+    };
+  }
+  async connect(req, opts) {
+    const { proxy } = this;
+    if (!opts.host) {
+      throw new TypeError('No "host" provided');
+    }
+    let socket;
+    if (proxy.protocol === "https:") {
+      debug2("Creating `tls.Socket`: %o", this.connectOpts);
+      socket = tls.connect(setServernameFromNonIpHost(this.connectOpts));
+    } else {
+      debug2("Creating `net.Socket`: %o", this.connectOpts);
+      socket = net2.connect(this.connectOpts);
+    }
+    const headers = typeof this.proxyHeaders === "function" ? this.proxyHeaders() : { ...this.proxyHeaders };
+    const host = net2.isIPv6(opts.host) ? `[${opts.host}]` : opts.host;
+    let payload = `CONNECT ${host}:${opts.port} HTTP/1.1\r
+`;
+    if (proxy.username || proxy.password) {
+      const auth = `${decodeURIComponent(proxy.username)}:${decodeURIComponent(proxy.password)}`;
+      headers["Proxy-Authorization"] = `Basic ${Buffer.from(auth).toString("base64")}`;
+    }
+    headers.Host = `${host}:${opts.port}`;
+    if (!headers["Proxy-Connection"]) {
+      headers["Proxy-Connection"] = this.keepAlive ? "Keep-Alive" : "close";
+    }
+    for (const name of Object.keys(headers)) {
+      payload += `${name}: ${headers[name]}\r
+`;
+    }
+    const proxyResponsePromise = parseProxyResponse(socket);
+    socket.write(`${payload}\r
+`);
+    const { connect: connect3, buffered } = await proxyResponsePromise;
+    req.emit("proxyConnect", connect3);
+    this.emit("proxyConnect", connect3, req);
+    if (connect3.statusCode === 200) {
+      req.once("socket", resume);
+      if (opts.secureEndpoint) {
+        debug2("Upgrading socket connection to TLS");
+        return tls.connect({
+          ...omit2(setServernameFromNonIpHost(opts), "host", "path", "port"),
+          socket
+        });
+      }
+      return socket;
+    }
+    socket.destroy();
+    const fakeSocket = new net2.Socket({ writable: false });
+    fakeSocket.readable = true;
+    req.once("socket", (s) => {
+      debug2("Replaying proxy buffer for failed request");
+      assert(s.listenerCount("data") > 0);
+      s.push(buffered);
+      s.push(null);
+    });
+    return fakeSocket;
+  }
+}
+HttpsProxyAgent.protocols = ["http", "https"];
+function resume(socket) {
+  socket.resume();
+}
+function omit2(obj, ...keys) {
+  const ret = {};
+  let key;
+  for (key in obj) {
+    if (!keys.includes(key)) {
+      ret[key] = obj[key];
+    }
+  }
+  return ret;
+}
+
+// src/utils/claude-service-status.ts
+import * as os2 from "os";
+import * as path from "path";
+
+// src/utils/colors.ts
+function createColorMap() {
+  return [
+    { name: "black", displayName: "Black", isBackground: false, ansi16: source_default.black, ansi256: source_default.ansi256(16), truecolor: source_default.hex("#000000") },
+    { name: "red", displayName: "Red", isBackground: false, ansi16: source_default.red, ansi256: source_default.ansi256(160), truecolor: source_default.hex("#cc0000") },
+    { name: "green", displayName: "Green", isBackground: false, ansi16: source_default.green, ansi256: source_default.ansi256(70), truecolor: source_default.hex("#4e9a06") },
+    { name: "yellow", displayName: "Yellow", isBackground: false, ansi16: source_default.yellow, ansi256: source_default.ansi256(178), truecolor: source_default.hex("#c4a000") },
+    { name: "blue", displayName: "Blue", isBackground: false, ansi16: source_default.blue, ansi256: source_default.ansi256(26), truecolor: source_default.hex("#3465a4") },
+    { name: "magenta", displayName: "Magenta", isBackground: false, ansi16: source_default.magenta, ansi256: source_default.ansi256(96), truecolor: source_default.hex("#75507b") },
+    { name: "cyan", displayName: "Cyan", isBackground: false, ansi16: source_default.cyan, ansi256: source_default.ansi256(30), truecolor: source_default.hex("#06989a") },
+    { name: "white", displayName: "White", isBackground: false, ansi16: source_default.white, ansi256: source_default.ansi256(188), truecolor: source_default.hex("#d3d7cf") },
+    { name: "brightBlack", displayName: "Bright Black", isBackground: false, ansi16: source_default.blackBright, ansi256: source_default.ansi256(59), truecolor: source_default.hex("#555753") },
+    { name: "brightRed", displayName: "Bright Red", isBackground: false, ansi16: source_default.redBright, ansi256: source_default.ansi256(203), truecolor: source_default.hex("#ef2929") },
+    { name: "brightGreen", displayName: "Bright Green", isBackground: false, ansi16: source_default.greenBright, ansi256: source_default.ansi256(155), truecolor: source_default.hex("#8ae234") },
+    { name: "brightYellow", displayName: "Bright Yellow", isBackground: false, ansi16: source_default.yellowBright, ansi256: source_default.ansi256(227), truecolor: source_default.hex("#fce94f") },
+    { name: "brightBlue", displayName: "Bright Blue", isBackground: false, ansi16: source_default.blueBright, ansi256: source_default.ansi256(111), truecolor: source_default.hex("#729fcf") },
+    { name: "brightMagenta", displayName: "Bright Magenta", isBackground: false, ansi16: source_default.magentaBright, ansi256: source_default.ansi256(140), truecolor: source_default.hex("#ad7fa8") },
+    { name: "brightCyan", displayName: "Bright Cyan", isBackground: false, ansi16: source_default.cyanBright, ansi256: source_default.ansi256(80), truecolor: source_default.hex("#34e2e2") },
+    { name: "brightWhite", displayName: "Bright White", isBackground: false, ansi16: source_default.whiteBright, ansi256: source_default.ansi256(231), truecolor: source_default.hex("#eeeeec") },
+    { name: "bgBlack", displayName: "Black", isBackground: true, ansi16: source_default.bgBlack, ansi256: source_default.bgAnsi256(16), truecolor: source_default.bgHex("#000000") },
+    { name: "bgRed", displayName: "Red", isBackground: true, ansi16: source_default.bgRed, ansi256: source_default.bgAnsi256(160), truecolor: source_default.bgHex("#cc0000") },
+    { name: "bgGreen", displayName: "Green", isBackground: true, ansi16: source_default.bgGreen, ansi256: source_default.bgAnsi256(70), truecolor: source_default.bgHex("#4e9a06") },
+    { name: "bgYellow", displayName: "Yellow", isBackground: true, ansi16: source_default.bgYellow, ansi256: source_default.bgAnsi256(178), truecolor: source_default.bgHex("#c4a000") },
+    { name: "bgBlue", displayName: "Blue", isBackground: true, ansi16: source_default.bgBlue, ansi256: source_default.bgAnsi256(26), truecolor: source_default.bgHex("#3465a4") },
+    { name: "bgMagenta", displayName: "Magenta", isBackground: true, ansi16: source_default.bgMagenta, ansi256: source_default.bgAnsi256(96), truecolor: source_default.bgHex("#75507b") },
+    { name: "bgCyan", displayName: "Cyan", isBackground: true, ansi16: source_default.bgCyan, ansi256: source_default.bgAnsi256(30), truecolor: source_default.bgHex("#06989a") },
+    { name: "bgWhite", displayName: "White", isBackground: true, ansi16: source_default.bgWhite, ansi256: source_default.bgAnsi256(188), truecolor: source_default.bgHex("#d3d7cf") },
+    { name: "bgBrightBlack", displayName: "Bright Black", isBackground: true, ansi16: source_default.bgBlackBright, ansi256: source_default.bgAnsi256(59), truecolor: source_default.bgHex("#555753") },
+    { name: "bgBrightRed", displayName: "Bright Red", isBackground: true, ansi16: source_default.bgRedBright, ansi256: source_default.bgAnsi256(203), truecolor: source_default.bgHex("#ef2929") },
+    { name: "bgBrightGreen", displayName: "Bright Green", isBackground: true, ansi16: source_default.bgGreenBright, ansi256: source_default.bgAnsi256(155), truecolor: source_default.bgHex("#8ae234") },
+    { name: "bgBrightYellow", displayName: "Bright Yellow", isBackground: true, ansi16: source_default.bgYellowBright, ansi256: source_default.bgAnsi256(227), truecolor: source_default.bgHex("#fce94f") },
+    { name: "bgBrightBlue", displayName: "Bright Blue", isBackground: true, ansi16: source_default.bgBlueBright, ansi256: source_default.bgAnsi256(111), truecolor: source_default.bgHex("#729fcf") },
+    { name: "bgBrightMagenta", displayName: "Bright Magenta", isBackground: true, ansi16: source_default.bgMagentaBright, ansi256: source_default.bgAnsi256(140), truecolor: source_default.bgHex("#ad7fa8") },
+    { name: "bgBrightCyan", displayName: "Bright Cyan", isBackground: true, ansi16: source_default.bgCyanBright, ansi256: source_default.bgAnsi256(80), truecolor: source_default.bgHex("#34e2e2") },
+    { name: "bgBrightWhite", displayName: "Bright White", isBackground: true, ansi16: source_default.bgWhiteBright, ansi256: source_default.bgAnsi256(231), truecolor: source_default.bgHex("#eeeeec") }
+  ];
+}
+var COLOR_MAP = createColorMap();
+function updateColorMap() {
+  COLOR_MAP = createColorMap();
+}
+function bgToFg(colorName) {
+  if (!colorName)
+    return;
+  if (colorName.startsWith("ansi256:") || colorName.startsWith("hex:")) {
+    return colorName;
+  }
+  if (colorName.startsWith("bgBright")) {
+    const baseName = colorName.substring(8);
+    return "bright" + baseName.charAt(0).toUpperCase() + baseName.slice(1).toLowerCase();
+  } else if (colorName.startsWith("bg")) {
+    const baseName = colorName.substring(2);
+    return baseName.charAt(0).toLowerCase() + baseName.slice(1);
+  }
+  return colorName;
+}
+function getChalkColor(colorName, colorLevel = "ansi16", isBackground = false) {
+  if (!colorName)
+    return;
+  if (colorName.startsWith("ansi256:")) {
+    const code = parseInt(colorName.substring(8), 10);
+    if (!isNaN(code) && code >= 0 && code <= 255) {
+      return isBackground ? source_default.bgAnsi256(code) : source_default.ansi256(code);
+    }
+    return;
+  }
+  if (colorName.startsWith("hex:")) {
+    const hex = colorName.substring(4);
+    if (/^[0-9A-Fa-f]{6}$/.test(hex)) {
+      return isBackground ? source_default.bgHex("#" + hex) : source_default.hex("#" + hex);
+    }
+    return;
+  }
+  const colorEntry = COLOR_MAP.find((c) => c.name === colorName);
+  if (!colorEntry) {
+    return;
+  }
+  switch (colorLevel) {
+    case "ansi256":
+      return colorEntry.ansi256;
+    case "truecolor":
+      return colorEntry.truecolor;
+    case "ansi16":
+    default:
+      return colorEntry.ansi16;
+  }
+}
+function getColorHex(name) {
+  const entry = COLOR_MAP.find((c) => c.name === name && !c.isBackground);
+  if (!entry) {
+    return;
+  }
+  const level = source_default.level;
+  source_default.level = 3;
+  const rgb = /38;2;(\d+);(\d+);(\d+)/.exec(entry.truecolor("x"));
+  source_default.level = level;
+  return rgb ? "#" + rgb.slice(1).map((n) => Number(n).toString(16).padStart(2, "0")).join("") : undefined;
+}
+function applyParensDim(text, bold) {
+  const intensityReset = bold ? "\x1B[22;1m" : "\x1B[22m";
+  return text.replace(/\([^()]*\)/g, (span) => `\x1B[2m${span}${intensityReset}`);
+}
+function reopenOuterColors(text, fgCode, bgCode) {
+  let out = text;
+  if (fgCode) {
+    out = out.split("\x1B[39m").join("\x1B[39m" + fgCode);
+  }
+  if (bgCode) {
+    out = out.split("\x1B[49m").join("\x1B[49m" + bgCode);
+  }
+  return out;
+}
+function applyColors(text, foregroundColor, backgroundColor, bold, colorLevel = "ansi16", dim) {
+  const styledText = dim === "parens" ? applyParensDim(text, bold) : text;
+  if (!foregroundColor && !backgroundColor && !bold && dim !== true) {
+    return styledText;
+  }
+  let prefix = "";
+  let suffix = "";
+  let outerFg = "";
+  let outerBg = "";
+  if (bold) {
+    prefix += "\x1B[1m";
+  }
+  if (dim === true) {
+    prefix += "\x1B[2m";
+  }
+  if (bold || dim === true) {
+    suffix = "\x1B[22m" + suffix;
+  }
+  if (backgroundColor) {
+    const bgCode = getColorAnsiCode(backgroundColor, colorLevel, true);
+    if (bgCode) {
+      prefix += bgCode;
+      suffix = "\x1B[49m" + suffix;
+      outerBg = bgCode;
+    }
+  }
+  if (foregroundColor) {
+    const gradientStops = parseGradientSpec(foregroundColor);
+    if (gradientStops && colorLevel !== "ansi16") {
+      return prefix + applyGradientToText(styledText, gradientStops, colorLevel) + "\x1B[39m" + suffix;
+    }
+    const fgCode = getColorAnsiCode(foregroundColor, colorLevel, false);
+    if (fgCode) {
+      prefix += fgCode;
+      suffix = "\x1B[39m" + suffix;
+      outerFg = fgCode;
+    }
+  }
+  return prefix + reopenOuterColors(styledText, outerFg, outerBg) + suffix;
+}
+function getColorAnsiCode(colorName, colorLevel = "ansi16", isBackground = false) {
+  if (!colorName)
+    return "";
+  if (isGradientSpec(colorName)) {
+    const stops = parseGradientSpec(colorName);
+    const first = stops?.[0];
+    if (!first)
+      return "";
+    if (colorLevel === "ansi16") {
+      return "";
+    }
+    if (colorLevel === "ansi256") {
+      const code = rgbToAnsi256(first);
+      return isBackground ? `\x1B[48;5;${code}m` : `\x1B[38;5;${code}m`;
+    }
+    return isBackground ? `\x1B[48;2;${first.r};${first.g};${first.b}m` : `\x1B[38;2;${first.r};${first.g};${first.b}m`;
+  }
+  if (colorName.startsWith("ansi256:")) {
+    const code = parseInt(colorName.substring(8), 10);
+    if (!isNaN(code) && code >= 0 && code <= 255) {
+      return isBackground ? `\x1B[48;5;${code}m` : `\x1B[38;5;${code}m`;
+    }
+    return "";
+  }
+  if (colorName.startsWith("hex:")) {
+    const hex = colorName.substring(4);
+    if (/^[0-9A-Fa-f]{6}$/.test(hex)) {
+      const r = parseInt(hex.substring(0, 2), 16);
+      const g = parseInt(hex.substring(2, 4), 16);
+      const b = parseInt(hex.substring(4, 6), 16);
+      return isBackground ? `\x1B[48;2;${r};${g};${b}m` : `\x1B[38;2;${r};${g};${b}m`;
+    }
+    return "";
+  }
+  const colorEntry = COLOR_MAP.find((c) => c.name === colorName);
+  if (!colorEntry)
+    return "";
+  let chalkFn;
+  switch (colorLevel) {
+    case "ansi256":
+      chalkFn = colorEntry.ansi256;
+      break;
+    case "truecolor":
+      chalkFn = colorEntry.truecolor;
+      break;
+    default:
+      chalkFn = colorEntry.ansi16;
+      break;
+  }
+  const colored = chalkFn("TEST");
+  const escapeChar = "\x1B";
+  const ansiRegex = new RegExp(`^(${escapeChar.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\[[^m]+m)`);
+  const match = ansiRegex.exec(colored);
+  return match?.[1] ?? "";
+}
+function getColorDisplayName(colorName) {
+  const colorEntry = COLOR_MAP.find((c) => c.name === colorName);
+  return colorEntry?.displayName ?? colorName;
+}
+function getAvailableColorsForUI() {
+  return [
+    { name: "Default", value: "" },
+    ...COLOR_MAP.filter((c) => !c.isBackground).map((c) => ({ name: c.displayName, value: c.name }))
+  ];
+}
+function getAvailableBackgroundColorsForUI() {
+  return [
+    { name: "Default", value: "" },
+    ...COLOR_MAP.filter((c) => c.isBackground).map((c) => ({ name: c.displayName, value: c.name }))
+  ];
+}
+function getBackgroundColorsForPowerline() {
+  return COLOR_MAP.filter((c) => c.isBackground && c.name !== "bgBlack").map((c) => c.name);
+}
+var POWERLINE_THEMES = {
+  custom: {
+    name: "Custom",
+    description: "Uses individual widget background colors"
+  },
+  nord: {
+    name: "Nord",
+    description: "Arctic, north-bluish color palette",
+    1: {
+      fg: ["black", "brightWhite", "brightWhite", "black", "black"],
+      bg: ["bgBrightCyan", "bgBrightBlack", "bgBlue", "bgBrightYellow", "bgBrightGreen"]
+    },
+    2: {
+      fg: ["ansi256:16", "ansi256:254", "ansi256:231", "ansi256:231", "ansi256:16"],
+      bg: ["ansi256:73", "ansi256:239", "ansi256:25", "ansi256:96", "ansi256:152"]
+    },
+    3: {
+      fg: ["hex:2E3440", "hex:D8DEE9", "hex:FDF6E3", "hex:2E3440", "hex:2E3440"],
+      bg: ["hex:88C0D0", "hex:4C566A", "hex:5E81AC", "hex:B48EAD", "hex:A3BE8C"]
+    }
+  },
+  "nord-aurora": {
+    name: "Nord Aurora",
+    description: "Nord theme with aurora colors",
+    1: {
+      fg: ["brightWhite", "black", "black", "black", "black"],
+      bg: ["bgRed", "bgBrightYellow", "bgBrightBlue", "bgGreen", "bgBrightMagenta"]
+    },
+    2: {
+      fg: ["ansi256:231", "ansi256:16", "ansi256:231", "ansi256:16", "ansi256:16"],
+      bg: ["ansi256:131", "ansi256:220", "ansi256:68", "ansi256:108", "ansi256:176"]
+    },
+    3: {
+      fg: ["hex:ECEFF4", "hex:2E3440", "hex:FDF6E3", "hex:2E3440", "hex:2E3440"],
+      bg: ["hex:BF616A", "hex:EBCB8B", "hex:5E81AC", "hex:A3BE8C", "hex:B48EAD"]
+    }
+  },
+  monokai: {
+    name: "Monokai",
+    description: "Dark background with vibrant colors",
+    1: {
+      fg: ["black", "brightWhite", "black", "white", "black"],
+      bg: ["bgBrightGreen", "bgBrightBlack", "bgBrightYellow", "bgMagenta", "bgBrightCyan"]
+    },
+    2: {
+      fg: ["ansi256:235", "ansi256:255", "ansi256:235", "ansi256:16", "ansi256:235"],
+      bg: ["ansi256:148", "ansi256:238", "ansi256:186", "ansi256:141", "ansi256:81"]
+    },
+    3: {
+      fg: ["hex:272822", "hex:F8F8F2", "hex:272822", "hex:272822", "hex:272822"],
+      bg: ["hex:A6E22E", "hex:49483E", "hex:E6DB74", "hex:AE81FF", "hex:66D9EF"]
+    }
+  },
+  solarized: {
+    name: "Solarized",
+    description: "Precision colors for readability",
+    1: {
+      fg: ["brightWhite", "black", "brightWhite", "black", "black"],
+      bg: ["bgBlue", "bgBrightYellow", "bgBrightBlack", "bgCyan", "bgBrightWhite"]
+    },
+    2: {
+      fg: ["ansi256:231", "ansi256:234", "ansi256:254", "ansi256:16", "ansi256:234"],
+      bg: ["ansi256:33", "ansi256:136", "ansi256:240", "ansi256:37", "ansi256:254"]
+    },
+    3: {
+      fg: ["hex:073642", "hex:073642", "hex:FDF6E3", "hex:073642", "hex:073642"],
+      bg: ["hex:268BD2", "hex:B58900", "hex:586E75", "hex:2AA198", "hex:EEE8D5"]
+    }
+  },
+  minimal: {
+    name: "Minimal",
+    description: "Clean monochrome theme",
+    1: {
+      fg: ["brightWhite", "black", "white", "black", "black"],
+      bg: ["bgBrightBlack", "bgBrightWhite", "bgBlack", "bgWhite", "bgBrightWhite"]
+    },
+    2: {
+      fg: ["ansi256:255", "ansi256:232", "ansi256:255", "ansi256:232", "ansi256:252"],
+      bg: ["ansi256:240", "ansi256:251", "ansi256:233", "ansi256:248", "ansi256:236"]
+    },
+    3: {
+      fg: ["hex:FFFFFF", "hex:1C1C1C", "hex:FFFFFF", "hex:1C1C1C", "hex:E4E4E4"],
+      bg: ["hex:585858", "hex:D0D0D0", "hex:1A1A1A", "hex:A8A8A8", "hex:303030"]
+    }
+  },
+  dracula: {
+    name: "Dracula",
+    description: "Dark theme with purple accents",
+    1: {
+      fg: ["brightWhite", "black", "brightWhite", "black", "white"],
+      bg: ["bgMagenta", "bgBrightWhite", "bgRed", "bgBrightCyan", "bgBrightBlack"]
+    },
+    2: {
+      fg: ["ansi256:235", "ansi256:235", "ansi256:235", "ansi256:235", "ansi256:231"],
+      bg: ["ansi256:141", "ansi256:253", "ansi256:204", "ansi256:117", "ansi256:236"]
+    },
+    3: {
+      fg: ["hex:282A36", "hex:282A36", "hex:282A36", "hex:282A36", "hex:F8F8F2"],
+      bg: ["hex:BD93F9", "hex:F8F8F2", "hex:FF5555", "hex:8BE9FD", "hex:44475A"]
+    }
+  },
+  catppuccin: {
+    name: "Catppuccin",
+    description: "Soothing pastel theme",
+    1: {
+      fg: ["black", "brightWhite", "black", "brightWhite", "black"],
+      bg: ["bgBrightMagenta", "bgBrightBlack", "bgBrightGreen", "bgBlue", "bgBrightYellow"]
+    },
+    2: {
+      fg: ["ansi256:235", "ansi256:255", "ansi256:235", "ansi256:235", "ansi256:235"],
+      bg: ["ansi256:176", "ansi256:238", "ansi256:150", "ansi256:210", "ansi256:111"]
+    },
+    3: {
+      fg: ["hex:1E1E2E", "hex:CDD6F4", "hex:1E1E2E", "hex:1E1E2E", "hex:CDD6F4"],
+      bg: ["hex:CBA6F7", "hex:45475A", "hex:A6E3A1", "hex:F38BA8", "hex:585B70"]
+    }
+  },
+  gruvbox: {
+    name: "Gruvbox",
+    description: "Retro groove color scheme",
+    1: {
+      fg: ["brightWhite", "black", "black", "brightWhite", "black"],
+      bg: ["bgRed", "bgBrightYellow", "bgBrightWhite", "bgBlue", "bgBrightGreen"]
+    },
+    2: {
+      fg: ["ansi256:16", "ansi256:235", "ansi256:235", "ansi256:16", "ansi256:235"],
+      bg: ["ansi256:167", "ansi256:214", "ansi256:246", "ansi256:109", "ansi256:142"]
+    },
+    3: {
+      fg: ["hex:EBDBB2", "hex:282828", "hex:282828", "hex:FDF6E3", "hex:282828"],
+      bg: ["hex:CC241D", "hex:FABD2F", "hex:A89984", "hex:458588", "hex:98971A"]
+    }
+  },
+  onedark: {
+    name: "One Dark",
+    description: "Atom-inspired dark theme",
+    1: {
+      fg: ["black", "brightWhite", "black", "brightWhite", "black"],
+      bg: ["bgBrightBlue", "bgBrightBlack", "bgBrightGreen", "bgRed", "bgBrightYellow"]
+    },
+    2: {
+      fg: ["ansi256:235", "ansi256:251", "ansi256:235", "ansi256:16", "ansi256:235"],
+      bg: ["ansi256:75", "ansi256:237", "ansi256:114", "ansi256:204", "ansi256:180"]
+    },
+    3: {
+      fg: ["hex:282C34", "hex:ABB2BF", "hex:282C34", "hex:282C34", "hex:282C34"],
+      bg: ["hex:61AFEF", "hex:3E4452", "hex:98C379", "hex:E06C75", "hex:E5C07B"]
+    }
+  },
+  tokyonight: {
+    name: "Tokyo Night",
+    description: "Clean, dark theme inspired by Tokyo nightlife",
+    1: {
+      fg: ["brightWhite", "black", "brightWhite", "black", "black"],
+      bg: ["bgBlue", "bgBrightWhite", "bgMagenta", "bgBrightYellow", "bgBrightCyan"]
+    },
+    2: {
+      fg: ["ansi256:16", "ansi256:234", "ansi256:16", "ansi256:234", "ansi256:234"],
+      bg: ["ansi256:111", "ansi256:248", "ansi256:176", "ansi256:221", "ansi256:80"]
+    },
+    3: {
+      fg: ["hex:1A1B26", "hex:1A1B26", "hex:1A1B26", "hex:1A1B26", "hex:1A1B26"],
+      bg: ["hex:7AA2F7", "hex:D5D6DB", "hex:BB9AF7", "hex:E0AF68", "hex:7DCFFF"]
+    }
+  }
+};
+function getPowerlineThemes() {
+  return Object.keys(POWERLINE_THEMES);
+}
+function getPowerlineTheme(name) {
+  return POWERLINE_THEMES[name];
+}
+function getDefaultPowerlineTheme() {
+  return "nord-aurora";
+}
+
 // src/utils/claude-service-status.ts
 var CACHE_DIR = path.join(os2.homedir(), ".cache", "ccstatusline");
 var CACHE_FILE = path.join(CACHE_DIR, "claude-status.json");
@@ -21918,6 +21918,469 @@ function accumulateCompactionStats(stats, record) {
       stats.tokensReclaimed += Math.max(0, reclaimed);
     }
   }
+}
+
+// src/utils/config.ts
+import * as fs17 from "fs";
+import * as os15 from "os";
+import * as path13 from "path";
+
+// src/types/BarStyle.ts
+var BAR_STYLES = ["dots", "pill", "line", "blocks"];
+var BarStyleSchema = _enum(BAR_STYLES);
+
+// src/types/ColorLevel.ts
+var ColorLevelSchema = union([
+  literal(0),
+  literal(1),
+  literal(2),
+  literal(3)
+]);
+function getColorLevelString(level) {
+  switch (level) {
+    case 0:
+    case 1:
+      return "ansi16";
+    case 3:
+      return "truecolor";
+    case 2:
+    default:
+      return "ansi256";
+  }
+}
+
+// src/types/FlexMode.ts
+var FlexModeSchema = _enum(["full", "full-minus-40", "full-until-compact"]);
+
+// src/types/NumberFormat.ts
+var NUMBER_STYLES = ["precise", "compact", "whole"];
+var NUMBER_KINDS = ["token", "speed", "percent", "memory", "cost"];
+var NumberFormatSchema = object({
+  style: _enum(NUMBER_STYLES).optional(),
+  decimals: number().int().min(0).max(6).optional()
+});
+var GlobalNumberFormatSchema = object({
+  token: NumberFormatSchema.optional(),
+  speed: NumberFormatSchema.optional(),
+  percent: NumberFormatSchema.optional(),
+  memory: NumberFormatSchema.optional(),
+  cost: NumberFormatSchema.optional()
+});
+
+// src/types/PowerlineConfig.ts
+var PowerlineConfigSchema = object({
+  enabled: boolean().default(false),
+  separators: array(string()).default([""]),
+  separatorInvertBackground: array(boolean()).default([false]),
+  startCaps: array(string()).default([]),
+  endCaps: array(string()).default([]),
+  theme: string().optional(),
+  autoAlign: boolean().default(false),
+  continueThemeAcrossLines: boolean().default(false)
+});
+
+// src/types/Widget.ts
+var WidgetItemSchema = object({
+  id: string(),
+  type: string(),
+  color: string().optional(),
+  backgroundColor: string().optional(),
+  bold: boolean().optional(),
+  dim: union([boolean(), literal("parens")]).optional(),
+  numberFormat: NumberFormatSchema.optional(),
+  character: string().optional(),
+  rawValue: boolean().optional(),
+  customText: string().optional(),
+  customSymbol: string().optional(),
+  commandPath: string().optional(),
+  maxWidth: number().optional(),
+  preserveColors: boolean().optional(),
+  timeout: number().optional(),
+  merge: union([boolean(), literal("no-padding")]).optional(),
+  excludeFromAutoAlign: boolean().optional(),
+  metadata: record(string(), string()).optional()
+});
+
+// src/types/Settings.ts
+var CURRENT_VERSION = 4;
+var DefaultPaddingSideSchema = _enum(["both", "left", "right"]);
+var InstallationMetadataSchema = discriminatedUnion("method", [
+  object({
+    method: literal("auto-update"),
+    packageManager: _enum(["npm", "bun"])
+  }),
+  object({
+    method: literal("pinned"),
+    installedVersion: string().optional()
+  }),
+  object({
+    method: literal("self-managed"),
+    packageManager: _enum(["npm", "bun", "unknown"]).default("unknown")
+  }),
+  object({
+    method: literal("unknown"),
+    packageManager: _enum(["npm", "bun", "unknown"]).default("unknown")
+  })
+]);
+var SettingsSchema_v1 = object({
+  lines: array(array(WidgetItemSchema)).optional(),
+  flexMode: FlexModeSchema.optional(),
+  compactThreshold: number().optional(),
+  colorLevel: ColorLevelSchema.optional(),
+  defaultSeparator: string().optional(),
+  defaultPadding: string().optional(),
+  inheritSeparatorColors: boolean().optional(),
+  overrideBackgroundColor: string().optional(),
+  overrideForegroundColor: string().optional(),
+  globalBold: boolean().optional()
+});
+var SettingsSchema = object({
+  version: number().default(CURRENT_VERSION),
+  lines: array(array(WidgetItemSchema)).min(1).default([
+    [
+      { id: "1", type: "model", color: "cyan" },
+      { id: "2", type: "separator" },
+      { id: "3", type: "context-length", color: "brightBlack" },
+      { id: "4", type: "separator" },
+      { id: "5", type: "git-branch", color: "magenta" },
+      { id: "6", type: "separator" },
+      { id: "7", type: "git-changes", color: "yellow" }
+    ],
+    [],
+    []
+  ]),
+  flexMode: FlexModeSchema.default("full"),
+  compactThreshold: number().min(1).max(99).default(60),
+  colorLevel: ColorLevelSchema.default(2),
+  defaultSeparator: string().optional(),
+  defaultPadding: string().optional(),
+  defaultPaddingSide: DefaultPaddingSideSchema.default("both"),
+  inheritSeparatorColors: boolean().default(false),
+  overrideBackgroundColor: string().optional(),
+  overrideForegroundColor: string().optional(),
+  globalBold: boolean().default(false),
+  progressBarStyle: BarStyleSchema.optional(),
+  progressBarFillColor: string().optional(),
+  progressBarTrackColor: string().optional(),
+  progressBarSymbol: string().optional(),
+  progressBarEscalate: boolean().optional(),
+  progressTextEscalation: array(unknown()).optional(),
+  progressPaceColors: record(string(), unknown()).optional(),
+  progressBarMin: number().optional(),
+  progressBarMax: number().optional(),
+  numberFormat: GlobalNumberFormatSchema.optional(),
+  gitCacheTtlSeconds: number().min(0).max(60).default(5),
+  terminalWidthCacheTtlSeconds: number().min(0).max(300).default(5),
+  customCommandCacheTtlSeconds: number().min(0).max(60).default(0),
+  minimalistMode: boolean().default(false),
+  powerline: PowerlineConfigSchema.default({
+    enabled: false,
+    separators: [""],
+    separatorInvertBackground: [false],
+    startCaps: [],
+    endCaps: [],
+    theme: undefined,
+    autoAlign: false,
+    continueThemeAcrossLines: false
+  }),
+  updatemessage: object({
+    message: string().nullable().optional(),
+    remaining: number().nullable().optional()
+  }).optional(),
+  installation: InstallationMetadataSchema.optional()
+});
+var DEFAULT_SETTINGS = SettingsSchema.parse({});
+
+// src/utils/guid.ts
+function generateGuid() {
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = Math.random() * 16 | 0;
+    const v = c === "x" ? r : r & 3 | 8;
+    return v.toString(16);
+  });
+}
+
+// src/utils/migrations.ts
+function isRecord(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+var V1_FIELD_RULES = [
+  {
+    key: "flexMode",
+    isValid: (value) => typeof value === "string"
+  },
+  {
+    key: "compactThreshold",
+    isValid: (value) => typeof value === "number"
+  },
+  {
+    key: "colorLevel",
+    isValid: (value) => typeof value === "number"
+  },
+  {
+    key: "defaultSeparator",
+    isValid: (value) => typeof value === "string"
+  },
+  {
+    key: "defaultPadding",
+    isValid: (value) => typeof value === "string"
+  },
+  {
+    key: "inheritSeparatorColors",
+    isValid: (value) => typeof value === "boolean"
+  },
+  {
+    key: "overrideBackgroundColor",
+    isValid: (value) => typeof value === "string"
+  },
+  {
+    key: "overrideForegroundColor",
+    isValid: (value) => typeof value === "string"
+  },
+  {
+    key: "globalBold",
+    isValid: (value) => typeof value === "boolean"
+  }
+];
+function toWidgetLine(line, stripSeparators) {
+  const lineToProcess = stripSeparators ? line.filter((item) => {
+    if (isRecord(item)) {
+      return item.type !== "separator";
+    }
+    return true;
+  }) : line;
+  const typedLine = [];
+  for (const item of lineToProcess) {
+    if (isRecord(item) && typeof item.type === "string") {
+      typedLine.push({
+        ...item,
+        id: generateGuid(),
+        type: item.type
+      });
+    }
+  }
+  return typedLine;
+}
+function migrateV1Lines(data) {
+  if (!Array.isArray(data.lines)) {
+    return;
+  }
+  const stripSeparators = Boolean(data.defaultSeparator);
+  const processedLines = [];
+  for (const line of data.lines) {
+    if (Array.isArray(line)) {
+      processedLines.push(toWidgetLine(line, stripSeparators));
+    }
+  }
+  return processedLines;
+}
+function copyV1Fields(data, target) {
+  for (const rule of V1_FIELD_RULES) {
+    const value = data[rule.key];
+    if (rule.isValid(value)) {
+      target[rule.key] = value;
+    }
+  }
+}
+var NO_GIT_HIDE_RULE = { legacy: { hideNoGit: ["no-git"] }, stateOrder: ["no-git"] };
+var NO_GIT_ZERO_HIDE_RULE = { legacy: { hideNoGit: ["no-git"] }, stateOrder: ["no-git", "zero"] };
+var NO_GIT_NO_DATA_HIDE_RULE = { legacy: { hideNoGit: ["no-git"] }, stateOrder: ["no-git", "no-data"] };
+var NO_JJ_HIDE_RULE = { legacy: { hideNoJj: ["no-jj"] }, stateOrder: ["no-jj"] };
+var NO_REMOTE_HIDE_RULE = { legacy: { hideNoRemote: ["no-remote"] }, stateOrder: ["no-remote"] };
+var NO_UPSTREAM_HIDE_RULE = { legacy: { hideNoRemote: ["no-upstream"] }, stateOrder: ["no-upstream"] };
+var GIT_REVIEW_HIDE_RULE = {
+  legacy: {
+    hideNoGit: ["no-git", "no-data"],
+    hideStatus: ["status"],
+    hideTitle: ["title"]
+  },
+  stateOrder: ["no-git", "no-data", "status", "title"]
+};
+var EXTRA_USAGE_HIDE_RULE = { legacy: { hideIfDisabled: ["disabled"] }, stateOrder: ["disabled", "no-data"] };
+var CACHE_HIDE_RULE = { legacy: { hideWhenEmpty: ["empty"] }, stateOrder: ["empty"] };
+var V4_HIDE_FLAG_RULES = {
+  "git-branch": NO_GIT_HIDE_RULE,
+  "git-changes": NO_GIT_ZERO_HIDE_RULE,
+  "git-insertions": NO_GIT_ZERO_HIDE_RULE,
+  "git-deletions": NO_GIT_ZERO_HIDE_RULE,
+  "git-staged-files": NO_GIT_ZERO_HIDE_RULE,
+  "git-unstaged-files": NO_GIT_ZERO_HIDE_RULE,
+  "git-untracked-files": NO_GIT_ZERO_HIDE_RULE,
+  "git-clean-status": NO_GIT_HIDE_RULE,
+  "git-root-dir": NO_GIT_HIDE_RULE,
+  "git-worktree": NO_GIT_HIDE_RULE,
+  "git-status": NO_GIT_HIDE_RULE,
+  "git-staged": NO_GIT_HIDE_RULE,
+  "git-unstaged": NO_GIT_HIDE_RULE,
+  "git-untracked": NO_GIT_HIDE_RULE,
+  "git-conflicts": NO_GIT_ZERO_HIDE_RULE,
+  "git-sha": NO_GIT_HIDE_RULE,
+  "git-ci-status": NO_GIT_NO_DATA_HIDE_RULE,
+  "git-ahead-behind": {
+    legacy: { hideNoGit: ["no-git", "no-upstream"] },
+    stateOrder: ["no-git", "no-upstream", "zero"],
+    defaultEnabled: ["zero"]
+  },
+  "git-review": GIT_REVIEW_HIDE_RULE,
+  "git-pr": GIT_REVIEW_HIDE_RULE,
+  "git-origin-owner": NO_REMOTE_HIDE_RULE,
+  "git-origin-repo": NO_REMOTE_HIDE_RULE,
+  "git-origin-owner-repo": NO_REMOTE_HIDE_RULE,
+  "git-upstream-owner": NO_UPSTREAM_HIDE_RULE,
+  "git-upstream-repo": NO_UPSTREAM_HIDE_RULE,
+  "git-upstream-owner-repo": NO_UPSTREAM_HIDE_RULE,
+  "git-is-fork": { legacy: { hideWhenNotFork: ["not-fork"] }, stateOrder: ["not-fork"] },
+  "jj-bookmarks": NO_JJ_HIDE_RULE,
+  "jj-workspace": NO_JJ_HIDE_RULE,
+  "jj-root-dir": NO_JJ_HIDE_RULE,
+  "jj-changes": NO_JJ_HIDE_RULE,
+  "jj-insertions": NO_JJ_HIDE_RULE,
+  "jj-deletions": NO_JJ_HIDE_RULE,
+  "jj-description": NO_JJ_HIDE_RULE,
+  "jj-revision": NO_JJ_HIDE_RULE,
+  "compaction-counter": { legacy: { hideZero: ["zero"] }, stateOrder: ["zero"] },
+  skills: { legacy: { hideWhenEmpty: ["empty"] }, stateOrder: ["empty"] },
+  "cache-read": CACHE_HIDE_RULE,
+  "cache-write": CACHE_HIDE_RULE,
+  "cache-hit-rate": CACHE_HIDE_RULE,
+  "cache-timer": CACHE_HIDE_RULE,
+  "extra-usage-utilization": EXTRA_USAGE_HIDE_RULE,
+  "extra-usage-remaining": EXTRA_USAGE_HIDE_RULE,
+  "extra-usage-used": EXTRA_USAGE_HIDE_RULE
+};
+var V4_LEGACY_HIDE_KEYS = [
+  "hideNoGit",
+  "hideNoJj",
+  "hideNoRemote",
+  "hideZero",
+  "hideWhenEmpty",
+  "hideIfDisabled",
+  "hideStatus",
+  "hideTitle",
+  "hideWhenNotFork"
+];
+function migrateItemHideFlags(item) {
+  if (!isRecord(item) || typeof item.type !== "string" || !isRecord(item.metadata)) {
+    return item;
+  }
+  if (!Object.prototype.hasOwnProperty.call(V4_HIDE_FLAG_RULES, item.type)) {
+    return item;
+  }
+  const rule = V4_HIDE_FLAG_RULES[item.type];
+  if (!rule) {
+    return item;
+  }
+  const metadata = item.metadata;
+  const presentKeys = V4_LEGACY_HIDE_KEYS.filter((key) => (key in metadata));
+  const hasLegacyHiddenZeroDisplay = item.type === "git-conflicts" && metadata.zeroDisplay === "hidden";
+  if (presentKeys.length === 0 && !hasLegacyHiddenZeroDisplay) {
+    return item;
+  }
+  const writtenList = typeof metadata.hide === "string" ? metadata.hide : undefined;
+  const enabled = new Set(writtenList === undefined ? rule.defaultEnabled ?? [] : []);
+  if (writtenList !== undefined) {
+    for (const key of writtenList.split(",")) {
+      if (key.trim().length > 0) {
+        enabled.add(key.trim());
+      }
+    }
+  }
+  for (const key of presentKeys) {
+    if (metadata[key] === "true") {
+      for (const state of rule.legacy[key] ?? []) {
+        enabled.add(state);
+      }
+    }
+  }
+  if (hasLegacyHiddenZeroDisplay) {
+    enabled.add("zero");
+  }
+  const nextMetadata = Object.fromEntries(Object.entries(metadata).filter(([key]) => !V4_LEGACY_HIDE_KEYS.includes(key) && key !== "hide" && !(hasLegacyHiddenZeroDisplay && key === "zeroDisplay")));
+  const orderedEnabled = rule.stateOrder.filter((state) => enabled.has(state));
+  const defaults = rule.defaultEnabled ?? [];
+  const matchesDefaults = orderedEnabled.length === defaults.length && orderedEnabled.every((state) => defaults.includes(state));
+  if (!matchesDefaults) {
+    nextMetadata.hide = orderedEnabled.join(",");
+  }
+  const migratedItem = { ...item };
+  if (Object.keys(nextMetadata).length > 0) {
+    migratedItem.metadata = nextMetadata;
+  } else {
+    delete migratedItem.metadata;
+  }
+  return migratedItem;
+}
+var migrations = [
+  {
+    fromVersion: 1,
+    toVersion: 2,
+    description: "Migrate from v1 to v2",
+    migrate: (data) => {
+      const migrated = {};
+      const processedLines = migrateV1Lines(data);
+      if (processedLines) {
+        migrated.lines = processedLines;
+      }
+      copyV1Fields(data, migrated);
+      migrated.version = 2;
+      migrated.updatemessage = {
+        message: "ccstatusline updated to v2.0.0, launch tui to use new settings",
+        remaining: 12
+      };
+      return migrated;
+    }
+  },
+  {
+    fromVersion: 2,
+    toVersion: 3,
+    description: "Migrate from v2 to v3",
+    migrate: (data) => {
+      const migrated = { ...data };
+      migrated.version = 3;
+      migrated.updatemessage = {
+        message: "ccstatusline updated to v2.0.2, 5hr block timer widget added",
+        remaining: 12
+      };
+      return migrated;
+    }
+  },
+  {
+    fromVersion: 3,
+    toVersion: 4,
+    description: "Migrate from v3 to v4",
+    migrate: (data) => {
+      const migrated = { ...data };
+      if (Array.isArray(data.lines)) {
+        migrated.lines = data.lines.map((line) => Array.isArray(line) ? line.map(migrateItemHideFlags) : line);
+      }
+      migrated.version = 4;
+      return migrated;
+    }
+  }
+];
+function detectVersion(data) {
+  if (!isRecord(data))
+    return 1;
+  if (typeof data.version === "number")
+    return data.version;
+  return 1;
+}
+function migrateConfig(data, targetVersion) {
+  if (!isRecord(data))
+    return data;
+  let currentVersion = detectVersion(data);
+  let migrated = { ...data };
+  while (currentVersion < targetVersion) {
+    const migration = migrations.find((m) => m.fromVersion === currentVersion);
+    if (!migration)
+      break;
+    migrated = migration.migrate(migrated);
+    currentVersion = migration.toVersion;
+  }
+  return migrated;
+}
+function needsMigration(data, targetVersion) {
+  return detectVersion(data) < targetVersion;
 }
 
 // src/utils/terminal.ts
@@ -22285,25 +22748,413 @@ function canDetectTerminalWidth() {
   return getTerminalWidth() !== null;
 }
 
-// src/utils/git-review-cache.ts
-import {
-  execFileSync as execFileSync3,
-  spawn
-} from "child_process";
-import {
-  closeSync as closeSync3,
-  existsSync as existsSync3,
-  mkdirSync as mkdirSync4,
-  openSync as openSync3,
-  readFileSync as readFileSync6,
-  statSync as statSync4,
-  unlinkSync as unlinkSync3,
-  writeFileSync as writeFileSync4
-} from "fs";
-import { createHash as createHash2 } from "node:crypto";
-import os5 from "node:os";
-import path5 from "node:path";
+// src/utils/fuzzy.ts
+function isWordStart(text, position) {
+  return position === 0 || text[position - 1] === " " || text[position - 1] === "-" || text[position - 1] === "_" || text[position - 1] === "/";
+}
+function findSubsequencePositions(text, query) {
+  let qi = 0;
+  const positions = [];
+  for (let ti = 0;ti < text.length && qi < query.length; ti++) {
+    if (text[ti] === query[qi]) {
+      positions.push(ti);
+      qi++;
+    }
+  }
+  return qi < query.length ? null : positions;
+}
+function findInitialismMatch(text, query) {
+  const wordStartPositions = [];
+  for (let i = 0;i < text.length; i++) {
+    if (isWordStart(text, i)) {
+      wordStartPositions.push(i);
+    }
+  }
+  const initials = wordStartPositions.map((position) => text[position]).join("");
+  const matchedInitials = findSubsequencePositions(initials, query);
+  if (matchedInitials === null) {
+    return null;
+  }
+  const first = matchedInitials[0];
+  const last = matchedInitials[matchedInitials.length - 1];
+  if (first === undefined || last === undefined) {
+    return null;
+  }
+  const positions = [];
+  for (const initialIndex of matchedInitials) {
+    const position = wordStartPositions[initialIndex];
+    if (position === undefined) {
+      return null;
+    }
+    positions.push(position);
+  }
+  return {
+    positions,
+    score: last - first + first
+  };
+}
+function computeFuzzyScore(text, query) {
+  const CONSECUTIVE_BONUS_RATE = 5;
+  const WORD_START_BONUS_RATE = 20;
+  const FULL_INITIALISM_BONUS = 40;
+  const positions = findSubsequencePositions(text, query);
+  if (positions === null) {
+    return null;
+  }
+  const first = positions[0];
+  const last = positions[positions.length - 1];
+  if (first === undefined || last === undefined) {
+    return null;
+  }
+  const span = last - first;
+  let consecutiveBonus = 0;
+  let wordStartMatches = 0;
+  let previousPosition = null;
+  positions.forEach((position) => {
+    if (previousPosition !== null && position === previousPosition + 1) {
+      consecutiveBonus += CONSECUTIVE_BONUS_RATE;
+    }
+    if (isWordStart(text, position)) {
+      wordStartMatches++;
+    }
+    previousPosition = position;
+  });
+  const fullInitialismBonus = wordStartMatches === query.length ? FULL_INITIALISM_BONUS : 0;
+  return span + first - consecutiveBonus - wordStartMatches * WORD_START_BONUS_RATE - fullInitialismBonus;
+}
+function filterFuzzySearchRecords(records, query) {
+  const MATCH_PRIORITY = {
+    NAME_PREFIX_WITH_INITIALISM: 0,
+    NAME_PREFIX: 1,
+    NAME_INITIALISM: 2,
+    NAME_SUBSTRING: 3,
+    TYPE_SUBSTRING: 4,
+    NAME_FUZZY: 5,
+    DESCRIPTION_SUBSTRING: 6,
+    SEARCH_SUBSTRING: 7,
+    TYPE_FUZZY: 8,
+    SEARCH_FUZZY: 9
+  };
+  const MATCH_TIER_SIZE = 1000;
+  const normalizedQuery = query.trim().toLowerCase();
+  const withScore = records.map((record) => {
+    if (!normalizedQuery) {
+      return {
+        record,
+        score: 99
+      };
+    }
+    const name = record.name.toLowerCase();
+    const description = record.description.toLowerCase();
+    const type = record.type.toLowerCase();
+    const searchText = record.searchText.toLowerCase();
+    const nameInitialism = findInitialismMatch(name, normalizedQuery);
+    if (name.startsWith(normalizedQuery) && nameInitialism !== null) {
+      return { record, score: MATCH_PRIORITY.NAME_PREFIX_WITH_INITIALISM * MATCH_TIER_SIZE + nameInitialism.score };
+    }
+    if (name.startsWith(normalizedQuery)) {
+      return { record, score: MATCH_PRIORITY.NAME_PREFIX * MATCH_TIER_SIZE };
+    }
+    if (nameInitialism !== null) {
+      return { record, score: MATCH_PRIORITY.NAME_INITIALISM * MATCH_TIER_SIZE + nameInitialism.score };
+    }
+    if (name.includes(normalizedQuery)) {
+      return { record, score: MATCH_PRIORITY.NAME_SUBSTRING * MATCH_TIER_SIZE };
+    }
+    if (type.includes(normalizedQuery)) {
+      return { record, score: MATCH_PRIORITY.TYPE_SUBSTRING * MATCH_TIER_SIZE };
+    }
+    const nameFuzzy = computeFuzzyScore(name, normalizedQuery);
+    if (nameFuzzy !== null) {
+      return { record, score: MATCH_PRIORITY.NAME_FUZZY * MATCH_TIER_SIZE + nameFuzzy };
+    }
+    if (description.includes(normalizedQuery)) {
+      return { record, score: MATCH_PRIORITY.DESCRIPTION_SUBSTRING * MATCH_TIER_SIZE };
+    }
+    if (searchText.includes(normalizedQuery)) {
+      return { record, score: MATCH_PRIORITY.SEARCH_SUBSTRING * MATCH_TIER_SIZE };
+    }
+    const typeFuzzy = computeFuzzyScore(type, normalizedQuery);
+    if (typeFuzzy !== null) {
+      return { record, score: MATCH_PRIORITY.TYPE_FUZZY * MATCH_TIER_SIZE + typeFuzzy };
+    }
+    const searchFuzzy = computeFuzzyScore(searchText, normalizedQuery);
+    if (searchFuzzy !== null) {
+      return { record, score: MATCH_PRIORITY.SEARCH_FUZZY * MATCH_TIER_SIZE + searchFuzzy };
+    }
+    return null;
+  }).filter((item) => item !== null);
+  return withScore.sort((a, b) => {
+    if (a.score !== b.score) {
+      return a.score - b.score;
+    }
+    const bySortText = a.record.sortText.localeCompare(b.record.sortText);
+    if (bySortText !== 0) {
+      return bySortText;
+    }
+    return a.record.secondarySortText.localeCompare(b.record.secondarySortText);
+  }).map((item) => item.record.item);
+}
+function getMatchSegments(text, query) {
+  if (!query.trim()) {
+    return [{ text, matched: false }];
+  }
+  const normalizedQuery = query.trim().toLowerCase();
+  const normalizedText = text.toLowerCase();
+  const initialismPositions = findInitialismMatch(normalizedText, normalizedQuery)?.positions;
+  if (initialismPositions !== undefined) {
+    const posSet = new Set(initialismPositions);
+    const segments = [];
+    let current = "";
+    let currentMatched = posSet.has(0);
+    for (let i = 0;i < text.length; i++) {
+      const isMatched = posSet.has(i);
+      if (isMatched !== currentMatched && current) {
+        segments.push({ text: current, matched: currentMatched });
+        current = text[i] ?? "";
+        currentMatched = isMatched;
+      } else {
+        current += text[i] ?? "";
+      }
+    }
+    if (current) {
+      segments.push({ text: current, matched: currentMatched });
+    }
+    return segments;
+  }
+  const substringIdx = normalizedText.indexOf(normalizedQuery);
+  if (substringIdx !== -1) {
+    const end = substringIdx + normalizedQuery.length;
+    const segments = [];
+    if (substringIdx > 0) {
+      segments.push({ text: text.slice(0, substringIdx), matched: false });
+    }
+    segments.push({ text: text.slice(substringIdx, end), matched: true });
+    if (end < text.length) {
+      segments.push({ text: text.slice(end), matched: false });
+    }
+    return segments;
+  }
+  const positions = findSubsequencePositions(normalizedText, normalizedQuery);
+  if (positions === null) {
+    return [{ text, matched: false }];
+  }
+  const posSet = new Set(positions);
+  const segments = [];
+  let current = "";
+  let currentMatched = posSet.has(0);
+  for (let i = 0;i < text.length; i++) {
+    const isMatched = posSet.has(i);
+    if (isMatched !== currentMatched && current) {
+      segments.push({ text: current, matched: currentMatched });
+      current = text[i] ?? "";
+      currentMatched = isMatched;
+    } else {
+      current += text[i] ?? "";
+    }
+  }
+  if (current) {
+    segments.push({ text: current, matched: currentMatched });
+  }
+  return segments;
+}
 
+// src/widgets/Model.ts
+function resolveModelName(item, context) {
+  const model = context.data?.model;
+  const modelDisplayName = typeof model === "string" ? model : model?.display_name ?? model?.id;
+  if (!modelDisplayName) {
+    return null;
+  }
+  const stripped = modelDisplayName.replace(/\s*\(.*\)$/, "");
+  return item.metadata?.shortName === "true" ? stripped.split(/\s+/)[0] ?? stripped : stripped;
+}
+
+class ModelWidget {
+  getDefaultColor() {
+    return "cyan";
+  }
+  getDescription() {
+    return "Displays the Claude model name (e.g., Claude 3.5 Sonnet)";
+  }
+  getDisplayName() {
+    return "Model";
+  }
+  getCategory() {
+    return "Core";
+  }
+  getEditorDisplay(item) {
+    return { displayText: this.getDisplayName() };
+  }
+  render(item, context, settings) {
+    const firstWordOnly = item.metadata?.shortName === "true";
+    if (context.isPreview) {
+      const preview = firstWordOnly ? "Opus" : "Claude";
+      return item.rawValue ? preview : `Model: ${preview}`;
+    }
+    const name = resolveModelName(item, context);
+    if (name) {
+      return item.rawValue ? name : `Model: ${name}`;
+    }
+    return null;
+  }
+  supportsRawValue() {
+    return true;
+  }
+  supportsColors(item) {
+    return true;
+  }
+}
+// src/widgets/shared/metadata.ts
+var FORMAT_METADATA_KEY = "format";
+var NERD_FONT_METADATA_KEY = "nerdFont";
+function isMetadataFlagEnabled(item, key) {
+  return item.metadata?.[key] === "true";
+}
+function toggleMetadataFlag(item, key) {
+  return {
+    ...item,
+    metadata: {
+      ...item.metadata,
+      [key]: (!isMetadataFlagEnabled(item, key)).toString()
+    }
+  };
+}
+function removeMetadataKeys(item, keys) {
+  const nextMetadata = Object.fromEntries(Object.entries(item.metadata ?? {}).filter(([key]) => !keys.includes(key)));
+  return {
+    ...item,
+    metadata: Object.keys(nextMetadata).length > 0 ? nextMetadata : undefined
+  };
+}
+function removeNerdFont(item) {
+  return removeMetadataKeys(item, [NERD_FONT_METADATA_KEY]);
+}
+function isNerdFontEnabled(item, formats) {
+  return formats.canUseNerdFont(item) && isMetadataFlagEnabled(item, NERD_FONT_METADATA_KEY);
+}
+function setNerdFontFormat(item, format, formats) {
+  let updatedItem;
+  if (format === formats.defaultFormat) {
+    updatedItem = removeMetadataKeys(item, [FORMAT_METADATA_KEY]);
+  } else {
+    updatedItem = {
+      ...item,
+      metadata: {
+        ...item.metadata,
+        [FORMAT_METADATA_KEY]: format
+      }
+    };
+  }
+  return formats.canUseNerdFont(updatedItem) ? updatedItem : removeNerdFont(updatedItem);
+}
+function toggleNerdFont(item, formats) {
+  if (isNerdFontEnabled(item, formats) || !formats.canUseNerdFont(item)) {
+    return removeNerdFont(item);
+  }
+  return {
+    ...item,
+    metadata: {
+      ...item.metadata,
+      [NERD_FONT_METADATA_KEY]: "true"
+    }
+  };
+}
+
+// src/widgets/shared/hideable.ts
+var HIDE_METADATA_KEY = "hide";
+var EDIT_HIDE_STATES_ACTION = "edit-hide-states";
+var HIDE_KEYBIND = {
+  key: "h",
+  label: "(h)ide…",
+  action: EDIT_HIDE_STATES_ACTION
+};
+var NO_GIT_HIDEABLE_STATE = { key: "no-git", label: "when not in a git repo" };
+var NO_JJ_HIDEABLE_STATE = { key: "no-jj", label: "when not in a jj repo" };
+var NO_REMOTE_HIDEABLE_STATE = { key: "no-remote", label: "when there is no remote" };
+var NO_UPSTREAM_HIDEABLE_STATE = { key: "no-upstream", label: "when there is no upstream" };
+var MERGE_TARGET_HIDDEN_HIDEABLE_STATE = { key: "merge-target-hidden", label: "when merge target is hidden" };
+function parseHideStates(value) {
+  if (value === undefined) {
+    return [];
+  }
+  return value.split(",").map((key) => key.trim()).filter((key) => key.length > 0);
+}
+function isHidden(item, key, defaultEnabled = false) {
+  const hideValue = item.metadata?.[HIDE_METADATA_KEY];
+  if (hideValue === undefined) {
+    return defaultEnabled;
+  }
+  return parseHideStates(hideValue).includes(key);
+}
+function getEnabledHideStates(item, states) {
+  return states.filter((state) => isHidden(item, state.key, state.defaultEnabled ?? false)).map((state) => state.key);
+}
+function setEnabledHideStates(item, states, enabledKeys) {
+  const orderedEnabled = states.filter((state) => enabledKeys.includes(state.key)).map((state) => state.key);
+  const defaults = states.filter((state) => state.defaultEnabled).map((state) => state.key);
+  const matchesDefaults = orderedEnabled.length === defaults.length && orderedEnabled.every((key) => defaults.includes(key));
+  const cleaned = removeMetadataKeys(item, [HIDE_METADATA_KEY]);
+  if (matchesDefaults) {
+    return cleaned;
+  }
+  return {
+    ...cleaned,
+    metadata: {
+      ...cleaned.metadata,
+      [HIDE_METADATA_KEY]: orderedEnabled.join(",")
+    }
+  };
+}
+function getHideKeybind() {
+  return HIDE_KEYBIND;
+}
+function getHideModifierText(item, states) {
+  const enabled = getEnabledHideStates(item, states);
+  return enabled.length > 0 ? `(hide: ${enabled.join(", ")})` : undefined;
+}
+
+// src/widgets/OutputStyle.ts
+var DEFAULT_VALUE_HIDEABLE_STATE = { key: "default-value", label: "when style is 'default'" };
+
+class OutputStyleWidget {
+  getDefaultColor() {
+    return "cyan";
+  }
+  getDescription() {
+    return "Shows the current Claude Code output style";
+  }
+  getDisplayName() {
+    return "Output Style";
+  }
+  getCategory() {
+    return "Core";
+  }
+  getEditorDisplay(item) {
+    return { displayText: this.getDisplayName() };
+  }
+  getHideableStates() {
+    return [DEFAULT_VALUE_HIDEABLE_STATE];
+  }
+  render(item, context, settings) {
+    if (context.isPreview) {
+      return item.rawValue ? "default" : "Style: default";
+    } else if (context.data?.output_style?.name) {
+      const styleName = context.data.output_style.name;
+      if (styleName === "default" && isHidden(item, DEFAULT_VALUE_HIDEABLE_STATE.key)) {
+        return null;
+      }
+      return item.rawValue ? styleName : `Style: ${styleName}`;
+    }
+    return null;
+  }
+  supportsRawValue() {
+    return true;
+  }
+  supportsColors(item) {
+    return true;
+  }
+}
 // src/utils/git.ts
 import { execFileSync as execFileSync2 } from "child_process";
 import { createHash } from "node:crypto";
@@ -22749,1788 +23600,6 @@ function buildBranchWebUrl(remote, encodedBranch) {
   return `${buildRepoWebUrl(remote)}/tree/${encodedBranch}`;
 }
 
-// src/utils/git-review-cache.ts
-function readField(entry, key) {
-  const value = entry[key];
-  return typeof value === "string" ? value.toUpperCase() : "";
-}
-function classifyCheck(entry) {
-  if (typeof entry.status === "string") {
-    if (entry.status.toUpperCase() !== "COMPLETED")
-      return "pending";
-    const conclusion = readField(entry, "conclusion");
-    if (conclusion === "SUCCESS")
-      return "success";
-    if (conclusion === "NEUTRAL" || conclusion === "SKIPPED")
-      return "ignored";
-    return "failed";
-  }
-  const state = readField(entry, "state");
-  if (state === "SUCCESS")
-    return "success";
-  if (state === "PENDING" || state === "EXPECTED")
-    return "pending";
-  return "failed";
-}
-function computeCiRollup(rollup) {
-  if (!Array.isArray(rollup) || rollup.length === 0)
-    return null;
-  let failing = 0;
-  let pending = 0;
-  let success = 0;
-  let seen = 0;
-  for (const entry of rollup) {
-    if (typeof entry !== "object" || entry === null)
-      continue;
-    seen++;
-    const kind = classifyCheck(entry);
-    if (kind === "failed")
-      failing++;
-    else if (kind === "pending")
-      pending++;
-    else if (kind === "success")
-      success++;
-  }
-  if (seen === 0)
-    return null;
-  const state = failing > 0 ? "failing" : pending > 0 ? "pending" : "passing";
-  return { state, failing, pending, success };
-}
-var GIT_REVIEW_CACHE_TTL = 30000;
-var CLI_TIMEOUT = 5000;
-var REFRESH_LOCK_STALE_MS = 30000;
-var DEFAULT_TITLE_MAX_WIDTH = 30;
-var GH_PR_METADATA_FIELDS = "url,number,title,state,reviewDecision";
-var GH_PR_WITH_CHECKS_FIELDS = `${GH_PR_METADATA_FIELDS},statusCheckRollup`;
-var GIT_REVIEW_REFRESH_FLAG = "--internal-refresh-git-review-cache";
-var DEFAULT_GIT_REVIEW_CACHE_DEPS = {
-  closeSync: closeSync3,
-  execFileSync: execFileSync3,
-  existsSync: existsSync3,
-  getExecPath: () => process.execPath,
-  mkdirSync: mkdirSync4,
-  openSync: openSync3,
-  readFileSync: readFileSync6,
-  getScriptPath: () => process.argv[1],
-  spawn,
-  statSync: statSync4,
-  unlinkSync: unlinkSync3,
-  writeFileSync: writeFileSync4,
-  getHomedir: os5.homedir,
-  now: Date.now
-};
-function getCacheDir2(deps) {
-  return path5.join(deps.getHomedir(), ".cache", "ccstatusline");
-}
-function getGitReviewCacheDir(deps) {
-  return path5.join(getCacheDir2(deps), "git-review");
-}
-function runGitForCache(args, cwd, deps) {
-  try {
-    return deps.execFileSync("git", args, {
-      encoding: "utf8",
-      stdio: ["pipe", "pipe", "ignore"],
-      cwd,
-      timeout: CLI_TIMEOUT,
-      windowsHide: true
-    }).trim();
-  } catch {
-    return "";
-  }
-}
-function getCurrentBranch(cwd, deps) {
-  const branch = runGitForCache(["symbolic-ref", "--short", "HEAD"], cwd, deps);
-  return branch.length > 0 ? branch : null;
-}
-function getCacheRef(cwd, deps) {
-  const branch = getCurrentBranch(cwd, deps);
-  if (branch) {
-    return `branch:${branch}`;
-  }
-  const head = runGitForCache(["rev-parse", "--short", "HEAD"], cwd, deps);
-  if (head.length > 0) {
-    return `head:${head}`;
-  }
-  return "unknown";
-}
-function getCachePath2(cwd, ref, deps) {
-  const hash = createHash2("sha256").update(cwd).update("\x00").update(ref).digest("hex").slice(0, 16);
-  return path5.join(getGitReviewCacheDir(deps), `git-review-${hash}.json`);
-}
-function isGitReviewData(value) {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
-  const candidate = value;
-  return typeof candidate.number === "number" && typeof candidate.url === "string";
-}
-function decodeCache(content) {
-  if (content.length === 0) {
-    return { data: null, checksQueried: true };
-  }
-  const parsed = JSON.parse(content);
-  if (typeof parsed === "object" && parsed !== null) {
-    const stored = parsed;
-    if (stored.version === 1 && typeof stored.checksQueried === "boolean" && (stored.data === null || isGitReviewData(stored.data))) {
-      return {
-        data: stored.data,
-        checksQueried: stored.data === null || stored.checksQueried
-      };
-    }
-  }
-  if (isGitReviewData(parsed)) {
-    return {
-      data: parsed,
-      checksQueried: parsed.checks !== undefined
-    };
-  }
-  return "miss";
-}
-function readCache2(cachePath, deps) {
-  try {
-    if (!deps.existsSync(cachePath)) {
-      return "miss";
-    }
-    const age = deps.now() - deps.statSync(cachePath).mtimeMs;
-    const content = deps.readFileSync(cachePath, "utf-8").trim();
-    const decoded = decodeCache(content);
-    if (decoded === "miss") {
-      return "miss";
-    }
-    return {
-      ...decoded,
-      stale: age > GIT_REVIEW_CACHE_TTL
-    };
-  } catch {
-    return "miss";
-  }
-}
-function writeCache(cachePath, data, checksQueried, deps) {
-  try {
-    const cacheDir = getGitReviewCacheDir(deps);
-    if (!deps.existsSync(cacheDir)) {
-      deps.mkdirSync(cacheDir, { recursive: true });
-    }
-    const stored = {
-      version: 1,
-      data,
-      checksQueried: data === null || checksQueried
-    };
-    deps.writeFileSync(cachePath, JSON.stringify(stored), "utf-8");
-  } catch {}
-}
-function getOriginUrl(cwd, deps) {
-  const url = runGitForCache(["remote", "get-url", "--", "origin"], cwd, deps);
-  return url.length > 0 ? url : null;
-}
-function isSshRemoteUrl(url) {
-  const trimmed = url.trim().toLowerCase();
-  return trimmed.startsWith("ssh://") || !trimmed.includes("://");
-}
-function resolveSshHostAlias(host, deps) {
-  try {
-    const output = deps.execFileSync("ssh", ["-G", host], {
-      encoding: "utf8",
-      stdio: ["pipe", "pipe", "ignore"],
-      timeout: CLI_TIMEOUT,
-      windowsHide: true
-    }).trim();
-    for (const line of output.split(/\r?\n/)) {
-      const match = /^hostname\s+(.+)$/i.exec(line.trim());
-      if (match?.[1]) {
-        return match[1].toLowerCase();
-      }
-    }
-  } catch {}
-  return host.toLowerCase();
-}
-function getNamedForgeProvider(host) {
-  if (host.includes("github")) {
-    return "gh";
-  }
-  if (host.includes("gitlab")) {
-    return "glab";
-  }
-  return null;
-}
-function getEffectiveRemoteHost(url, host, deps) {
-  const normalizedHost = host.toLowerCase();
-  if (!isSshRemoteUrl(url) || getNamedForgeProvider(normalizedHost)) {
-    return normalizedHost;
-  }
-  return resolveSshHostAlias(normalizedHost, deps);
-}
-function getOriginHost(cwd, deps) {
-  const url = getOriginUrl(cwd, deps);
-  if (!url) {
-    return null;
-  }
-  const parsed = parseRemoteUrl(url);
-  return parsed ? getEffectiveRemoteHost(url, parsed.host, deps) : null;
-}
-function toHttpsRepoRef(url, deps) {
-  const parsed = parseRemoteUrl(url);
-  if (!parsed) {
-    return null;
-  }
-  return `https://${getEffectiveRemoteHost(url, parsed.host, deps)}/${parsed.owner}/${parsed.repo}`;
-}
-function getOriginRepoRef(cwd, deps) {
-  const url = getOriginUrl(cwd, deps);
-  return url ? toHttpsRepoRef(url, deps) : null;
-}
-function getProviderCandidates(cwd, deps) {
-  const host = getOriginHost(cwd, deps);
-  if (!host) {
-    return ["gh", "glab"];
-  }
-  const namedForgeProvider = getNamedForgeProvider(host);
-  if (namedForgeProvider) {
-    return [namedForgeProvider];
-  }
-  const authed = [];
-  if (isCliAuthedForHost("glab", host, deps)) {
-    authed.push("glab");
-  }
-  if (isCliAuthedForHost("gh", host, deps)) {
-    authed.push("gh");
-  }
-  return authed;
-}
-
-class GitReviewDeadlineError extends Error {
-}
-function getRemainingTimeout(deadline, deps) {
-  const remaining = deadline - deps.now();
-  if (remaining <= 0) {
-    throw new GitReviewDeadlineError("Git review lookup deadline exceeded");
-  }
-  return Math.max(1, Math.min(CLI_TIMEOUT, remaining));
-}
-function isCliAvailable(cli, deadline, deps) {
-  try {
-    deps.execFileSync(cli, ["--version"], {
-      stdio: ["pipe", "pipe", "ignore"],
-      timeout: getRemainingTimeout(deadline, deps),
-      windowsHide: true
-    });
-    return true;
-  } catch {
-    return false;
-  }
-}
-function isCliAuthedForHost(cli, host, deps) {
-  try {
-    deps.execFileSync(cli, ["auth", "status", "--hostname", host], {
-      stdio: ["pipe", "pipe", "ignore"],
-      timeout: CLI_TIMEOUT,
-      windowsHide: true
-    });
-    return true;
-  } catch {
-    return false;
-  }
-}
-function mapGlabState(state) {
-  if (state === "opened")
-    return "OPEN";
-  if (state === "closed")
-    return "CLOSED";
-  if (state === "merged")
-    return "MERGED";
-  if (state === "locked")
-    return "LOCKED";
-  return state.toUpperCase();
-}
-function errorText(error) {
-  if (!(error instanceof Error)) {
-    return "";
-  }
-  const stderr = "stderr" in error ? error.stderr : undefined;
-  const stderrText = Buffer.isBuffer(stderr) ? stderr.toString("utf8") : stderr ?? "";
-  return `${error.message}
-${stderrText}`.toLowerCase();
-}
-function isCiFieldUnavailableError(error) {
-  const text = errorText(error);
-  return text.includes("statuscheckrollup") || text.includes("resource not accessible by integration");
-}
-function queryGhPr(cwd, args, fields, deadline, deps) {
-  const output = deps.execFileSync("gh", [...args, "--json", fields], {
-    encoding: "utf8",
-    stdio: ["pipe", "pipe", "pipe"],
-    cwd,
-    timeout: getRemainingTimeout(deadline, deps),
-    windowsHide: true
-  }).trim();
-  if (output.length === 0) {
-    return null;
-  }
-  return JSON.parse(output);
-}
-function fetchFromGh(cwd, repoRef, includeChecks, deadline, deps) {
-  const args = ["pr", "view"];
-  if (repoRef) {
-    const branch = getCurrentBranch(cwd, deps);
-    if (!branch) {
-      return null;
-    }
-    args.push(branch, "--repo", repoRef);
-  }
-  let parsed;
-  if (includeChecks) {
-    try {
-      parsed = queryGhPr(cwd, args, GH_PR_WITH_CHECKS_FIELDS, deadline, deps);
-    } catch (error) {
-      if (!isCiFieldUnavailableError(error)) {
-        throw error;
-      }
-      parsed = queryGhPr(cwd, args, GH_PR_METADATA_FIELDS, deadline, deps);
-    }
-  } else {
-    parsed = queryGhPr(cwd, args, GH_PR_METADATA_FIELDS, deadline, deps);
-  }
-  if (!parsed) {
-    return null;
-  }
-  if (typeof parsed.number !== "number" || typeof parsed.url !== "string") {
-    return null;
-  }
-  return {
-    number: parsed.number,
-    url: parsed.url,
-    title: typeof parsed.title === "string" ? parsed.title : "",
-    state: typeof parsed.state === "string" ? parsed.state : "",
-    reviewDecision: typeof parsed.reviewDecision === "string" ? parsed.reviewDecision : "",
-    provider: "gh",
-    checks: computeCiRollup(parsed.statusCheckRollup) ?? undefined
-  };
-}
-function fetchFromGlab(cwd, repoRef, deadline, deps) {
-  const args = ["mr", "view"];
-  if (repoRef) {
-    const branch = getCurrentBranch(cwd, deps);
-    if (!branch) {
-      return null;
-    }
-    args.push(branch, "--repo", repoRef);
-  }
-  args.push("--output", "json");
-  const output = deps.execFileSync("glab", args, {
-    encoding: "utf8",
-    stdio: ["pipe", "pipe", "ignore"],
-    cwd,
-    timeout: getRemainingTimeout(deadline, deps),
-    windowsHide: true
-  }).trim();
-  if (output.length === 0) {
-    return null;
-  }
-  const parsed = JSON.parse(output);
-  if (typeof parsed.iid !== "number" || typeof parsed.web_url !== "string") {
-    return null;
-  }
-  return {
-    number: parsed.iid,
-    url: parsed.web_url,
-    title: typeof parsed.title === "string" ? parsed.title : "",
-    state: typeof parsed.state === "string" ? mapGlabState(parsed.state) : "",
-    reviewDecision: "",
-    provider: "glab"
-  };
-}
-function fetchFromProvider(provider, cwd, repoRef, includeChecks, deadline, deps) {
-  const fetch2 = (targetRepoRef) => provider === "gh" ? fetchFromGh(cwd, targetRepoRef, includeChecks, deadline, deps) : fetchFromGlab(cwd, targetRepoRef, deadline, deps);
-  try {
-    const unpinned = fetch2(null);
-    if (unpinned) {
-      return unpinned;
-    }
-  } catch {}
-  if (repoRef) {
-    return fetch2(repoRef);
-  }
-  return null;
-}
-function fetchGitReviewData(cwd, deps = DEFAULT_GIT_REVIEW_CACHE_DEPS, options = {}) {
-  const includeChecks = options.includeChecks ?? false;
-  const cachePath = getCachePath2(cwd, getCacheRef(cwd, deps), deps);
-  const cached = readCache2(cachePath, deps);
-  if (cached !== "miss" && !cached.stale && (!includeChecks || cached.checksQueried)) {
-    return cached.data;
-  }
-  const repoRef = getOriginRepoRef(cwd, deps);
-  const deadline = deps.now() + CLI_TIMEOUT;
-  for (const provider of getProviderCandidates(cwd, deps)) {
-    if (!isCliAvailable(provider, deadline, deps)) {
-      continue;
-    }
-    try {
-      const data = fetchFromProvider(provider, cwd, repoRef, includeChecks, deadline, deps);
-      if (data) {
-        writeCache(cachePath, data, includeChecks, deps);
-        return data;
-      }
-    } catch {}
-  }
-  if (cached !== "miss" && cached.data !== null) {
-    return cached.data;
-  }
-  writeCache(cachePath, null, true, deps);
-  return null;
-}
-function getRefreshLockPath(cachePath) {
-  return `${cachePath}.lock`;
-}
-function releaseRefreshLock(lockPath, deps) {
-  try {
-    deps.unlinkSync(lockPath);
-  } catch {}
-}
-function createRefreshLock(cachePath, deps) {
-  const cacheDir = getGitReviewCacheDir(deps);
-  try {
-    if (!deps.existsSync(cacheDir)) {
-      deps.mkdirSync(cacheDir, { recursive: true });
-    }
-  } catch {
-    return null;
-  }
-  const lockPath = getRefreshLockPath(cachePath);
-  for (let attempt = 0;attempt < 2; attempt++) {
-    try {
-      const descriptor = deps.openSync(lockPath, "wx");
-      deps.closeSync(descriptor);
-      return lockPath;
-    } catch {
-      try {
-        const age = deps.now() - deps.statSync(lockPath).mtimeMs;
-        if (age <= REFRESH_LOCK_STALE_MS) {
-          return null;
-        }
-        deps.unlinkSync(lockPath);
-      } catch {
-        return null;
-      }
-    }
-  }
-  return null;
-}
-function scheduleRefresh(cwd, cachePath, includeChecks, deps) {
-  const scriptPath = deps.getScriptPath();
-  if (!scriptPath) {
-    return;
-  }
-  const lockPath = createRefreshLock(cachePath, deps);
-  if (!lockPath) {
-    return;
-  }
-  try {
-    const child = deps.spawn(deps.getExecPath(), [
-      scriptPath,
-      GIT_REVIEW_REFRESH_FLAG,
-      cwd,
-      includeChecks ? "checks" : "metadata",
-      lockPath
-    ], {
-      detached: true,
-      stdio: "ignore",
-      windowsHide: true
-    });
-    child.unref();
-  } catch {
-    releaseRefreshLock(lockPath, deps);
-  }
-}
-function getCachedGitReviewData(cwd, options = {}, deps = DEFAULT_GIT_REVIEW_CACHE_DEPS) {
-  const includeChecks = options.includeChecks ?? false;
-  const cachePath = getCachePath2(cwd, getCacheRef(cwd, deps), deps);
-  const cached = readCache2(cachePath, deps);
-  const needsRefresh = cached === "miss" || cached.stale || includeChecks && !cached.checksQueried;
-  if (needsRefresh) {
-    scheduleRefresh(cwd, cachePath, includeChecks, deps);
-  }
-  return cached === "miss" ? null : cached.data;
-}
-function refreshGitReviewCacheFromCli(cwd, options, lockPath, deps = DEFAULT_GIT_REVIEW_CACHE_DEPS) {
-  const expectedLockPath = getRefreshLockPath(getCachePath2(cwd, getCacheRef(cwd, deps), deps));
-  try {
-    fetchGitReviewData(cwd, deps, options);
-  } finally {
-    if (lockPath === expectedLockPath) {
-      releaseRefreshLock(lockPath, deps);
-    }
-  }
-}
-function getGitReviewStatusLabel(state, reviewDecision) {
-  if (state === "MERGED")
-    return "MERGED";
-  if (state === "CLOSED")
-    return "CLOSED";
-  if (reviewDecision === "APPROVED")
-    return "APPROVED";
-  if (reviewDecision === "CHANGES_REQUESTED")
-    return "CHANGES_REQ";
-  if (state === "OPEN")
-    return "OPEN";
-  return state;
-}
-function truncateTitle(title, maxWidth) {
-  const limit = maxWidth ?? DEFAULT_TITLE_MAX_WIDTH;
-  if (title.length <= limit)
-    return title;
-  return `${title.slice(0, limit - 1)}…`;
-}
-
-// src/types/ColorLevel.ts
-var ColorLevelSchema = union([
-  literal(0),
-  literal(1),
-  literal(2),
-  literal(3)
-]);
-function getColorLevelString(level) {
-  switch (level) {
-    case 0:
-    case 1:
-      return "ansi16";
-    case 3:
-      return "truecolor";
-    case 2:
-    default:
-      return "ansi256";
-  }
-}
-
-// src/widgets/shared/metadata.ts
-var FORMAT_METADATA_KEY = "format";
-var NERD_FONT_METADATA_KEY = "nerdFont";
-function isMetadataFlagEnabled(item, key) {
-  return item.metadata?.[key] === "true";
-}
-function toggleMetadataFlag(item, key) {
-  return {
-    ...item,
-    metadata: {
-      ...item.metadata,
-      [key]: (!isMetadataFlagEnabled(item, key)).toString()
-    }
-  };
-}
-function removeMetadataKeys(item, keys) {
-  const nextMetadata = Object.fromEntries(Object.entries(item.metadata ?? {}).filter(([key]) => !keys.includes(key)));
-  return {
-    ...item,
-    metadata: Object.keys(nextMetadata).length > 0 ? nextMetadata : undefined
-  };
-}
-function removeNerdFont(item) {
-  return removeMetadataKeys(item, [NERD_FONT_METADATA_KEY]);
-}
-function isNerdFontEnabled(item, formats) {
-  return formats.canUseNerdFont(item) && isMetadataFlagEnabled(item, NERD_FONT_METADATA_KEY);
-}
-function setNerdFontFormat(item, format, formats) {
-  let updatedItem;
-  if (format === formats.defaultFormat) {
-    updatedItem = removeMetadataKeys(item, [FORMAT_METADATA_KEY]);
-  } else {
-    updatedItem = {
-      ...item,
-      metadata: {
-        ...item.metadata,
-        [FORMAT_METADATA_KEY]: format
-      }
-    };
-  }
-  return formats.canUseNerdFont(updatedItem) ? updatedItem : removeNerdFont(updatedItem);
-}
-function toggleNerdFont(item, formats) {
-  if (isNerdFontEnabled(item, formats) || !formats.canUseNerdFont(item)) {
-    return removeNerdFont(item);
-  }
-  return {
-    ...item,
-    metadata: {
-      ...item.metadata,
-      [NERD_FONT_METADATA_KEY]: "true"
-    }
-  };
-}
-
-// src/widgets/shared/hideable.ts
-var HIDE_METADATA_KEY = "hide";
-var EDIT_HIDE_STATES_ACTION = "edit-hide-states";
-var HIDE_KEYBIND = {
-  key: "h",
-  label: "(h)ide…",
-  action: EDIT_HIDE_STATES_ACTION
-};
-var NO_GIT_HIDEABLE_STATE = { key: "no-git", label: "when not in a git repo" };
-var NO_JJ_HIDEABLE_STATE = { key: "no-jj", label: "when not in a jj repo" };
-var NO_REMOTE_HIDEABLE_STATE = { key: "no-remote", label: "when there is no remote" };
-var NO_UPSTREAM_HIDEABLE_STATE = { key: "no-upstream", label: "when there is no upstream" };
-var MERGE_TARGET_HIDDEN_HIDEABLE_STATE = { key: "merge-target-hidden", label: "when merge target is hidden" };
-function parseHideStates(value) {
-  if (value === undefined) {
-    return [];
-  }
-  return value.split(",").map((key) => key.trim()).filter((key) => key.length > 0);
-}
-function isHidden(item, key, defaultEnabled = false) {
-  const hideValue = item.metadata?.[HIDE_METADATA_KEY];
-  if (hideValue === undefined) {
-    return defaultEnabled;
-  }
-  return parseHideStates(hideValue).includes(key);
-}
-function getEnabledHideStates(item, states) {
-  return states.filter((state) => isHidden(item, state.key, state.defaultEnabled ?? false)).map((state) => state.key);
-}
-function setEnabledHideStates(item, states, enabledKeys) {
-  const orderedEnabled = states.filter((state) => enabledKeys.includes(state.key)).map((state) => state.key);
-  const defaults = states.filter((state) => state.defaultEnabled).map((state) => state.key);
-  const matchesDefaults = orderedEnabled.length === defaults.length && orderedEnabled.every((key) => defaults.includes(key));
-  const cleaned = removeMetadataKeys(item, [HIDE_METADATA_KEY]);
-  if (matchesDefaults) {
-    return cleaned;
-  }
-  return {
-    ...cleaned,
-    metadata: {
-      ...cleaned.metadata,
-      [HIDE_METADATA_KEY]: orderedEnabled.join(",")
-    }
-  };
-}
-function getHideKeybind() {
-  return HIDE_KEYBIND;
-}
-function getHideModifierText(item, states) {
-  const enabled = getEnabledHideStates(item, states);
-  return enabled.length > 0 ? `(hide: ${enabled.join(", ")})` : undefined;
-}
-
-// src/types/BarStyle.ts
-var BAR_STYLES = ["dots", "pill", "line", "blocks"];
-var BarStyleSchema = _enum(BAR_STYLES);
-
-// src/utils/fuzzy.ts
-function isWordStart(text, position) {
-  return position === 0 || text[position - 1] === " " || text[position - 1] === "-" || text[position - 1] === "_" || text[position - 1] === "/";
-}
-function findSubsequencePositions(text, query) {
-  let qi = 0;
-  const positions = [];
-  for (let ti = 0;ti < text.length && qi < query.length; ti++) {
-    if (text[ti] === query[qi]) {
-      positions.push(ti);
-      qi++;
-    }
-  }
-  return qi < query.length ? null : positions;
-}
-function findInitialismMatch(text, query) {
-  const wordStartPositions = [];
-  for (let i = 0;i < text.length; i++) {
-    if (isWordStart(text, i)) {
-      wordStartPositions.push(i);
-    }
-  }
-  const initials = wordStartPositions.map((position) => text[position]).join("");
-  const matchedInitials = findSubsequencePositions(initials, query);
-  if (matchedInitials === null) {
-    return null;
-  }
-  const first = matchedInitials[0];
-  const last = matchedInitials[matchedInitials.length - 1];
-  if (first === undefined || last === undefined) {
-    return null;
-  }
-  const positions = [];
-  for (const initialIndex of matchedInitials) {
-    const position = wordStartPositions[initialIndex];
-    if (position === undefined) {
-      return null;
-    }
-    positions.push(position);
-  }
-  return {
-    positions,
-    score: last - first + first
-  };
-}
-function computeFuzzyScore(text, query) {
-  const CONSECUTIVE_BONUS_RATE = 5;
-  const WORD_START_BONUS_RATE = 20;
-  const FULL_INITIALISM_BONUS = 40;
-  const positions = findSubsequencePositions(text, query);
-  if (positions === null) {
-    return null;
-  }
-  const first = positions[0];
-  const last = positions[positions.length - 1];
-  if (first === undefined || last === undefined) {
-    return null;
-  }
-  const span = last - first;
-  let consecutiveBonus = 0;
-  let wordStartMatches = 0;
-  let previousPosition = null;
-  positions.forEach((position) => {
-    if (previousPosition !== null && position === previousPosition + 1) {
-      consecutiveBonus += CONSECUTIVE_BONUS_RATE;
-    }
-    if (isWordStart(text, position)) {
-      wordStartMatches++;
-    }
-    previousPosition = position;
-  });
-  const fullInitialismBonus = wordStartMatches === query.length ? FULL_INITIALISM_BONUS : 0;
-  return span + first - consecutiveBonus - wordStartMatches * WORD_START_BONUS_RATE - fullInitialismBonus;
-}
-function filterFuzzySearchRecords(records, query) {
-  const MATCH_PRIORITY = {
-    NAME_PREFIX_WITH_INITIALISM: 0,
-    NAME_PREFIX: 1,
-    NAME_INITIALISM: 2,
-    NAME_SUBSTRING: 3,
-    TYPE_SUBSTRING: 4,
-    NAME_FUZZY: 5,
-    DESCRIPTION_SUBSTRING: 6,
-    SEARCH_SUBSTRING: 7,
-    TYPE_FUZZY: 8,
-    SEARCH_FUZZY: 9
-  };
-  const MATCH_TIER_SIZE = 1000;
-  const normalizedQuery = query.trim().toLowerCase();
-  const withScore = records.map((record) => {
-    if (!normalizedQuery) {
-      return {
-        record,
-        score: 99
-      };
-    }
-    const name = record.name.toLowerCase();
-    const description = record.description.toLowerCase();
-    const type = record.type.toLowerCase();
-    const searchText = record.searchText.toLowerCase();
-    const nameInitialism = findInitialismMatch(name, normalizedQuery);
-    if (name.startsWith(normalizedQuery) && nameInitialism !== null) {
-      return { record, score: MATCH_PRIORITY.NAME_PREFIX_WITH_INITIALISM * MATCH_TIER_SIZE + nameInitialism.score };
-    }
-    if (name.startsWith(normalizedQuery)) {
-      return { record, score: MATCH_PRIORITY.NAME_PREFIX * MATCH_TIER_SIZE };
-    }
-    if (nameInitialism !== null) {
-      return { record, score: MATCH_PRIORITY.NAME_INITIALISM * MATCH_TIER_SIZE + nameInitialism.score };
-    }
-    if (name.includes(normalizedQuery)) {
-      return { record, score: MATCH_PRIORITY.NAME_SUBSTRING * MATCH_TIER_SIZE };
-    }
-    if (type.includes(normalizedQuery)) {
-      return { record, score: MATCH_PRIORITY.TYPE_SUBSTRING * MATCH_TIER_SIZE };
-    }
-    const nameFuzzy = computeFuzzyScore(name, normalizedQuery);
-    if (nameFuzzy !== null) {
-      return { record, score: MATCH_PRIORITY.NAME_FUZZY * MATCH_TIER_SIZE + nameFuzzy };
-    }
-    if (description.includes(normalizedQuery)) {
-      return { record, score: MATCH_PRIORITY.DESCRIPTION_SUBSTRING * MATCH_TIER_SIZE };
-    }
-    if (searchText.includes(normalizedQuery)) {
-      return { record, score: MATCH_PRIORITY.SEARCH_SUBSTRING * MATCH_TIER_SIZE };
-    }
-    const typeFuzzy = computeFuzzyScore(type, normalizedQuery);
-    if (typeFuzzy !== null) {
-      return { record, score: MATCH_PRIORITY.TYPE_FUZZY * MATCH_TIER_SIZE + typeFuzzy };
-    }
-    const searchFuzzy = computeFuzzyScore(searchText, normalizedQuery);
-    if (searchFuzzy !== null) {
-      return { record, score: MATCH_PRIORITY.SEARCH_FUZZY * MATCH_TIER_SIZE + searchFuzzy };
-    }
-    return null;
-  }).filter((item) => item !== null);
-  return withScore.sort((a, b) => {
-    if (a.score !== b.score) {
-      return a.score - b.score;
-    }
-    const bySortText = a.record.sortText.localeCompare(b.record.sortText);
-    if (bySortText !== 0) {
-      return bySortText;
-    }
-    return a.record.secondarySortText.localeCompare(b.record.secondarySortText);
-  }).map((item) => item.record.item);
-}
-function getMatchSegments(text, query) {
-  if (!query.trim()) {
-    return [{ text, matched: false }];
-  }
-  const normalizedQuery = query.trim().toLowerCase();
-  const normalizedText = text.toLowerCase();
-  const initialismPositions = findInitialismMatch(normalizedText, normalizedQuery)?.positions;
-  if (initialismPositions !== undefined) {
-    const posSet = new Set(initialismPositions);
-    const segments = [];
-    let current = "";
-    let currentMatched = posSet.has(0);
-    for (let i = 0;i < text.length; i++) {
-      const isMatched = posSet.has(i);
-      if (isMatched !== currentMatched && current) {
-        segments.push({ text: current, matched: currentMatched });
-        current = text[i] ?? "";
-        currentMatched = isMatched;
-      } else {
-        current += text[i] ?? "";
-      }
-    }
-    if (current) {
-      segments.push({ text: current, matched: currentMatched });
-    }
-    return segments;
-  }
-  const substringIdx = normalizedText.indexOf(normalizedQuery);
-  if (substringIdx !== -1) {
-    const end = substringIdx + normalizedQuery.length;
-    const segments = [];
-    if (substringIdx > 0) {
-      segments.push({ text: text.slice(0, substringIdx), matched: false });
-    }
-    segments.push({ text: text.slice(substringIdx, end), matched: true });
-    if (end < text.length) {
-      segments.push({ text: text.slice(end), matched: false });
-    }
-    return segments;
-  }
-  const positions = findSubsequencePositions(normalizedText, normalizedQuery);
-  if (positions === null) {
-    return [{ text, matched: false }];
-  }
-  const posSet = new Set(positions);
-  const segments = [];
-  let current = "";
-  let currentMatched = posSet.has(0);
-  for (let i = 0;i < text.length; i++) {
-    const isMatched = posSet.has(i);
-    if (isMatched !== currentMatched && current) {
-      segments.push({ text: current, matched: currentMatched });
-      current = text[i] ?? "";
-      currentMatched = isMatched;
-    } else {
-      current += text[i] ?? "";
-    }
-  }
-  if (current) {
-    segments.push({ text: current, matched: currentMatched });
-  }
-  return segments;
-}
-
-// src/utils/locales.ts
-var DEFAULT_RESET_LOCALE = "en-US";
-var COMMON_LOCALES = [
-  { value: "en-US", description: "English (United States)", searchText: "english united states usa us america" },
-  { value: "en-CA", description: "English (Canada)", searchText: "english canada canadian ca" },
-  { value: "en-GB", description: "English (United Kingdom)", searchText: "english united kingdom great britain uk gb" },
-  { value: "fr-FR", description: "French (France)", searchText: "french france francais" },
-  { value: "fr-CA", description: "French (Canada)", searchText: "french canada canadian quebec francais" },
-  { value: "de-DE", description: "German (Germany)", searchText: "german germany deutsch deutschland" },
-  { value: "es-ES", description: "Spanish (Spain)", searchText: "spanish spain espanol espana" },
-  { value: "es-MX", description: "Spanish (Mexico)", searchText: "spanish mexico mexican espanol" },
-  { value: "ja-JP", description: "Japanese (Japan)", searchText: "japanese japan nihongo" },
-  { value: "ko-KR", description: "Korean (South Korea)", searchText: "korean korea hangul" },
-  { value: "zh-CN", description: "Chinese (China, Simplified)", searchText: "chinese china simplified mandarin" },
-  { value: "zh-TW", description: "Chinese (Taiwan, Traditional)", searchText: "chinese taiwan traditional mandarin" },
-  { value: "pt-BR", description: "Portuguese (Brazil)", searchText: "portuguese brazil brasil portugues" },
-  { value: "it-IT", description: "Italian (Italy)", searchText: "italian italy italiano" },
-  { value: "nl-NL", description: "Dutch (Netherlands)", searchText: "dutch netherlands nederland nederlands" },
-  { value: "sv-SE", description: "Swedish (Sweden)", searchText: "swedish sweden svenska" },
-  { value: "pl-PL", description: "Polish (Poland)", searchText: "polish poland polski" },
-  { value: "ru-RU", description: "Russian (Russia)", searchText: "russian russia russkiy" },
-  { value: "hi-IN", description: "Hindi (India)", searchText: "hindi india devanagari" },
-  { value: "ar-SA", description: "Arabic (Saudi Arabia)", searchText: "arabic saudi arabia" }
-];
-var DEFAULT_LOCALE_OPTION = {
-  value: DEFAULT_RESET_LOCALE,
-  displayName: DEFAULT_RESET_LOCALE,
-  description: "Default reset timestamp locale",
-  searchText: "default english united states usa us america reset timestamp",
-  sortText: `0000 ${DEFAULT_RESET_LOCALE}`
-};
-function canonicalizeLocale(locale) {
-  const trimmed = locale.trim();
-  if (!trimmed) {
-    return null;
-  }
-  try {
-    const canonical = Intl.getCanonicalLocales(trimmed)[0];
-    if (!canonical || Intl.DateTimeFormat.supportedLocalesOf([canonical]).length === 0) {
-      return null;
-    }
-    return canonical;
-  } catch {
-    return null;
-  }
-}
-function getSystemLocale() {
-  const locale = Intl.DateTimeFormat().resolvedOptions().locale;
-  return typeof locale === "string" ? canonicalizeLocale(locale) : null;
-}
-function createSystemLocaleOption(systemLocale) {
-  return {
-    value: systemLocale,
-    displayName: `System (${systemLocale})`,
-    description: "Current system locale",
-    searchText: `system current local machine runtime ${systemLocale}`,
-    sortText: `0001 ${systemLocale}`
-  };
-}
-function createCommonLocaleOption(locale, sortIndex) {
-  return {
-    value: locale.value,
-    displayName: locale.value,
-    description: locale.description,
-    searchText: locale.searchText,
-    sortText: `${(sortIndex + 2).toString().padStart(4, "0")} ${locale.value}`
-  };
-}
-function createConfiguredLocaleOption(locale) {
-  return {
-    value: locale,
-    displayName: locale,
-    description: "Configured locale",
-    searchText: `configured current ${locale}`,
-    sortText: `0002 ${locale}`
-  };
-}
-function createCustomLocaleOption(locale) {
-  return {
-    value: locale,
-    displayName: `Use ${locale}`,
-    description: "Custom locale",
-    searchText: `custom typed ${locale}`,
-    sortText: `0000 ${locale}`
-  };
-}
-function appendUniqueLocale(options, option) {
-  if (!options.some((existing) => existing.value === option.value)) {
-    options.push(option);
-  }
-}
-function getLocaleOptions(currentLocale) {
-  const options = [DEFAULT_LOCALE_OPTION];
-  const systemLocale = getSystemLocale();
-  if (systemLocale && systemLocale !== DEFAULT_RESET_LOCALE) {
-    appendUniqueLocale(options, createSystemLocaleOption(systemLocale));
-  }
-  const configuredLocale = currentLocale ? canonicalizeLocale(currentLocale) : null;
-  if (configuredLocale && configuredLocale !== DEFAULT_RESET_LOCALE && configuredLocale !== systemLocale) {
-    appendUniqueLocale(options, createConfiguredLocaleOption(configuredLocale));
-  }
-  COMMON_LOCALES.map(createCommonLocaleOption).forEach((option) => {
-    appendUniqueLocale(options, option);
-  });
-  return options;
-}
-function filterLocaleOptions(options, query) {
-  const records = options.map((option) => ({
-    item: option,
-    name: option.displayName,
-    type: option.value,
-    description: option.description,
-    searchText: `${option.displayName} ${option.description} ${option.value} ${option.searchText}`,
-    sortText: option.sortText,
-    secondarySortText: option.value
-  }));
-  const matches = filterFuzzySearchRecords(records, query);
-  const canonicalQuery = canonicalizeLocale(query);
-  if (!canonicalQuery || options.some((option) => option.value === canonicalQuery)) {
-    return matches;
-  }
-  return [
-    createCustomLocaleOption(canonicalQuery),
-    ...matches
-  ];
-}
-function getLocaleMatchSegments(text, query) {
-  return getMatchSegments(text, query);
-}
-
-// src/widgets/shared/editor-display.ts
-function makeModifierText(modifiers) {
-  return modifiers.length > 0 ? `(${modifiers.join(", ")})` : undefined;
-}
-
-// src/widgets/shared/usage-display.ts
-var USAGE_NO_DATA_HIDEABLE_STATE = { key: "no-data", label: "when usage data is unavailable" };
-var SLIDER_WIDTH = 10;
-var PROGRESS_TOGGLE_KEYBIND = { key: "p", label: "(p)rogress toggle", action: "toggle-progress" };
-var INVERT_TOGGLE_KEYBIND = { key: "v", label: "in(v)ert fill", action: "toggle-invert" };
-var PERCENT_TOGGLE_KEYBIND = { key: "e", label: "show p(e)rcent", action: "toggle-percent" };
-var BAR_STYLE_KEYBIND = { key: "b", label: "(b)ar style", action: "cycle-bar-style" };
-var COMPACT_TOGGLE_KEYBIND = { key: "s", label: "(s)hort time", action: "toggle-compact" };
-var CURSOR_TOGGLE_KEYBIND = { key: "t", label: "(t)ime cursor", action: "toggle-cursor" };
-var DATE_TOGGLE_KEYBIND = { key: "t", label: "(t)imestamp", action: "toggle-date" };
-var HOUR_FORMAT_TOGGLE_KEYBIND = { key: "f", label: "12/24 (f)ormat", action: "toggle-hour-format" };
-var WEEKDAY_TOGGLE_KEYBIND = { key: "w", label: "(w)eekday", action: "toggle-weekday" };
-var TIMEZONE_KEYBIND = { key: "z", label: "time(z)one", action: "edit-timezone" };
-var LOCALE_KEYBIND = { key: "l", label: "(l)ocale", action: "edit-locale" };
-function getUsageDisplayMode(item) {
-  const mode = item.metadata?.display;
-  if (mode === "progress" || mode === "progress-short" || mode === "progress-xs" || mode === "fluid" || mode === "slider" || mode === "slider-only") {
-    return mode;
-  }
-  return "time";
-}
-function isUsageProgressMode(mode) {
-  return mode === "progress" || mode === "progress-short" || mode === "progress-xs" || mode === "fluid";
-}
-function isUsageSliderMode(mode) {
-  return mode === "slider" || mode === "slider-only";
-}
-function makeSliderBar(percent, width = SLIDER_WIDTH, options) {
-  const clamped = Math.max(0, Math.min(100, percent));
-  const filled = Math.round(clamped / 100 * width);
-  const cursorPos = options?.cursorPercent !== undefined ? Math.min(Math.floor(Math.max(0, Math.min(100, options.cursorPercent)) / 100 * width), width - 1) : -1;
-  let bar = "";
-  for (let i = 0;i < width; i++) {
-    if (i === cursorPos) {
-      bar += "│";
-    } else if (i < filled) {
-      bar += "▓";
-    } else {
-      bar += "░";
-    }
-  }
-  return bar;
-}
-function getUsageProgressBarWidth(mode) {
-  if (mode === "progress-xs") {
-    return 5;
-  }
-  return mode === "progress" ? 32 : 16;
-}
-function isUsagePercentShown(item) {
-  return isMetadataFlagEnabled(item, "showPercent");
-}
-function toggleUsagePercent(item) {
-  return toggleMetadataFlag(item, "showPercent");
-}
-function formatUsageProgress(item, mode, bar, percentText, style = "blocks") {
-  if (mode === "progress-xs" || mode === "fluid") {
-    return [bar, isUsagePercentShown(item) ? percentText : ""].filter(Boolean).join(" ");
-  }
-  return style === "blocks" ? `[${bar}] ${percentText}` : `${bar} ${percentText}`;
-}
-function cycleBarStyle(item) {
-  const order = [undefined, ...BAR_STYLES];
-  const next = order[(order.findIndex((style) => style === item.metadata?.barStyle) + 1) % order.length];
-  return next ? { ...item, metadata: { ...item.metadata, barStyle: next } } : removeMetadataKeys(item, ["barStyle"]);
-}
-function isUsageInverted(item) {
-  return isMetadataFlagEnabled(item, "invert");
-}
-function isUsageCompact(item) {
-  return isMetadataFlagEnabled(item, "compact");
-}
-function isUsageCursorEnabled(item) {
-  return isMetadataFlagEnabled(item, "cursor");
-}
-function toggleUsageCursor(item) {
-  return toggleMetadataFlag(item, "cursor");
-}
-function isUsageDateMode(item) {
-  return isMetadataFlagEnabled(item, "absolute");
-}
-function isUsage12HourClock(item) {
-  return isMetadataFlagEnabled(item, "hour12");
-}
-function getUsageTimezone(item) {
-  const tz = item.metadata?.timezone;
-  return typeof tz === "string" && tz.length > 0 ? tz : undefined;
-}
-function getUsageLocale(item) {
-  const locale = item.metadata?.locale;
-  return typeof locale === "string" && locale.length > 0 ? locale : undefined;
-}
-function getUsageLocaleModifier(item) {
-  const locale = getUsageLocale(item);
-  return locale ? `locale: ${locale}` : undefined;
-}
-function getUsageTimezoneModifier(item) {
-  const timezone = getUsageTimezone(item);
-  return timezone ? `tz: ${timezone}` : undefined;
-}
-function setUsageTimezone(item, timezone) {
-  if (timezone === "UTC") {
-    return removeMetadataKeys(item, ["timezone"]);
-  }
-  return {
-    ...item,
-    metadata: {
-      ...item.metadata,
-      timezone
-    }
-  };
-}
-function setUsageLocale(item, locale) {
-  const canonicalLocale = canonicalizeLocale(locale);
-  if (!canonicalLocale || canonicalLocale === DEFAULT_RESET_LOCALE) {
-    return removeMetadataKeys(item, ["locale"]);
-  }
-  return {
-    ...item,
-    metadata: {
-      ...item.metadata,
-      locale: canonicalLocale
-    }
-  };
-}
-function toggleUsageCompact(item) {
-  return toggleMetadataFlag(item, "compact");
-}
-function toggleUsageDateMode(item) {
-  return toggleMetadataFlag(item, "absolute");
-}
-function toggleUsageHourFormat(item) {
-  return toggleMetadataFlag(item, "hour12");
-}
-function isUsageWeekdayEnabled(item) {
-  return isMetadataFlagEnabled(item, "weekday");
-}
-function toggleUsageWeekday(item) {
-  return toggleMetadataFlag(item, "weekday");
-}
-function getUsageDisplayModifierText(item, options = {}) {
-  const mode = getUsageDisplayMode(item);
-  const modifiers = [];
-  if (mode === "progress") {
-    modifiers.push("long bar");
-  } else if (mode === "progress-short") {
-    modifiers.push("medium bar");
-  } else if (mode === "progress-xs" || mode === "fluid") {
-    modifiers.push(mode === "fluid" ? "fluid bar" : "tiny bar");
-    if (isUsagePercentShown(item)) {
-      modifiers.push("percent");
-    }
-  } else if (mode === "slider") {
-    modifiers.push("short bar");
-  } else if (mode === "slider-only") {
-    modifiers.push("short bar only");
-  }
-  if (options.showUsageDirection) {
-    modifiers.push(isUsageInverted(item) ? "remaining" : "used");
-  } else if (isUsageInverted(item)) {
-    modifiers.push("inverted");
-  }
-  if (isUsageProgressMode(mode) && item.metadata?.barStyle) {
-    modifiers.push(`${item.metadata.barStyle} style`);
-  }
-  if (isUsageCursorEnabled(item) && (isUsageProgressMode(mode) || isUsageSliderMode(mode))) {
-    modifiers.push("time cursor");
-  }
-  if (options.includeCompact && !isUsageProgressMode(mode) && isUsageCompact(item)) {
-    modifiers.push("compact");
-  }
-  if (options.includeDate && !isUsageProgressMode(mode) && isUsageDateMode(item)) {
-    modifiers.push("date");
-  }
-  if (options.includeDate && !isUsageProgressMode(mode) && isUsageDateMode(item) && isUsage12HourClock(item)) {
-    modifiers.push("12hr");
-  }
-  const timezoneModifier = getUsageTimezoneModifier(item);
-  if (options.includeDate && !isUsageProgressMode(mode) && isUsageDateMode(item) && timezoneModifier) {
-    modifiers.push(timezoneModifier);
-  }
-  const localeModifier = getUsageLocaleModifier(item);
-  if (options.includeDate && !isUsageProgressMode(mode) && isUsageDateMode(item) && localeModifier) {
-    modifiers.push(localeModifier);
-  }
-  return makeModifierText(modifiers);
-}
-function cycleUsageDisplayMode(item, disabledInProgressKeys = [], includeSlider = false, preserveInvertInTime = false) {
-  const currentMode = getUsageDisplayMode(item);
-  let nextMode;
-  if (includeSlider) {
-    nextMode = currentMode === "time" ? "progress" : currentMode === "progress" ? "progress-short" : currentMode === "progress-short" ? "progress-xs" : currentMode === "progress-xs" ? "slider" : currentMode === "slider" ? "slider-only" : "time";
-  } else {
-    nextMode = currentMode === "time" ? "progress" : currentMode === "progress" ? "progress-short" : currentMode === "progress-short" ? "progress-xs" : "time";
-  }
-  const baseKeys = nextMode === "time" ? preserveInvertInTime ? ["cursor"] : ["invert", "cursor"] : disabledInProgressKeys;
-  const keysToRemove = nextMode === "progress-xs" ? baseKeys : [...baseKeys, "showPercent"];
-  const nextItem = removeMetadataKeys(item, keysToRemove);
-  const nextMetadata = {
-    ...nextItem.metadata ?? {},
-    display: nextMode
-  };
-  return {
-    ...nextItem,
-    metadata: nextMetadata
-  };
-}
-function toggleUsageInverted(item) {
-  return toggleMetadataFlag(item, "invert");
-}
-function getUsagePercentCustomKeybinds(item, includeCursor = true) {
-  const nextDirection = item && isUsageInverted(item) ? "used" : "remaining";
-  const keybinds = [
-    PROGRESS_TOGGLE_KEYBIND,
-    { key: "u", label: `(u) show ${nextDirection}`, action: "toggle-invert" }
-  ];
-  if (item && includeCursor) {
-    const mode = getUsageDisplayMode(item);
-    if (isUsageProgressMode(mode) || isUsageSliderMode(mode)) {
-      keybinds.push(CURSOR_TOGGLE_KEYBIND);
-    }
-    if (mode === "progress-xs" || mode === "fluid") {
-      keybinds.push(PERCENT_TOGGLE_KEYBIND);
-    }
-  }
-  if (item && isUsageProgressMode(getUsageDisplayMode(item))) {
-    keybinds.push(BAR_STYLE_KEYBIND);
-  }
-  return keybinds;
-}
-function getUsageTimerCustomKeybinds(item, options = {}) {
-  const keybinds = [PROGRESS_TOGGLE_KEYBIND];
-  const mode = item ? getUsageDisplayMode(item) : "time";
-  const isBarMode = isUsageProgressMode(mode) || isUsageSliderMode(mode);
-  if (item && isBarMode) {
-    keybinds.push(INVERT_TOGGLE_KEYBIND);
-    if (mode === "progress-xs" || mode === "fluid") {
-      keybinds.push(PERCENT_TOGGLE_KEYBIND);
-    }
-    if (isUsageProgressMode(mode)) {
-      keybinds.push(BAR_STYLE_KEYBIND);
-    }
-  } else {
-    keybinds.push(COMPACT_TOGGLE_KEYBIND);
-    if (options.includeDate) {
-      keybinds.push(DATE_TOGGLE_KEYBIND);
-    }
-  }
-  if (item && isUsageDateMode(item) && !isBarMode) {
-    if (options.includeHourFormat) {
-      keybinds.push(HOUR_FORMAT_TOGGLE_KEYBIND);
-    }
-    if (options.includeWeekday) {
-      keybinds.push(WEEKDAY_TOGGLE_KEYBIND);
-    }
-    if (options.includeTimezone) {
-      keybinds.push(TIMEZONE_KEYBIND);
-    }
-    if (options.includeLocale) {
-      keybinds.push(LOCALE_KEYBIND);
-    }
-  }
-  return keybinds;
-}
-
-// src/widgets/shared/progress-bar.ts
-function makeTimerProgressBar(percent, width, options) {
-  const clampedPercent = Math.max(0, Math.min(100, percent));
-  const filledWidth = Math.round(clampedPercent / 100 * width);
-  const cursorPos = options?.cursorPercent !== undefined ? Math.min(Math.floor(Math.max(0, Math.min(100, options.cursorPercent)) / 100 * width), width - 1) : -1;
-  let bar = "";
-  for (let i = 0;i < width; i++) {
-    if (i === cursorPos) {
-      bar += "│";
-    } else if (i < filledWidth) {
-      bar += "█";
-    } else {
-      bar += "░";
-    }
-  }
-  return bar;
-}
-var BAR_COLORS = {
-  fill: "#FFFFFF",
-  track: "#4D4D4D",
-  warn: "#E5B454",
-  danger: "#D4574A",
-  cursor: "#F4F3EE"
-};
-var DEFAULT_SYMBOL = "●";
-var WARN_AT = 75;
-var DANGER_AT = 90;
-var EIGHTHS = " ▏▎▍▌▋▊▉█";
-var FG_OFF = "\x1B[39m";
-function open2(hex) {
-  const styled = source_default.hex(hex)("x");
-  return styled.slice(0, styled.indexOf("x"));
-}
-function openBg(hex) {
-  const styled = source_default.bgHex(hex)("x");
-  return styled.slice(0, styled.indexOf("x"));
-}
-function blend(from, to, ratio) {
-  const channel = (hex, at) => parseInt(hex.slice(at, at + 2), 16);
-  return "#" + [1, 3, 5].map((at) => Math.round(channel(from, at) + (channel(to, at) - channel(from, at)) * ratio).toString(16).padStart(2, "0")).join("");
-}
-function resolveBarColor(value, fallback) {
-  const hex = value ? /^(?:#|hex:)([0-9a-f]{6})$/i.exec(value)?.[1] : undefined;
-  return hex ? `#${hex}` : (value ? getColorHex(value) : undefined) ?? fallback;
-}
-function resolveBarSymbol(value, fallback = DEFAULT_SYMBOL) {
-  return value !== undefined && Array.from(value).length === 1 ? value : fallback;
-}
-function resolveBarStyle(item, settings) {
-  if (source_default.level === 0) {
-    return "blocks";
-  }
-  const override = item.metadata?.barStyle;
-  return BAR_STYLES.find((style) => style === override) ?? settings.progressBarStyle ?? "dots";
-}
-function resolveTextEscalation(settings) {
-  const raw = settings.progressTextEscalation;
-  if (!Array.isArray(raw)) {
-    return [];
-  }
-  return raw.flatMap((step) => {
-    const { at, color } = step ?? {};
-    const hex = typeof color === "string" ? resolveBarColor(color, "") : "";
-    return typeof at === "number" && Number.isFinite(at) && hex ? [{ at, color: hex }] : [];
-  }).sort((a, b) => a.at - b.at);
-}
-function escalatePercentText(item, settings, text, usedPercent, consumption) {
-  const flag = item.metadata?.textEscalation;
-  if (source_default.level === 0 || flag === "false" || flag !== "true" && !consumption) {
-    return text;
-  }
-  const color = resolveTextEscalation(settings).filter((step) => step.at <= usedPercent).pop()?.color;
-  return color ? `${open2(color)}${text}${FG_OFF}` : text;
-}
-function getBarFillColor(usedPercent, base = BAR_COLORS.fill) {
-  if (usedPercent === undefined) {
-    return base;
-  }
-  return usedPercent >= DANGER_AT ? BAR_COLORS.danger : usedPercent >= WARN_AT ? BAR_COLORS.warn : base;
-}
-function barOptionsFor(item, settings, consumedPercent) {
-  const meta = item.metadata;
-  const escalate = meta?.escalate === "true" || meta?.escalate !== "false" && settings.progressBarEscalate === true;
-  return {
-    style: resolveBarStyle(item, settings),
-    fill: resolveBarColor(meta?.fillColor, resolveBarColor(settings.progressBarFillColor, BAR_COLORS.fill)),
-    track: resolveBarColor(meta?.trackColor, resolveBarColor(settings.progressBarTrackColor, BAR_COLORS.track)),
-    symbol: resolveBarSymbol(meta?.symbol, resolveBarSymbol(settings.progressBarSymbol)),
-    escalatePercent: escalate ? consumedPercent : undefined
-  };
-}
-function makeStyledBar(percent, width, options) {
-  if (width <= 0) {
-    return "";
-  }
-  if (options.style === "blocks") {
-    return makeTimerProgressBar(percent, width, options);
-  }
-  const clamped = Math.max(0, Math.min(100, percent));
-  const track = options.track ?? BAR_COLORS.track;
-  const fill = getBarFillColor(options.escalatePercent, options.fill);
-  const cursorPos = options.cursorPercent === undefined ? -1 : Math.min(Math.floor(Math.max(0, Math.min(100, options.cursorPercent)) / 100 * width), width - 1);
-  const cells = (paint) => Array.from({ length: width }, (_, i) => i === cursorPos ? `${open2(BAR_COLORS.cursor)}│` : paint(i)).join("");
-  if (options.style === "pill") {
-    const eighths = Math.round(clamped / 100 * width * 8);
-    const full = Math.floor(eighths / 8);
-    const cap = (glyph, on) => on ? `${open2(fill)}${glyph}${FG_OFF}` : " ";
-    const body = cells((i) => i < full ? `${open2(fill)}█` : i === full && eighths % 8 > 0 ? `${open2(fill)}${EIGHTHS.charAt(eighths % 8)}` : " ");
-    return `${cap("", eighths > 0)}${body}${eighths > 0 ? FG_OFF : ""}${cap("", eighths >= width * 8)}`;
-  }
-  const symbol = options.style === "line" ? "━" : options.symbol ?? DEFAULT_SYMBOL;
-  const at = clamped * width / 100;
-  const eps = 0.000000001;
-  return cells((i) => {
-    const color = i + 1 <= at + eps ? fill : i < at - eps ? blend(track, fill, at - i) : track;
-    return `${open2(color)}${symbol}`;
-  }) + FG_OFF;
-}
-var PACE_COLORS = { usage: "#D97757", time: "#6A9BCC", both: "#F4F3EE" };
-var PACE_TYPES = new Set(["session-pace", "weekly-pace"]);
-function mix(parts) {
-  const total = parts.reduce((sum, [, weight]) => sum + weight, 0) || 1;
-  return "#" + [1, 3, 5].map((at) => Math.round(parts.reduce((sum, [hex, weight]) => sum + parseInt(hex.slice(at, at + 2), 16) * weight, 0) / total).toString(16).padStart(2, "0")).join("");
-}
-function resolvePaceColors(item, settings) {
-  const cfg = settings.progressPaceColors ?? {};
-  const fromConfig = (key) => typeof cfg[key] === "string" ? cfg[key] : undefined;
-  const pick = (meta, key, fallback) => resolveBarColor(meta, resolveBarColor(fromConfig(key), fallback));
-  const usage = pick(item.metadata?.usageColor, "usage", PACE_COLORS.usage);
-  const time = pick(item.metadata?.timeColor, "time", PACE_COLORS.time);
-  const wantsMix = (item.metadata?.bothColor ?? fromConfig("both")) === "mix";
-  return { usage, time, both: wantsMix ? mix([[usage, 1], [time, 1]]) : pick(item.metadata?.bothColor, "both", PACE_COLORS.both) };
-}
-function resolvePaceStyle(item, settings) {
-  if (source_default.level === 0) {
-    return "blocks";
-  }
-  return resolveBarStyle(item, settings) === "line" ? "line" : "dots";
-}
-function makePaceBar(usedPercent, elapsedPercent, width, options) {
-  if (width <= 0) {
-    return "";
-  }
-  const track = options.track ?? BAR_COLORS.track;
-  const symbol = options.style === "line" ? "━" : options.symbol ?? DEFAULT_SYMBOL;
-  const cover = (percent, i) => Math.max(0, Math.min(1, Math.max(0, Math.min(100, percent)) * width / 100 - i + 0.000000001));
-  return Array.from({ length: width }, (_, i) => {
-    const used = cover(usedPercent, i);
-    const elapsed = cover(elapsedPercent, i);
-    const both = Math.min(used, elapsed);
-    const color = mix([[options.colors.both, both], [options.colors.usage, used - both], [options.colors.time, elapsed - both], [track, 1 - Math.max(used, elapsed)]]);
-    return `${open2(color)}${symbol}`;
-  }).join("") + FG_OFF;
-}
-function colorText(text, hex) {
-  return source_default.level === 0 || !text ? text : `${open2(hex)}${text}${FG_OFF}`;
-}
-function filledPill(text, fill, textColor) {
-  if (source_default.level === 0) {
-    return `(${text.replace(/\x1b\[[0-9;]*m/g, "")})`;
-  }
-  return `${open2(fill)}${FG_OFF}${openBg(fill)}${open2(textColor)}${text}${FG_OFF}\x1B[49m${open2(fill)}${FG_OFF}`;
-}
-function blendHex(from, to, ratio) {
-  return blend(from, to, ratio);
-}
-function dimText(item, settings, text) {
-  if (!text || source_default.level === 0) {
-    return text;
-  }
-  const track = resolveBarColor(item.metadata?.trackColor, resolveBarColor(settings.progressBarTrackColor, BAR_COLORS.track));
-  return `${open2(track)}${text}${FG_OFF}`;
-}
-var DEFAULT_FLUID_MIN = 3;
-var DEFAULT_FLUID_MAX = 10;
-var FLUID_FALLBACK_CELLS = 5;
-var PILL_CAPS = 2;
-function isFluidBar(item) {
-  return item.metadata?.display === "fluid";
-}
-function toCount(value) {
-  const n = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
-  return typeof n === "number" && Number.isInteger(n) && n >= 0 ? n : undefined;
-}
-function resolveFluidLimits(item, settings) {
-  const max = toCount(item.metadata?.barMax) ?? toCount(settings.progressBarMax) ?? DEFAULT_FLUID_MAX;
-  const min = toCount(item.metadata?.barMin) ?? toCount(settings.progressBarMin) ?? DEFAULT_FLUID_MIN;
-  return { min: Math.min(min, max), max };
-}
-function barOverhead(item, settings) {
-  return !PACE_TYPES.has(item.type) && resolveBarStyle(item, settings) === "pill" ? PILL_CAPS : 0;
-}
-function fluidBarCells(item, settings) {
-  const { min, max } = resolveFluidLimits(item, settings);
-  return Math.min(max, toCount(item.metadata?.fluidCells) ?? Math.max(min, FLUID_FALLBACK_CELLS));
-}
-function withFluidCells(item, cells) {
-  return { ...item, metadata: { ...item.metadata, fluidCells: String(cells) } };
-}
-function allocateFluidCells(available, bars) {
-  const budget = Math.max(0, available - bars.reduce((sum, bar) => sum + bar.overhead, 0));
-  const base = Math.floor(budget / Math.max(1, bars.length));
-  const extra = budget - base * bars.length;
-  return bars.map((bar, i) => Math.min(bar.max, base + (i < extra ? 1 : 0)));
-}
-function renderUsageBar(item, settings, mode, percent, percentText, options = {}) {
-  const used = isUsageInverted(item) ? 100 - percent : percent;
-  const barOptions = barOptionsFor(item, settings, options.escalate === true ? used : undefined);
-  const width = mode === "fluid" ? fluidBarCells(item, settings) : getUsageProgressBarWidth(mode);
-  const bar = makeStyledBar(percent, width, { ...barOptions, cursorPercent: options.cursor?.cursorPercent });
-  return formatUsageProgress(item, mode, bar, escalatePercentText(item, settings, percentText, used, options.escalate === true), barOptions.style);
-}
-
-// src/utils/context-window.ts
-function toFiniteNonNegativeNumber(value) {
-  if (typeof value !== "number" || !Number.isFinite(value)) {
-    return null;
-  }
-  return Math.max(0, value);
-}
-function parseUsageTokens(usage) {
-  return {
-    input: toFiniteNonNegativeNumber(usage.input_tokens) ?? 0,
-    output: toFiniteNonNegativeNumber(usage.output_tokens) ?? 0,
-    creation: toFiniteNonNegativeNumber(usage.cache_creation_input_tokens) ?? 0,
-    read: toFiniteNonNegativeNumber(usage.cache_read_input_tokens) ?? 0
-  };
-}
-function contextLengthFromUsageTokens(tokens) {
-  return tokens.input + tokens.creation + tokens.read;
-}
-function clampPercentage(value) {
-  return Math.max(0, Math.min(100, value));
-}
-function getContextWindowMetrics(data) {
-  const contextWindow = data?.context_window;
-  if (!contextWindow) {
-    return {
-      windowSize: null,
-      usedTokens: null,
-      contextLengthTokens: null,
-      usedPercentage: null,
-      remainingPercentage: null,
-      totalInputTokens: null,
-      totalOutputTokens: null,
-      cachedTokens: null,
-      totalTokens: null
-    };
-  }
-  const rawWindowSize = toFiniteNonNegativeNumber(contextWindow.context_window_size);
-  const windowSize = rawWindowSize !== null && rawWindowSize > 0 ? rawWindowSize : null;
-  const totalInputTokens = toFiniteNonNegativeNumber(contextWindow.total_input_tokens);
-  const totalOutputTokens = toFiniteNonNegativeNumber(contextWindow.total_output_tokens);
-  let currentUsageTotalTokens = null;
-  let contextLengthTokens = null;
-  let cachedTokens = null;
-  if (typeof contextWindow.current_usage === "number") {
-    currentUsageTotalTokens = toFiniteNonNegativeNumber(contextWindow.current_usage);
-    contextLengthTokens = currentUsageTotalTokens;
-  } else if (contextWindow.current_usage && typeof contextWindow.current_usage === "object") {
-    const usageTokens = parseUsageTokens(contextWindow.current_usage);
-    const { input, output, creation, read } = usageTokens;
-    currentUsageTotalTokens = input + output + creation + read;
-    contextLengthTokens = contextLengthFromUsageTokens(usageTokens);
-    cachedTokens = creation + read;
-  }
-  const rawUsedPercentage = toFiniteNonNegativeNumber(contextWindow.used_percentage);
-  const rawRemainingPercentage = toFiniteNonNegativeNumber(contextWindow.remaining_percentage);
-  const usedTokensFromPercentage = rawUsedPercentage !== null && windowSize !== null ? rawUsedPercentage / 100 * windowSize : null;
-  const usedTokens = currentUsageTotalTokens ?? usedTokensFromPercentage;
-  const usedPercentage = rawUsedPercentage !== null ? clampPercentage(rawUsedPercentage) : usedTokens !== null && windowSize !== null && windowSize > 0 ? clampPercentage(usedTokens / windowSize * 100) : null;
-  const remainingPercentage = rawRemainingPercentage !== null ? clampPercentage(rawRemainingPercentage) : usedPercentage !== null ? 100 - usedPercentage : null;
-  const totalTokens = currentUsageTotalTokens ?? (totalInputTokens !== null && totalOutputTokens !== null ? totalInputTokens + totalOutputTokens : null);
-  return {
-    windowSize,
-    usedTokens,
-    contextLengthTokens: contextLengthTokens ?? usedTokens,
-    usedPercentage,
-    remainingPercentage,
-    totalInputTokens,
-    totalOutputTokens,
-    cachedTokens,
-    totalTokens
-  };
-}
-function getContextWindowInputTotalTokens(data) {
-  return getContextWindowMetrics(data).totalInputTokens;
-}
-function getContextWindowOutputTotalTokens(data) {
-  return getContextWindowMetrics(data).totalOutputTokens;
-}
-function getContextWindowContextLengthTokens(data) {
-  return getContextWindowMetrics(data).contextLengthTokens;
-}
-function getContextWindowSize(data) {
-  return getContextWindowMetrics(data).windowSize;
-}
-function getContextWindowTurnCacheTokens(data) {
-  const usage = data?.context_window?.current_usage;
-  if (!usage || typeof usage !== "object") {
-    return null;
-  }
-  const { input, creation, read } = parseUsageTokens(usage);
-  return { read, creation, input };
-}
-
-// src/utils/model-context.ts
-var DEFAULT_CONTEXT_WINDOW_SIZE = 200000;
-var USABLE_CONTEXT_RATIO = 0.8;
-var CONTEXT_SIZE_FALLBACK_ENV_VAR = "CCSTATUSLINE_CONTEXT_SIZE_FALLBACK";
-function getFallbackContextWindowSize() {
-  const raw = process.env[CONTEXT_SIZE_FALLBACK_ENV_VAR];
-  if (raw) {
-    const parsed = Number.parseInt(raw, 10);
-    if (Number.isFinite(parsed) && parsed > 0) {
-      return parsed;
-    }
-  }
-  return DEFAULT_CONTEXT_WINDOW_SIZE;
-}
-function toValidWindowSize(value) {
-  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
-    return null;
-  }
-  return value;
-}
-function parseContextWindowSize(modelIdentifier) {
-  const delimitedMatch = /(?:\(|\[)\s*(\d+(?:[,_]\d+)*(?:\.\d+)?)\s*([km])\s*(?:\)|\])/i.exec(modelIdentifier);
-  if (delimitedMatch) {
-    const delimitedValue = delimitedMatch[1];
-    const delimitedUnit = delimitedMatch[2];
-    if (!delimitedValue || !delimitedUnit) {
-      return null;
-    }
-    const parsed = Number.parseFloat(delimitedValue.replace(/[,_]/g, ""));
-    if (Number.isFinite(parsed) && parsed > 0) {
-      return Math.round(parsed * (delimitedUnit.toLowerCase() === "m" ? 1e6 : 1000));
-    }
-  }
-  const contextMatch = /\b(\d+(?:[,_]\d+)*(?:\.\d+)?)\s*([km])(?:\s*(?:token\s*)?context)?\b/i.exec(modelIdentifier);
-  if (!contextMatch) {
-    return null;
-  }
-  const contextValue = contextMatch[1];
-  const contextUnit = contextMatch[2];
-  if (!contextValue || !contextUnit) {
-    return null;
-  }
-  const parsed = Number.parseFloat(contextValue.replace(/[,_]/g, ""));
-  if (!Number.isFinite(parsed) || parsed <= 0) {
-    return null;
-  }
-  return Math.round(parsed * (contextUnit.toLowerCase() === "m" ? 1e6 : 1000));
-}
-function getModelContextIdentifier(model) {
-  if (typeof model === "string") {
-    const trimmed = model.trim();
-    return trimmed.length > 0 ? trimmed : undefined;
-  }
-  if (!model) {
-    return;
-  }
-  const id = model.id?.trim();
-  const displayName = model.display_name?.trim();
-  if (id && displayName) {
-    return `${id} ${displayName}`;
-  }
-  return id ?? displayName;
-}
-function getContextConfig(modelIdentifier, contextWindowSize) {
-  const statusWindowSize = toValidWindowSize(contextWindowSize);
-  if (statusWindowSize !== null) {
-    return {
-      maxTokens: statusWindowSize,
-      usableTokens: Math.floor(statusWindowSize * USABLE_CONTEXT_RATIO)
-    };
-  }
-  const fallbackWindowSize = getFallbackContextWindowSize();
-  const defaultConfig = {
-    maxTokens: fallbackWindowSize,
-    usableTokens: Math.floor(fallbackWindowSize * USABLE_CONTEXT_RATIO)
-  };
-  if (!modelIdentifier) {
-    return defaultConfig;
-  }
-  const inferredWindowSize = parseContextWindowSize(modelIdentifier);
-  if (inferredWindowSize !== null) {
-    return {
-      maxTokens: inferredWindowSize,
-      usableTokens: Math.floor(inferredWindowSize * USABLE_CONTEXT_RATIO)
-    };
-  }
-  return defaultConfig;
-}
-
-// src/utils/context-percentage.ts
-function calculateContextPercentageMetrics(context) {
-  const contextWindowMetrics = getContextWindowMetrics(context.data);
-  const modelIdentifier = getModelContextIdentifier(context.data?.model);
-  const contextConfig = getContextConfig(modelIdentifier, contextWindowMetrics.windowSize);
-  if (contextWindowMetrics.usedPercentage !== null) {
-    return {
-      usedPercentage: contextWindowMetrics.usedPercentage,
-      windowSize: contextConfig.maxTokens
-    };
-  }
-  if (!context.tokenMetrics) {
-    return null;
-  }
-  return {
-    usedPercentage: Math.min(100, context.tokenMetrics.contextLength / contextConfig.maxTokens * 100),
-    windowSize: contextConfig.maxTokens
-  };
-}
-function calculateContextPercentage(context) {
-  return calculateContextPercentageMetrics(context)?.usedPercentage ?? 0;
-}
-
-// src/widgets/Model.ts
-function resolveModelName(item, context) {
-  const model = context.data?.model;
-  const modelDisplayName = typeof model === "string" ? model : model?.display_name ?? model?.id;
-  if (!modelDisplayName) {
-    return null;
-  }
-  const stripped = modelDisplayName.replace(/\s*\(.*\)$/, "");
-  return item.metadata?.shortName === "true" ? stripped.split(/\s+/)[0] ?? stripped : stripped;
-}
-
-class ModelWidget {
-  getDefaultColor() {
-    return "cyan";
-  }
-  getDescription() {
-    return "Displays the Claude model name (e.g., Claude 3.5 Sonnet)";
-  }
-  getDisplayName() {
-    return "Model";
-  }
-  getCategory() {
-    return "Core";
-  }
-  getEditorDisplay(item) {
-    return { displayText: this.getDisplayName() };
-  }
-  render(item, context, settings) {
-    const firstWordOnly = item.metadata?.shortName === "true";
-    if (context.isPreview) {
-      const preview = firstWordOnly ? "Opus" : "Claude";
-      return item.rawValue ? preview : `Model: ${preview}`;
-    }
-    const name = resolveModelName(item, context);
-    if (name) {
-      return item.rawValue ? name : `Model: ${name}`;
-    }
-    return null;
-  }
-  supportsRawValue() {
-    return true;
-  }
-  supportsColors(item) {
-    return true;
-  }
-}
-// src/widgets/OutputStyle.ts
-var DEFAULT_VALUE_HIDEABLE_STATE = { key: "default-value", label: "when style is 'default'" };
-
-class OutputStyleWidget {
-  getDefaultColor() {
-    return "cyan";
-  }
-  getDescription() {
-    return "Shows the current Claude Code output style";
-  }
-  getDisplayName() {
-    return "Output Style";
-  }
-  getCategory() {
-    return "Core";
-  }
-  getEditorDisplay(item) {
-    return { displayText: this.getDisplayName() };
-  }
-  getHideableStates() {
-    return [DEFAULT_VALUE_HIDEABLE_STATE];
-  }
-  render(item, context, settings) {
-    if (context.isPreview) {
-      return item.rawValue ? "default" : "Style: default";
-    } else if (context.data?.output_style?.name) {
-      const styleName = context.data.output_style.name;
-      if (styleName === "default" && isHidden(item, DEFAULT_VALUE_HIDEABLE_STATE.key)) {
-        return null;
-      }
-      return item.rawValue ? styleName : `Style: ${styleName}`;
-    }
-    return null;
-  }
-  supportsRawValue() {
-    return true;
-  }
-  supportsColors(item) {
-    return true;
-  }
-}
 // src/utils/hyperlink.ts
 var IDE_LINK_MODES = [
   "vscode",
@@ -24558,6 +23627,11 @@ function buildIdeFileUrl(filePath, ideLinkMode) {
     return `${ideLinkMode}://file/${driveMatch[1]}${encodedPath}`;
   }
   return `${ideLinkMode}://file${encodeFilePathForUri(normalizedPath)}`;
+}
+
+// src/widgets/shared/editor-display.ts
+function makeModifierText(modifiers) {
+  return modifiers.length > 0 ? `(${modifiers.join(", ")})` : undefined;
 }
 
 // node_modules/ink/build/render.js
@@ -24684,7 +23758,7 @@ function throttle(func, throttleMs = 0, options = {}) {
 }
 // node_modules/ansi-escapes/base.js
 import process4 from "node:process";
-import os6 from "node:os";
+import os5 from "node:os";
 
 // node_modules/environment/index.js
 var isBrowser = globalThis.window?.document !== undefined;
@@ -24744,7 +23818,7 @@ var isOldWindows = () => {
   if (isBrowser || !isWindows2) {
     return false;
   }
-  const parts = os6.release().split(".");
+  const parts = os5.release().split(".");
   const major = Number(parts[0]);
   const build = Number(parts[2] ?? 0);
   if (major < 10) {
@@ -27842,7 +26916,7 @@ var ansi_styles_default3 = ansiStyles3;
 
 // node_modules/ink/node_modules/chalk/source/vendor/supports-color/index.js
 import process6 from "node:process";
-import os7 from "node:os";
+import os6 from "node:os";
 import tty3 from "node:tty";
 function hasFlag2(flag, argv = globalThis.Deno ? globalThis.Deno.args : process6.argv) {
   const prefix = flag.startsWith("-") ? "" : flag.length === 1 ? "-" : "--";
@@ -27907,7 +26981,7 @@ function _supportsColor2(haveStream, { streamIsTTY, sniffFlags = true } = {}) {
     return min;
   }
   if (process6.platform === "win32") {
-    const osRelease = os7.release().split(".");
+    const osRelease = os6.release().split(".");
     if (Number(osRelease[0]) >= 10 && Number(osRelease[2]) >= 10586) {
       return Number(osRelease[2]) >= 14931 ? 3 : 2;
     }
@@ -30181,7 +29255,7 @@ var SymbolSlotsEditor = ({ widget, slots, onComplete, onCancel }) => {
 };
 
 // src/widgets/GitBranch.ts
-var DEFAULT_SYMBOL2 = "⎇";
+var DEFAULT_SYMBOL = "⎇";
 var LINK_KEY = "linkToRepo";
 var LEGACY_LINK_KEY = "linkToGitHub";
 var TOGGLE_LINK_ACTION = "toggle-link";
@@ -30240,7 +29314,7 @@ class GitBranchWidget {
   render(item, context, settings) {
     const hideNoGit = isHidden(item, NO_GIT_HIDEABLE_STATE.key);
     const isLink = isLinkEnabled(item);
-    const prefix = formatSymbolPrefix(item, DEFAULT_SYMBOL2);
+    const prefix = formatSymbolPrefix(item, DEFAULT_SYMBOL);
     if (context.isPreview) {
       const text = item.rawValue ? "main" : `${prefix}main`;
       return isLink ? renderOsc8Link("https://github.com/owner/repo/tree/main", text) : text;
@@ -30275,7 +29349,7 @@ class GitBranchWidget {
     if (props.action === MAX_WIDTH_ACTION) {
       return renderMaxWidthEditor(props);
     }
-    return renderSymbolOverrideEditor(props, DEFAULT_SYMBOL2);
+    return renderSymbolOverrideEditor(props, DEFAULT_SYMBOL);
   }
   supportsRawValue() {
     return true;
@@ -30579,6 +29653,556 @@ class GitUntrackedFilesWidget {
     return true;
   }
 }
+// src/utils/git-review-cache.ts
+import {
+  execFileSync as execFileSync3,
+  spawn
+} from "child_process";
+import {
+  closeSync as closeSync3,
+  existsSync as existsSync4,
+  mkdirSync as mkdirSync4,
+  openSync as openSync3,
+  readFileSync as readFileSync7,
+  statSync as statSync4,
+  unlinkSync as unlinkSync3,
+  writeFileSync as writeFileSync4
+} from "fs";
+import { createHash as createHash2 } from "node:crypto";
+import os7 from "node:os";
+import path5 from "node:path";
+function readField(entry, key) {
+  const value = entry[key];
+  return typeof value === "string" ? value.toUpperCase() : "";
+}
+function classifyCheck(entry) {
+  if (typeof entry.status === "string") {
+    if (entry.status.toUpperCase() !== "COMPLETED")
+      return "pending";
+    const conclusion = readField(entry, "conclusion");
+    if (conclusion === "SUCCESS")
+      return "success";
+    if (conclusion === "NEUTRAL" || conclusion === "SKIPPED")
+      return "ignored";
+    return "failed";
+  }
+  const state = readField(entry, "state");
+  if (state === "SUCCESS")
+    return "success";
+  if (state === "PENDING" || state === "EXPECTED")
+    return "pending";
+  return "failed";
+}
+function computeCiRollup(rollup) {
+  if (!Array.isArray(rollup) || rollup.length === 0)
+    return null;
+  let failing = 0;
+  let pending = 0;
+  let success = 0;
+  let seen = 0;
+  for (const entry of rollup) {
+    if (typeof entry !== "object" || entry === null)
+      continue;
+    seen++;
+    const kind = classifyCheck(entry);
+    if (kind === "failed")
+      failing++;
+    else if (kind === "pending")
+      pending++;
+    else if (kind === "success")
+      success++;
+  }
+  if (seen === 0)
+    return null;
+  const state = failing > 0 ? "failing" : pending > 0 ? "pending" : "passing";
+  return { state, failing, pending, success };
+}
+var GIT_REVIEW_CACHE_TTL = 30000;
+var CLI_TIMEOUT = 5000;
+var REFRESH_LOCK_STALE_MS = 30000;
+var DEFAULT_TITLE_MAX_WIDTH = 30;
+var GH_PR_METADATA_FIELDS = "url,number,title,state,reviewDecision";
+var GH_PR_WITH_CHECKS_FIELDS = `${GH_PR_METADATA_FIELDS},statusCheckRollup`;
+var GIT_REVIEW_REFRESH_FLAG = "--internal-refresh-git-review-cache";
+var DEFAULT_GIT_REVIEW_CACHE_DEPS = {
+  closeSync: closeSync3,
+  execFileSync: execFileSync3,
+  existsSync: existsSync4,
+  getExecPath: () => process.execPath,
+  mkdirSync: mkdirSync4,
+  openSync: openSync3,
+  readFileSync: readFileSync7,
+  getScriptPath: () => process.argv[1],
+  spawn,
+  statSync: statSync4,
+  unlinkSync: unlinkSync3,
+  writeFileSync: writeFileSync4,
+  getHomedir: os7.homedir,
+  now: Date.now
+};
+function getCacheDir2(deps) {
+  return path5.join(deps.getHomedir(), ".cache", "ccstatusline");
+}
+function getGitReviewCacheDir(deps) {
+  return path5.join(getCacheDir2(deps), "git-review");
+}
+function runGitForCache(args, cwd, deps) {
+  try {
+    return deps.execFileSync("git", args, {
+      encoding: "utf8",
+      stdio: ["pipe", "pipe", "ignore"],
+      cwd,
+      timeout: CLI_TIMEOUT,
+      windowsHide: true
+    }).trim();
+  } catch {
+    return "";
+  }
+}
+function getCurrentBranch(cwd, deps) {
+  const branch = runGitForCache(["symbolic-ref", "--short", "HEAD"], cwd, deps);
+  return branch.length > 0 ? branch : null;
+}
+function getCacheRef(cwd, deps) {
+  const branch = getCurrentBranch(cwd, deps);
+  if (branch) {
+    return `branch:${branch}`;
+  }
+  const head = runGitForCache(["rev-parse", "--short", "HEAD"], cwd, deps);
+  if (head.length > 0) {
+    return `head:${head}`;
+  }
+  return "unknown";
+}
+function getCachePath2(cwd, ref, deps) {
+  const hash = createHash2("sha256").update(cwd).update("\x00").update(ref).digest("hex").slice(0, 16);
+  return path5.join(getGitReviewCacheDir(deps), `git-review-${hash}.json`);
+}
+function isGitReviewData(value) {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const candidate = value;
+  return typeof candidate.number === "number" && typeof candidate.url === "string";
+}
+function decodeCache(content) {
+  if (content.length === 0) {
+    return { data: null, checksQueried: true };
+  }
+  const parsed = JSON.parse(content);
+  if (typeof parsed === "object" && parsed !== null) {
+    const stored = parsed;
+    if (stored.version === 1 && typeof stored.checksQueried === "boolean" && (stored.data === null || isGitReviewData(stored.data))) {
+      return {
+        data: stored.data,
+        checksQueried: stored.data === null || stored.checksQueried
+      };
+    }
+  }
+  if (isGitReviewData(parsed)) {
+    return {
+      data: parsed,
+      checksQueried: parsed.checks !== undefined
+    };
+  }
+  return "miss";
+}
+function readCache2(cachePath, deps) {
+  try {
+    if (!deps.existsSync(cachePath)) {
+      return "miss";
+    }
+    const age = deps.now() - deps.statSync(cachePath).mtimeMs;
+    const content = deps.readFileSync(cachePath, "utf-8").trim();
+    const decoded = decodeCache(content);
+    if (decoded === "miss") {
+      return "miss";
+    }
+    return {
+      ...decoded,
+      stale: age > GIT_REVIEW_CACHE_TTL
+    };
+  } catch {
+    return "miss";
+  }
+}
+function writeCache(cachePath, data, checksQueried, deps) {
+  try {
+    const cacheDir = getGitReviewCacheDir(deps);
+    if (!deps.existsSync(cacheDir)) {
+      deps.mkdirSync(cacheDir, { recursive: true });
+    }
+    const stored = {
+      version: 1,
+      data,
+      checksQueried: data === null || checksQueried
+    };
+    deps.writeFileSync(cachePath, JSON.stringify(stored), "utf-8");
+  } catch {}
+}
+function getOriginUrl(cwd, deps) {
+  const url = runGitForCache(["remote", "get-url", "--", "origin"], cwd, deps);
+  return url.length > 0 ? url : null;
+}
+function isSshRemoteUrl(url) {
+  const trimmed = url.trim().toLowerCase();
+  return trimmed.startsWith("ssh://") || !trimmed.includes("://");
+}
+function resolveSshHostAlias(host, deps) {
+  try {
+    const output = deps.execFileSync("ssh", ["-G", host], {
+      encoding: "utf8",
+      stdio: ["pipe", "pipe", "ignore"],
+      timeout: CLI_TIMEOUT,
+      windowsHide: true
+    }).trim();
+    for (const line of output.split(/\r?\n/)) {
+      const match = /^hostname\s+(.+)$/i.exec(line.trim());
+      if (match?.[1]) {
+        return match[1].toLowerCase();
+      }
+    }
+  } catch {}
+  return host.toLowerCase();
+}
+function getNamedForgeProvider(host) {
+  if (host.includes("github")) {
+    return "gh";
+  }
+  if (host.includes("gitlab")) {
+    return "glab";
+  }
+  return null;
+}
+function getEffectiveRemoteHost(url, host, deps) {
+  const normalizedHost = host.toLowerCase();
+  if (!isSshRemoteUrl(url) || getNamedForgeProvider(normalizedHost)) {
+    return normalizedHost;
+  }
+  return resolveSshHostAlias(normalizedHost, deps);
+}
+function getOriginHost(cwd, deps) {
+  const url = getOriginUrl(cwd, deps);
+  if (!url) {
+    return null;
+  }
+  const parsed = parseRemoteUrl(url);
+  return parsed ? getEffectiveRemoteHost(url, parsed.host, deps) : null;
+}
+function toHttpsRepoRef(url, deps) {
+  const parsed = parseRemoteUrl(url);
+  if (!parsed) {
+    return null;
+  }
+  return `https://${getEffectiveRemoteHost(url, parsed.host, deps)}/${parsed.owner}/${parsed.repo}`;
+}
+function getOriginRepoRef(cwd, deps) {
+  const url = getOriginUrl(cwd, deps);
+  return url ? toHttpsRepoRef(url, deps) : null;
+}
+function getProviderCandidates(cwd, deps) {
+  const host = getOriginHost(cwd, deps);
+  if (!host) {
+    return ["gh", "glab"];
+  }
+  const namedForgeProvider = getNamedForgeProvider(host);
+  if (namedForgeProvider) {
+    return [namedForgeProvider];
+  }
+  const authed = [];
+  if (isCliAuthedForHost("glab", host, deps)) {
+    authed.push("glab");
+  }
+  if (isCliAuthedForHost("gh", host, deps)) {
+    authed.push("gh");
+  }
+  return authed;
+}
+
+class GitReviewDeadlineError extends Error {
+}
+function getRemainingTimeout(deadline, deps) {
+  const remaining = deadline - deps.now();
+  if (remaining <= 0) {
+    throw new GitReviewDeadlineError("Git review lookup deadline exceeded");
+  }
+  return Math.max(1, Math.min(CLI_TIMEOUT, remaining));
+}
+function isCliAvailable(cli, deadline, deps) {
+  try {
+    deps.execFileSync(cli, ["--version"], {
+      stdio: ["pipe", "pipe", "ignore"],
+      timeout: getRemainingTimeout(deadline, deps),
+      windowsHide: true
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+function isCliAuthedForHost(cli, host, deps) {
+  try {
+    deps.execFileSync(cli, ["auth", "status", "--hostname", host], {
+      stdio: ["pipe", "pipe", "ignore"],
+      timeout: CLI_TIMEOUT,
+      windowsHide: true
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+function mapGlabState(state) {
+  if (state === "opened")
+    return "OPEN";
+  if (state === "closed")
+    return "CLOSED";
+  if (state === "merged")
+    return "MERGED";
+  if (state === "locked")
+    return "LOCKED";
+  return state.toUpperCase();
+}
+function errorText(error) {
+  if (!(error instanceof Error)) {
+    return "";
+  }
+  const stderr = "stderr" in error ? error.stderr : undefined;
+  const stderrText = Buffer.isBuffer(stderr) ? stderr.toString("utf8") : stderr ?? "";
+  return `${error.message}
+${stderrText}`.toLowerCase();
+}
+function isCiFieldUnavailableError(error) {
+  const text = errorText(error);
+  return text.includes("statuscheckrollup") || text.includes("resource not accessible by integration");
+}
+function queryGhPr(cwd, args, fields, deadline, deps) {
+  const output = deps.execFileSync("gh", [...args, "--json", fields], {
+    encoding: "utf8",
+    stdio: ["pipe", "pipe", "pipe"],
+    cwd,
+    timeout: getRemainingTimeout(deadline, deps),
+    windowsHide: true
+  }).trim();
+  if (output.length === 0) {
+    return null;
+  }
+  return JSON.parse(output);
+}
+function fetchFromGh(cwd, repoRef, includeChecks, deadline, deps) {
+  const args = ["pr", "view"];
+  if (repoRef) {
+    const branch = getCurrentBranch(cwd, deps);
+    if (!branch) {
+      return null;
+    }
+    args.push(branch, "--repo", repoRef);
+  }
+  let parsed;
+  if (includeChecks) {
+    try {
+      parsed = queryGhPr(cwd, args, GH_PR_WITH_CHECKS_FIELDS, deadline, deps);
+    } catch (error) {
+      if (!isCiFieldUnavailableError(error)) {
+        throw error;
+      }
+      parsed = queryGhPr(cwd, args, GH_PR_METADATA_FIELDS, deadline, deps);
+    }
+  } else {
+    parsed = queryGhPr(cwd, args, GH_PR_METADATA_FIELDS, deadline, deps);
+  }
+  if (!parsed) {
+    return null;
+  }
+  if (typeof parsed.number !== "number" || typeof parsed.url !== "string") {
+    return null;
+  }
+  return {
+    number: parsed.number,
+    url: parsed.url,
+    title: typeof parsed.title === "string" ? parsed.title : "",
+    state: typeof parsed.state === "string" ? parsed.state : "",
+    reviewDecision: typeof parsed.reviewDecision === "string" ? parsed.reviewDecision : "",
+    provider: "gh",
+    checks: computeCiRollup(parsed.statusCheckRollup) ?? undefined
+  };
+}
+function fetchFromGlab(cwd, repoRef, deadline, deps) {
+  const args = ["mr", "view"];
+  if (repoRef) {
+    const branch = getCurrentBranch(cwd, deps);
+    if (!branch) {
+      return null;
+    }
+    args.push(branch, "--repo", repoRef);
+  }
+  args.push("--output", "json");
+  const output = deps.execFileSync("glab", args, {
+    encoding: "utf8",
+    stdio: ["pipe", "pipe", "ignore"],
+    cwd,
+    timeout: getRemainingTimeout(deadline, deps),
+    windowsHide: true
+  }).trim();
+  if (output.length === 0) {
+    return null;
+  }
+  const parsed = JSON.parse(output);
+  if (typeof parsed.iid !== "number" || typeof parsed.web_url !== "string") {
+    return null;
+  }
+  return {
+    number: parsed.iid,
+    url: parsed.web_url,
+    title: typeof parsed.title === "string" ? parsed.title : "",
+    state: typeof parsed.state === "string" ? mapGlabState(parsed.state) : "",
+    reviewDecision: "",
+    provider: "glab"
+  };
+}
+function fetchFromProvider(provider, cwd, repoRef, includeChecks, deadline, deps) {
+  const fetch2 = (targetRepoRef) => provider === "gh" ? fetchFromGh(cwd, targetRepoRef, includeChecks, deadline, deps) : fetchFromGlab(cwd, targetRepoRef, deadline, deps);
+  try {
+    const unpinned = fetch2(null);
+    if (unpinned) {
+      return unpinned;
+    }
+  } catch {}
+  if (repoRef) {
+    return fetch2(repoRef);
+  }
+  return null;
+}
+function fetchGitReviewData(cwd, deps = DEFAULT_GIT_REVIEW_CACHE_DEPS, options = {}) {
+  const includeChecks = options.includeChecks ?? false;
+  const cachePath = getCachePath2(cwd, getCacheRef(cwd, deps), deps);
+  const cached = readCache2(cachePath, deps);
+  if (cached !== "miss" && !cached.stale && (!includeChecks || cached.checksQueried)) {
+    return cached.data;
+  }
+  const repoRef = getOriginRepoRef(cwd, deps);
+  const deadline = deps.now() + CLI_TIMEOUT;
+  for (const provider of getProviderCandidates(cwd, deps)) {
+    if (!isCliAvailable(provider, deadline, deps)) {
+      continue;
+    }
+    try {
+      const data = fetchFromProvider(provider, cwd, repoRef, includeChecks, deadline, deps);
+      if (data) {
+        writeCache(cachePath, data, includeChecks, deps);
+        return data;
+      }
+    } catch {}
+  }
+  if (cached !== "miss" && cached.data !== null) {
+    return cached.data;
+  }
+  writeCache(cachePath, null, true, deps);
+  return null;
+}
+function getRefreshLockPath(cachePath) {
+  return `${cachePath}.lock`;
+}
+function releaseRefreshLock(lockPath, deps) {
+  try {
+    deps.unlinkSync(lockPath);
+  } catch {}
+}
+function createRefreshLock(cachePath, deps) {
+  const cacheDir = getGitReviewCacheDir(deps);
+  try {
+    if (!deps.existsSync(cacheDir)) {
+      deps.mkdirSync(cacheDir, { recursive: true });
+    }
+  } catch {
+    return null;
+  }
+  const lockPath = getRefreshLockPath(cachePath);
+  for (let attempt = 0;attempt < 2; attempt++) {
+    try {
+      const descriptor = deps.openSync(lockPath, "wx");
+      deps.closeSync(descriptor);
+      return lockPath;
+    } catch {
+      try {
+        const age = deps.now() - deps.statSync(lockPath).mtimeMs;
+        if (age <= REFRESH_LOCK_STALE_MS) {
+          return null;
+        }
+        deps.unlinkSync(lockPath);
+      } catch {
+        return null;
+      }
+    }
+  }
+  return null;
+}
+function scheduleRefresh(cwd, cachePath, includeChecks, deps) {
+  const scriptPath = deps.getScriptPath();
+  if (!scriptPath) {
+    return;
+  }
+  const lockPath = createRefreshLock(cachePath, deps);
+  if (!lockPath) {
+    return;
+  }
+  try {
+    const child = deps.spawn(deps.getExecPath(), [
+      scriptPath,
+      GIT_REVIEW_REFRESH_FLAG,
+      cwd,
+      includeChecks ? "checks" : "metadata",
+      lockPath
+    ], {
+      detached: true,
+      stdio: "ignore",
+      windowsHide: true
+    });
+    child.unref();
+  } catch {
+    releaseRefreshLock(lockPath, deps);
+  }
+}
+function getCachedGitReviewData(cwd, options = {}, deps = DEFAULT_GIT_REVIEW_CACHE_DEPS) {
+  const includeChecks = options.includeChecks ?? false;
+  const cachePath = getCachePath2(cwd, getCacheRef(cwd, deps), deps);
+  const cached = readCache2(cachePath, deps);
+  const needsRefresh = cached === "miss" || cached.stale || includeChecks && !cached.checksQueried;
+  if (needsRefresh) {
+    scheduleRefresh(cwd, cachePath, includeChecks, deps);
+  }
+  return cached === "miss" ? null : cached.data;
+}
+function refreshGitReviewCacheFromCli(cwd, options, lockPath, deps = DEFAULT_GIT_REVIEW_CACHE_DEPS) {
+  const expectedLockPath = getRefreshLockPath(getCachePath2(cwd, getCacheRef(cwd, deps), deps));
+  try {
+    fetchGitReviewData(cwd, deps, options);
+  } finally {
+    if (lockPath === expectedLockPath) {
+      releaseRefreshLock(lockPath, deps);
+    }
+  }
+}
+function getGitReviewStatusLabel(state, reviewDecision) {
+  if (state === "MERGED")
+    return "MERGED";
+  if (state === "CLOSED")
+    return "CLOSED";
+  if (reviewDecision === "APPROVED")
+    return "APPROVED";
+  if (reviewDecision === "CHANGES_REQUESTED")
+    return "CHANGES_REQ";
+  if (state === "OPEN")
+    return "OPEN";
+  return state;
+}
+function truncateTitle(title, maxWidth) {
+  const limit = maxWidth ?? DEFAULT_TITLE_MAX_WIDTH;
+  if (title.length <= limit)
+    return title;
+  return `${title.slice(0, limit - 1)}…`;
+}
+
 // src/widgets/GitCiStatus.ts
 var NO_CHECKS = "-";
 var NO_DATA_HIDEABLE_STATE = { key: "no-data", label: "when there is no check data" };
@@ -30928,7 +30552,7 @@ class GitPrWidget {
   }
 }
 // src/widgets/GitWorktree.ts
-var DEFAULT_SYMBOL3 = "\uD81A\uDC30";
+var DEFAULT_SYMBOL2 = "\uD81A\uDC30";
 
 class GitWorktreeWidget {
   getDefaultColor() {
@@ -30951,7 +30575,7 @@ class GitWorktreeWidget {
   }
   render(item, context) {
     const hideNoGit = isHidden(item, NO_GIT_HIDEABLE_STATE.key);
-    const prefix = formatSymbolPrefix(item, DEFAULT_SYMBOL3);
+    const prefix = formatSymbolPrefix(item, DEFAULT_SYMBOL2);
     if (context.isPreview)
       return item.rawValue ? "main" : `${prefix}main`;
     if (!isInsideGitWorkTree(context)) {
@@ -30986,7 +30610,7 @@ class GitWorktreeWidget {
     return [getSymbolKeybind()];
   }
   renderEditor(props) {
-    return renderSymbolOverrideEditor(props, DEFAULT_SYMBOL3);
+    return renderSymbolOverrideEditor(props, DEFAULT_SYMBOL2);
   }
   supportsRawValue() {
     return true;
@@ -31060,7 +30684,7 @@ class GitStatusWidget {
   }
 }
 // src/widgets/GitStaged.ts
-var DEFAULT_SYMBOL4 = "+";
+var DEFAULT_SYMBOL3 = "+";
 
 class GitStagedWidget {
   getDefaultColor() {
@@ -31084,7 +30708,7 @@ class GitStagedWidget {
   render(item, context, _settings) {
     const hideNoGit = isHidden(item, NO_GIT_HIDEABLE_STATE.key);
     if (context.isPreview) {
-      return item.rawValue ? "true" : getSymbol(item, DEFAULT_SYMBOL4);
+      return item.rawValue ? "true" : getSymbol(item, DEFAULT_SYMBOL3);
     }
     if (!isInsideGitWorkTree(context)) {
       return hideNoGit ? null : "(no git)";
@@ -31093,13 +30717,13 @@ class GitStagedWidget {
     if (!status.staged) {
       return null;
     }
-    return item.rawValue ? "true" : getSymbol(item, DEFAULT_SYMBOL4);
+    return item.rawValue ? "true" : getSymbol(item, DEFAULT_SYMBOL3);
   }
   getCustomKeybinds() {
     return [getSymbolKeybind()];
   }
   renderEditor(props) {
-    return renderSymbolOverrideEditor(props, DEFAULT_SYMBOL4);
+    return renderSymbolOverrideEditor(props, DEFAULT_SYMBOL3);
   }
   getNumericValue(context, _item) {
     if (!isInsideGitWorkTree(context))
@@ -31115,7 +30739,7 @@ class GitStagedWidget {
   }
 }
 // src/widgets/GitUnstaged.ts
-var DEFAULT_SYMBOL5 = "*";
+var DEFAULT_SYMBOL4 = "*";
 
 class GitUnstagedWidget {
   getDefaultColor() {
@@ -31139,7 +30763,7 @@ class GitUnstagedWidget {
   render(item, context, _settings) {
     const hideNoGit = isHidden(item, NO_GIT_HIDEABLE_STATE.key);
     if (context.isPreview) {
-      return item.rawValue ? "true" : getSymbol(item, DEFAULT_SYMBOL5);
+      return item.rawValue ? "true" : getSymbol(item, DEFAULT_SYMBOL4);
     }
     if (!isInsideGitWorkTree(context)) {
       return hideNoGit ? null : "(no git)";
@@ -31148,13 +30772,13 @@ class GitUnstagedWidget {
     if (!status.unstaged) {
       return null;
     }
-    return item.rawValue ? "true" : getSymbol(item, DEFAULT_SYMBOL5);
+    return item.rawValue ? "true" : getSymbol(item, DEFAULT_SYMBOL4);
   }
   getCustomKeybinds() {
     return [getSymbolKeybind()];
   }
   renderEditor(props) {
-    return renderSymbolOverrideEditor(props, DEFAULT_SYMBOL5);
+    return renderSymbolOverrideEditor(props, DEFAULT_SYMBOL4);
   }
   getNumericValue(context, _item) {
     if (!isInsideGitWorkTree(context))
@@ -31170,7 +30794,7 @@ class GitUnstagedWidget {
   }
 }
 // src/widgets/GitUntracked.ts
-var DEFAULT_SYMBOL6 = "?";
+var DEFAULT_SYMBOL5 = "?";
 
 class GitUntrackedWidget {
   getDefaultColor() {
@@ -31194,7 +30818,7 @@ class GitUntrackedWidget {
   render(item, context, _settings) {
     const hideNoGit = isHidden(item, NO_GIT_HIDEABLE_STATE.key);
     if (context.isPreview) {
-      return item.rawValue ? "true" : getSymbol(item, DEFAULT_SYMBOL6);
+      return item.rawValue ? "true" : getSymbol(item, DEFAULT_SYMBOL5);
     }
     if (!isInsideGitWorkTree(context)) {
       return hideNoGit ? null : "(no git)";
@@ -31203,13 +30827,13 @@ class GitUntrackedWidget {
     if (!status.untracked) {
       return null;
     }
-    return item.rawValue ? "true" : getSymbol(item, DEFAULT_SYMBOL6);
+    return item.rawValue ? "true" : getSymbol(item, DEFAULT_SYMBOL5);
   }
   getCustomKeybinds() {
     return [getSymbolKeybind()];
   }
   renderEditor(props) {
-    return renderSymbolOverrideEditor(props, DEFAULT_SYMBOL6);
+    return renderSymbolOverrideEditor(props, DEFAULT_SYMBOL5);
   }
   getNumericValue(context, _item) {
     if (!isInsideGitWorkTree(context))
@@ -31845,6 +31469,99 @@ class GitIsForkWidget {
     return true;
   }
 }
+// src/utils/context-window.ts
+function toFiniteNonNegativeNumber(value) {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    return null;
+  }
+  return Math.max(0, value);
+}
+function parseUsageTokens(usage) {
+  return {
+    input: toFiniteNonNegativeNumber(usage.input_tokens) ?? 0,
+    output: toFiniteNonNegativeNumber(usage.output_tokens) ?? 0,
+    creation: toFiniteNonNegativeNumber(usage.cache_creation_input_tokens) ?? 0,
+    read: toFiniteNonNegativeNumber(usage.cache_read_input_tokens) ?? 0
+  };
+}
+function contextLengthFromUsageTokens(tokens) {
+  return tokens.input + tokens.creation + tokens.read;
+}
+function clampPercentage(value) {
+  return Math.max(0, Math.min(100, value));
+}
+function getContextWindowMetrics(data) {
+  const contextWindow = data?.context_window;
+  if (!contextWindow) {
+    return {
+      windowSize: null,
+      usedTokens: null,
+      contextLengthTokens: null,
+      usedPercentage: null,
+      remainingPercentage: null,
+      totalInputTokens: null,
+      totalOutputTokens: null,
+      cachedTokens: null,
+      totalTokens: null
+    };
+  }
+  const rawWindowSize = toFiniteNonNegativeNumber(contextWindow.context_window_size);
+  const windowSize = rawWindowSize !== null && rawWindowSize > 0 ? rawWindowSize : null;
+  const totalInputTokens = toFiniteNonNegativeNumber(contextWindow.total_input_tokens);
+  const totalOutputTokens = toFiniteNonNegativeNumber(contextWindow.total_output_tokens);
+  let currentUsageTotalTokens = null;
+  let contextLengthTokens = null;
+  let cachedTokens = null;
+  if (typeof contextWindow.current_usage === "number") {
+    currentUsageTotalTokens = toFiniteNonNegativeNumber(contextWindow.current_usage);
+    contextLengthTokens = currentUsageTotalTokens;
+  } else if (contextWindow.current_usage && typeof contextWindow.current_usage === "object") {
+    const usageTokens = parseUsageTokens(contextWindow.current_usage);
+    const { input, output, creation, read } = usageTokens;
+    currentUsageTotalTokens = input + output + creation + read;
+    contextLengthTokens = contextLengthFromUsageTokens(usageTokens);
+    cachedTokens = creation + read;
+  }
+  const rawUsedPercentage = toFiniteNonNegativeNumber(contextWindow.used_percentage);
+  const rawRemainingPercentage = toFiniteNonNegativeNumber(contextWindow.remaining_percentage);
+  const usedTokensFromPercentage = rawUsedPercentage !== null && windowSize !== null ? rawUsedPercentage / 100 * windowSize : null;
+  const usedTokens = currentUsageTotalTokens ?? usedTokensFromPercentage;
+  const usedPercentage = rawUsedPercentage !== null ? clampPercentage(rawUsedPercentage) : usedTokens !== null && windowSize !== null && windowSize > 0 ? clampPercentage(usedTokens / windowSize * 100) : null;
+  const remainingPercentage = rawRemainingPercentage !== null ? clampPercentage(rawRemainingPercentage) : usedPercentage !== null ? 100 - usedPercentage : null;
+  const totalTokens = currentUsageTotalTokens ?? (totalInputTokens !== null && totalOutputTokens !== null ? totalInputTokens + totalOutputTokens : null);
+  return {
+    windowSize,
+    usedTokens,
+    contextLengthTokens: contextLengthTokens ?? usedTokens,
+    usedPercentage,
+    remainingPercentage,
+    totalInputTokens,
+    totalOutputTokens,
+    cachedTokens,
+    totalTokens
+  };
+}
+function getContextWindowInputTotalTokens(data) {
+  return getContextWindowMetrics(data).totalInputTokens;
+}
+function getContextWindowOutputTotalTokens(data) {
+  return getContextWindowMetrics(data).totalOutputTokens;
+}
+function getContextWindowContextLengthTokens(data) {
+  return getContextWindowMetrics(data).contextLengthTokens;
+}
+function getContextWindowSize(data) {
+  return getContextWindowMetrics(data).windowSize;
+}
+function getContextWindowTurnCacheTokens(data) {
+  const usage = data?.context_window?.current_usage;
+  if (!usage || typeof usage !== "object") {
+    return null;
+  }
+  const { input, creation, read } = parseUsageTokens(usage);
+  return { read, creation, input };
+}
+
 // src/utils/number-format.ts
 var CYCLE_NUMBER_STYLE_ACTION = "cycle-number-style";
 var NUMBER_FORMAT_KEYBIND = { key: ".", label: "(.) precision", action: CYCLE_NUMBER_STYLE_ACTION };
@@ -31898,6 +31615,1641 @@ function formatCost(value, format = {}) {
 }
 function resolveNumberFormat(kind, item, settings) {
   return settings.numberFormat?.[kind] ?? item.numberFormat ?? {};
+}
+
+// src/utils/locales.ts
+var DEFAULT_RESET_LOCALE = "en-US";
+var COMMON_LOCALES = [
+  { value: "en-US", description: "English (United States)", searchText: "english united states usa us america" },
+  { value: "en-CA", description: "English (Canada)", searchText: "english canada canadian ca" },
+  { value: "en-GB", description: "English (United Kingdom)", searchText: "english united kingdom great britain uk gb" },
+  { value: "fr-FR", description: "French (France)", searchText: "french france francais" },
+  { value: "fr-CA", description: "French (Canada)", searchText: "french canada canadian quebec francais" },
+  { value: "de-DE", description: "German (Germany)", searchText: "german germany deutsch deutschland" },
+  { value: "es-ES", description: "Spanish (Spain)", searchText: "spanish spain espanol espana" },
+  { value: "es-MX", description: "Spanish (Mexico)", searchText: "spanish mexico mexican espanol" },
+  { value: "ja-JP", description: "Japanese (Japan)", searchText: "japanese japan nihongo" },
+  { value: "ko-KR", description: "Korean (South Korea)", searchText: "korean korea hangul" },
+  { value: "zh-CN", description: "Chinese (China, Simplified)", searchText: "chinese china simplified mandarin" },
+  { value: "zh-TW", description: "Chinese (Taiwan, Traditional)", searchText: "chinese taiwan traditional mandarin" },
+  { value: "pt-BR", description: "Portuguese (Brazil)", searchText: "portuguese brazil brasil portugues" },
+  { value: "it-IT", description: "Italian (Italy)", searchText: "italian italy italiano" },
+  { value: "nl-NL", description: "Dutch (Netherlands)", searchText: "dutch netherlands nederland nederlands" },
+  { value: "sv-SE", description: "Swedish (Sweden)", searchText: "swedish sweden svenska" },
+  { value: "pl-PL", description: "Polish (Poland)", searchText: "polish poland polski" },
+  { value: "ru-RU", description: "Russian (Russia)", searchText: "russian russia russkiy" },
+  { value: "hi-IN", description: "Hindi (India)", searchText: "hindi india devanagari" },
+  { value: "ar-SA", description: "Arabic (Saudi Arabia)", searchText: "arabic saudi arabia" }
+];
+var DEFAULT_LOCALE_OPTION = {
+  value: DEFAULT_RESET_LOCALE,
+  displayName: DEFAULT_RESET_LOCALE,
+  description: "Default reset timestamp locale",
+  searchText: "default english united states usa us america reset timestamp",
+  sortText: `0000 ${DEFAULT_RESET_LOCALE}`
+};
+function canonicalizeLocale(locale) {
+  const trimmed = locale.trim();
+  if (!trimmed) {
+    return null;
+  }
+  try {
+    const canonical = Intl.getCanonicalLocales(trimmed)[0];
+    if (!canonical || Intl.DateTimeFormat.supportedLocalesOf([canonical]).length === 0) {
+      return null;
+    }
+    return canonical;
+  } catch {
+    return null;
+  }
+}
+function getSystemLocale() {
+  const locale = Intl.DateTimeFormat().resolvedOptions().locale;
+  return typeof locale === "string" ? canonicalizeLocale(locale) : null;
+}
+function createSystemLocaleOption(systemLocale) {
+  return {
+    value: systemLocale,
+    displayName: `System (${systemLocale})`,
+    description: "Current system locale",
+    searchText: `system current local machine runtime ${systemLocale}`,
+    sortText: `0001 ${systemLocale}`
+  };
+}
+function createCommonLocaleOption(locale, sortIndex) {
+  return {
+    value: locale.value,
+    displayName: locale.value,
+    description: locale.description,
+    searchText: locale.searchText,
+    sortText: `${(sortIndex + 2).toString().padStart(4, "0")} ${locale.value}`
+  };
+}
+function createConfiguredLocaleOption(locale) {
+  return {
+    value: locale,
+    displayName: locale,
+    description: "Configured locale",
+    searchText: `configured current ${locale}`,
+    sortText: `0002 ${locale}`
+  };
+}
+function createCustomLocaleOption(locale) {
+  return {
+    value: locale,
+    displayName: `Use ${locale}`,
+    description: "Custom locale",
+    searchText: `custom typed ${locale}`,
+    sortText: `0000 ${locale}`
+  };
+}
+function appendUniqueLocale(options, option) {
+  if (!options.some((existing) => existing.value === option.value)) {
+    options.push(option);
+  }
+}
+function getLocaleOptions(currentLocale) {
+  const options = [DEFAULT_LOCALE_OPTION];
+  const systemLocale = getSystemLocale();
+  if (systemLocale && systemLocale !== DEFAULT_RESET_LOCALE) {
+    appendUniqueLocale(options, createSystemLocaleOption(systemLocale));
+  }
+  const configuredLocale = currentLocale ? canonicalizeLocale(currentLocale) : null;
+  if (configuredLocale && configuredLocale !== DEFAULT_RESET_LOCALE && configuredLocale !== systemLocale) {
+    appendUniqueLocale(options, createConfiguredLocaleOption(configuredLocale));
+  }
+  COMMON_LOCALES.map(createCommonLocaleOption).forEach((option) => {
+    appendUniqueLocale(options, option);
+  });
+  return options;
+}
+function filterLocaleOptions(options, query) {
+  const records = options.map((option) => ({
+    item: option,
+    name: option.displayName,
+    type: option.value,
+    description: option.description,
+    searchText: `${option.displayName} ${option.description} ${option.value} ${option.searchText}`,
+    sortText: option.sortText,
+    secondarySortText: option.value
+  }));
+  const matches = filterFuzzySearchRecords(records, query);
+  const canonicalQuery = canonicalizeLocale(query);
+  if (!canonicalQuery || options.some((option) => option.value === canonicalQuery)) {
+    return matches;
+  }
+  return [
+    createCustomLocaleOption(canonicalQuery),
+    ...matches
+  ];
+}
+function getLocaleMatchSegments(text, query) {
+  return getMatchSegments(text, query);
+}
+
+// src/widgets/shared/usage-display.ts
+var USAGE_NO_DATA_HIDEABLE_STATE = { key: "no-data", label: "when usage data is unavailable" };
+var SLIDER_WIDTH = 10;
+var PROGRESS_TOGGLE_KEYBIND = { key: "p", label: "(p)rogress toggle", action: "toggle-progress" };
+var INVERT_TOGGLE_KEYBIND = { key: "v", label: "in(v)ert fill", action: "toggle-invert" };
+var PERCENT_TOGGLE_KEYBIND = { key: "e", label: "show p(e)rcent", action: "toggle-percent" };
+var BAR_STYLE_KEYBIND = { key: "b", label: "(b)ar style", action: "cycle-bar-style" };
+var COMPACT_TOGGLE_KEYBIND = { key: "s", label: "(s)hort time", action: "toggle-compact" };
+var CURSOR_TOGGLE_KEYBIND = { key: "t", label: "(t)ime cursor", action: "toggle-cursor" };
+var DATE_TOGGLE_KEYBIND = { key: "t", label: "(t)imestamp", action: "toggle-date" };
+var HOUR_FORMAT_TOGGLE_KEYBIND = { key: "f", label: "12/24 (f)ormat", action: "toggle-hour-format" };
+var WEEKDAY_TOGGLE_KEYBIND = { key: "w", label: "(w)eekday", action: "toggle-weekday" };
+var TIMEZONE_KEYBIND = { key: "z", label: "time(z)one", action: "edit-timezone" };
+var LOCALE_KEYBIND = { key: "l", label: "(l)ocale", action: "edit-locale" };
+function getUsageDisplayMode(item) {
+  const mode = item.metadata?.display;
+  if (mode === "progress" || mode === "progress-short" || mode === "progress-xs" || mode === "fluid" || mode === "slider" || mode === "slider-only") {
+    return mode;
+  }
+  return "time";
+}
+function isUsageProgressMode(mode) {
+  return mode === "progress" || mode === "progress-short" || mode === "progress-xs" || mode === "fluid";
+}
+function isUsageSliderMode(mode) {
+  return mode === "slider" || mode === "slider-only";
+}
+function makeSliderBar(percent, width = SLIDER_WIDTH, options) {
+  const clamped = Math.max(0, Math.min(100, percent));
+  const filled = Math.round(clamped / 100 * width);
+  const cursorPos = options?.cursorPercent !== undefined ? Math.min(Math.floor(Math.max(0, Math.min(100, options.cursorPercent)) / 100 * width), width - 1) : -1;
+  let bar = "";
+  for (let i = 0;i < width; i++) {
+    if (i === cursorPos) {
+      bar += "│";
+    } else if (i < filled) {
+      bar += "▓";
+    } else {
+      bar += "░";
+    }
+  }
+  return bar;
+}
+function getUsageProgressBarWidth(mode) {
+  if (mode === "progress-xs") {
+    return 5;
+  }
+  return mode === "progress" ? 32 : 16;
+}
+function isUsagePercentShown(item) {
+  return isMetadataFlagEnabled(item, "showPercent");
+}
+function toggleUsagePercent(item) {
+  return toggleMetadataFlag(item, "showPercent");
+}
+function formatUsageProgress(item, mode, bar, percentText, style = "blocks") {
+  if (mode === "progress-xs" || mode === "fluid") {
+    return [bar, isUsagePercentShown(item) ? percentText : ""].filter(Boolean).join(" ");
+  }
+  return style === "blocks" ? `[${bar}] ${percentText}` : `${bar} ${percentText}`;
+}
+function cycleBarStyle(item) {
+  const order = [undefined, ...BAR_STYLES];
+  const next = order[(order.findIndex((style) => style === item.metadata?.barStyle) + 1) % order.length];
+  return next ? { ...item, metadata: { ...item.metadata, barStyle: next } } : removeMetadataKeys(item, ["barStyle"]);
+}
+function isUsageInverted(item) {
+  return isMetadataFlagEnabled(item, "invert");
+}
+function isUsageCompact(item) {
+  return isMetadataFlagEnabled(item, "compact");
+}
+function isUsageCursorEnabled(item) {
+  return isMetadataFlagEnabled(item, "cursor");
+}
+function toggleUsageCursor(item) {
+  return toggleMetadataFlag(item, "cursor");
+}
+function isUsageDateMode(item) {
+  return isMetadataFlagEnabled(item, "absolute");
+}
+function isUsage12HourClock(item) {
+  return isMetadataFlagEnabled(item, "hour12");
+}
+function getUsageTimezone(item) {
+  const tz = item.metadata?.timezone;
+  return typeof tz === "string" && tz.length > 0 ? tz : undefined;
+}
+function getUsageLocale(item) {
+  const locale = item.metadata?.locale;
+  return typeof locale === "string" && locale.length > 0 ? locale : undefined;
+}
+function getUsageLocaleModifier(item) {
+  const locale = getUsageLocale(item);
+  return locale ? `locale: ${locale}` : undefined;
+}
+function getUsageTimezoneModifier(item) {
+  const timezone = getUsageTimezone(item);
+  return timezone ? `tz: ${timezone}` : undefined;
+}
+function setUsageTimezone(item, timezone) {
+  if (timezone === "UTC") {
+    return removeMetadataKeys(item, ["timezone"]);
+  }
+  return {
+    ...item,
+    metadata: {
+      ...item.metadata,
+      timezone
+    }
+  };
+}
+function setUsageLocale(item, locale) {
+  const canonicalLocale = canonicalizeLocale(locale);
+  if (!canonicalLocale || canonicalLocale === DEFAULT_RESET_LOCALE) {
+    return removeMetadataKeys(item, ["locale"]);
+  }
+  return {
+    ...item,
+    metadata: {
+      ...item.metadata,
+      locale: canonicalLocale
+    }
+  };
+}
+function toggleUsageCompact(item) {
+  return toggleMetadataFlag(item, "compact");
+}
+function toggleUsageDateMode(item) {
+  return toggleMetadataFlag(item, "absolute");
+}
+function toggleUsageHourFormat(item) {
+  return toggleMetadataFlag(item, "hour12");
+}
+function isUsageWeekdayEnabled(item) {
+  return isMetadataFlagEnabled(item, "weekday");
+}
+function toggleUsageWeekday(item) {
+  return toggleMetadataFlag(item, "weekday");
+}
+function getUsageDisplayModifierText(item, options = {}) {
+  const mode = getUsageDisplayMode(item);
+  const modifiers = [];
+  if (mode === "progress") {
+    modifiers.push("long bar");
+  } else if (mode === "progress-short") {
+    modifiers.push("medium bar");
+  } else if (mode === "progress-xs" || mode === "fluid") {
+    modifiers.push(mode === "fluid" ? "fluid bar" : "tiny bar");
+    if (isUsagePercentShown(item)) {
+      modifiers.push("percent");
+    }
+  } else if (mode === "slider") {
+    modifiers.push("short bar");
+  } else if (mode === "slider-only") {
+    modifiers.push("short bar only");
+  }
+  if (options.showUsageDirection) {
+    modifiers.push(isUsageInverted(item) ? "remaining" : "used");
+  } else if (isUsageInverted(item)) {
+    modifiers.push("inverted");
+  }
+  if (isUsageProgressMode(mode) && item.metadata?.barStyle) {
+    modifiers.push(`${item.metadata.barStyle} style`);
+  }
+  if (isUsageCursorEnabled(item) && (isUsageProgressMode(mode) || isUsageSliderMode(mode))) {
+    modifiers.push("time cursor");
+  }
+  if (options.includeCompact && !isUsageProgressMode(mode) && isUsageCompact(item)) {
+    modifiers.push("compact");
+  }
+  if (options.includeDate && !isUsageProgressMode(mode) && isUsageDateMode(item)) {
+    modifiers.push("date");
+  }
+  if (options.includeDate && !isUsageProgressMode(mode) && isUsageDateMode(item) && isUsage12HourClock(item)) {
+    modifiers.push("12hr");
+  }
+  const timezoneModifier = getUsageTimezoneModifier(item);
+  if (options.includeDate && !isUsageProgressMode(mode) && isUsageDateMode(item) && timezoneModifier) {
+    modifiers.push(timezoneModifier);
+  }
+  const localeModifier = getUsageLocaleModifier(item);
+  if (options.includeDate && !isUsageProgressMode(mode) && isUsageDateMode(item) && localeModifier) {
+    modifiers.push(localeModifier);
+  }
+  return makeModifierText(modifiers);
+}
+function cycleUsageDisplayMode(item, disabledInProgressKeys = [], includeSlider = false, preserveInvertInTime = false) {
+  const currentMode = getUsageDisplayMode(item);
+  let nextMode;
+  if (includeSlider) {
+    nextMode = currentMode === "time" ? "progress" : currentMode === "progress" ? "progress-short" : currentMode === "progress-short" ? "progress-xs" : currentMode === "progress-xs" ? "slider" : currentMode === "slider" ? "slider-only" : "time";
+  } else {
+    nextMode = currentMode === "time" ? "progress" : currentMode === "progress" ? "progress-short" : currentMode === "progress-short" ? "progress-xs" : "time";
+  }
+  const baseKeys = nextMode === "time" ? preserveInvertInTime ? ["cursor"] : ["invert", "cursor"] : disabledInProgressKeys;
+  const keysToRemove = nextMode === "progress-xs" ? baseKeys : [...baseKeys, "showPercent"];
+  const nextItem = removeMetadataKeys(item, keysToRemove);
+  const nextMetadata = {
+    ...nextItem.metadata ?? {},
+    display: nextMode
+  };
+  return {
+    ...nextItem,
+    metadata: nextMetadata
+  };
+}
+function toggleUsageInverted(item) {
+  return toggleMetadataFlag(item, "invert");
+}
+function getUsagePercentCustomKeybinds(item, includeCursor = true) {
+  const nextDirection = item && isUsageInverted(item) ? "used" : "remaining";
+  const keybinds = [
+    PROGRESS_TOGGLE_KEYBIND,
+    { key: "u", label: `(u) show ${nextDirection}`, action: "toggle-invert" }
+  ];
+  if (item && includeCursor) {
+    const mode = getUsageDisplayMode(item);
+    if (isUsageProgressMode(mode) || isUsageSliderMode(mode)) {
+      keybinds.push(CURSOR_TOGGLE_KEYBIND);
+    }
+    if (mode === "progress-xs" || mode === "fluid") {
+      keybinds.push(PERCENT_TOGGLE_KEYBIND);
+    }
+  }
+  if (item && isUsageProgressMode(getUsageDisplayMode(item))) {
+    keybinds.push(BAR_STYLE_KEYBIND);
+  }
+  return keybinds;
+}
+function getUsageTimerCustomKeybinds(item, options = {}) {
+  const keybinds = [PROGRESS_TOGGLE_KEYBIND];
+  const mode = item ? getUsageDisplayMode(item) : "time";
+  const isBarMode = isUsageProgressMode(mode) || isUsageSliderMode(mode);
+  if (item && isBarMode) {
+    keybinds.push(INVERT_TOGGLE_KEYBIND);
+    if (mode === "progress-xs" || mode === "fluid") {
+      keybinds.push(PERCENT_TOGGLE_KEYBIND);
+    }
+    if (isUsageProgressMode(mode)) {
+      keybinds.push(BAR_STYLE_KEYBIND);
+    }
+  } else {
+    keybinds.push(COMPACT_TOGGLE_KEYBIND);
+    if (options.includeDate) {
+      keybinds.push(DATE_TOGGLE_KEYBIND);
+    }
+  }
+  if (item && isUsageDateMode(item) && !isBarMode) {
+    if (options.includeHourFormat) {
+      keybinds.push(HOUR_FORMAT_TOGGLE_KEYBIND);
+    }
+    if (options.includeWeekday) {
+      keybinds.push(WEEKDAY_TOGGLE_KEYBIND);
+    }
+    if (options.includeTimezone) {
+      keybinds.push(TIMEZONE_KEYBIND);
+    }
+    if (options.includeLocale) {
+      keybinds.push(LOCALE_KEYBIND);
+    }
+  }
+  return keybinds;
+}
+
+// src/widgets/shared/progress-bar.ts
+function makeTimerProgressBar(percent, width, options) {
+  const clampedPercent = Math.max(0, Math.min(100, percent));
+  const filledWidth = Math.round(clampedPercent / 100 * width);
+  const cursorPos = options?.cursorPercent !== undefined ? Math.min(Math.floor(Math.max(0, Math.min(100, options.cursorPercent)) / 100 * width), width - 1) : -1;
+  let bar = "";
+  for (let i = 0;i < width; i++) {
+    if (i === cursorPos) {
+      bar += "│";
+    } else if (i < filledWidth) {
+      bar += "█";
+    } else {
+      bar += "░";
+    }
+  }
+  return bar;
+}
+var BAR_COLORS = {
+  fill: "#FFFFFF",
+  track: "#4D4D4D",
+  warn: "#E5B454",
+  danger: "#D4574A",
+  cursor: "#F4F3EE"
+};
+var DEFAULT_SYMBOL6 = "●";
+var WARN_AT = 75;
+var DANGER_AT = 90;
+var EIGHTHS = " ▏▎▍▌▋▊▉█";
+var FG_OFF = "\x1B[39m";
+function open2(hex) {
+  const styled = source_default.hex(hex)("x");
+  return styled.slice(0, styled.indexOf("x"));
+}
+function openBg(hex) {
+  const styled = source_default.bgHex(hex)("x");
+  return styled.slice(0, styled.indexOf("x"));
+}
+function blend(from, to, ratio) {
+  const channel = (hex, at) => parseInt(hex.slice(at, at + 2), 16);
+  return "#" + [1, 3, 5].map((at) => Math.round(channel(from, at) + (channel(to, at) - channel(from, at)) * ratio).toString(16).padStart(2, "0")).join("");
+}
+function resolveBarColor(value, fallback) {
+  const hex = value ? /^(?:#|hex:)([0-9a-f]{6})$/i.exec(value)?.[1] : undefined;
+  return hex ? `#${hex}` : (value ? getColorHex(value) : undefined) ?? fallback;
+}
+function resolveBarSymbol(value, fallback = DEFAULT_SYMBOL6) {
+  return value !== undefined && Array.from(value).length === 1 ? value : fallback;
+}
+function resolveBarStyle(item, settings) {
+  if (source_default.level === 0) {
+    return "blocks";
+  }
+  const override = item.metadata?.barStyle;
+  return BAR_STYLES.find((style) => style === override) ?? settings.progressBarStyle ?? "dots";
+}
+function resolveTextEscalation(settings) {
+  const raw = settings.progressTextEscalation;
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  return raw.flatMap((step) => {
+    const { at, color } = step ?? {};
+    const hex = typeof color === "string" ? resolveBarColor(color, "") : "";
+    return typeof at === "number" && Number.isFinite(at) && hex ? [{ at, color: hex }] : [];
+  }).sort((a, b) => a.at - b.at);
+}
+function escalatePercentText(item, settings, text, usedPercent, consumption) {
+  const flag = item.metadata?.textEscalation;
+  if (source_default.level === 0 || flag === "false" || flag !== "true" && !consumption) {
+    return text;
+  }
+  const color = resolveTextEscalation(settings).filter((step) => step.at <= usedPercent).pop()?.color;
+  return color ? `${open2(color)}${text}${FG_OFF}` : text;
+}
+function getBarFillColor(usedPercent, base = BAR_COLORS.fill) {
+  if (usedPercent === undefined) {
+    return base;
+  }
+  return usedPercent >= DANGER_AT ? BAR_COLORS.danger : usedPercent >= WARN_AT ? BAR_COLORS.warn : base;
+}
+function barOptionsFor(item, settings, consumedPercent) {
+  const meta = item.metadata;
+  const escalate = meta?.escalate === "true" || meta?.escalate !== "false" && settings.progressBarEscalate === true;
+  return {
+    style: resolveBarStyle(item, settings),
+    fill: resolveBarColor(meta?.fillColor, resolveBarColor(settings.progressBarFillColor, BAR_COLORS.fill)),
+    track: resolveBarColor(meta?.trackColor, resolveBarColor(settings.progressBarTrackColor, BAR_COLORS.track)),
+    symbol: resolveBarSymbol(meta?.symbol, resolveBarSymbol(settings.progressBarSymbol)),
+    escalatePercent: escalate ? consumedPercent : undefined
+  };
+}
+function makeStyledBar(percent, width, options) {
+  if (width <= 0) {
+    return "";
+  }
+  if (options.style === "blocks") {
+    return makeTimerProgressBar(percent, width, options);
+  }
+  const clamped = Math.max(0, Math.min(100, percent));
+  const track = options.track ?? BAR_COLORS.track;
+  const fill = getBarFillColor(options.escalatePercent, options.fill);
+  const cursorPos = options.cursorPercent === undefined ? -1 : Math.min(Math.floor(Math.max(0, Math.min(100, options.cursorPercent)) / 100 * width), width - 1);
+  const cells = (paint) => Array.from({ length: width }, (_, i) => i === cursorPos ? `${open2(BAR_COLORS.cursor)}│` : paint(i)).join("");
+  if (options.style === "pill") {
+    const eighths = Math.round(clamped / 100 * width * 8);
+    const full = Math.floor(eighths / 8);
+    const cap = (glyph, on) => on ? `${open2(fill)}${glyph}${FG_OFF}` : " ";
+    const body = cells((i) => i < full ? `${open2(fill)}█` : i === full && eighths % 8 > 0 ? `${open2(fill)}${EIGHTHS.charAt(eighths % 8)}` : " ");
+    return `${cap("", eighths > 0)}${body}${eighths > 0 ? FG_OFF : ""}${cap("", eighths >= width * 8)}`;
+  }
+  const symbol = options.style === "line" ? "━" : options.symbol ?? DEFAULT_SYMBOL6;
+  const at = clamped * width / 100;
+  const eps = 0.000000001;
+  return cells((i) => {
+    const color = i + 1 <= at + eps ? fill : i < at - eps ? blend(track, fill, at - i) : track;
+    return `${open2(color)}${symbol}`;
+  }) + FG_OFF;
+}
+var PACE_COLORS = { usage: "#D97757", time: "#6A9BCC", both: "#F4F3EE" };
+var PACE_TYPES = new Set(["session-pace", "weekly-pace", "fable-weekly-pace"]);
+function mix(parts) {
+  const total = parts.reduce((sum, [, weight]) => sum + weight, 0) || 1;
+  return "#" + [1, 3, 5].map((at) => Math.round(parts.reduce((sum, [hex, weight]) => sum + parseInt(hex.slice(at, at + 2), 16) * weight, 0) / total).toString(16).padStart(2, "0")).join("");
+}
+function resolvePaceColors(item, settings) {
+  const cfg = settings.progressPaceColors ?? {};
+  const fromConfig = (key) => typeof cfg[key] === "string" ? cfg[key] : undefined;
+  const pick = (meta, key, fallback) => resolveBarColor(meta, resolveBarColor(fromConfig(key), fallback));
+  const usage = pick(item.metadata?.usageColor, "usage", PACE_COLORS.usage);
+  const time = pick(item.metadata?.timeColor, "time", PACE_COLORS.time);
+  const wantsMix = (item.metadata?.bothColor ?? fromConfig("both")) === "mix";
+  return { usage, time, both: wantsMix ? mix([[usage, 1], [time, 1]]) : pick(item.metadata?.bothColor, "both", PACE_COLORS.both) };
+}
+function resolvePaceStyle(item, settings) {
+  if (source_default.level === 0) {
+    return "blocks";
+  }
+  return resolveBarStyle(item, settings) === "line" ? "line" : "dots";
+}
+function makePaceBar(usedPercent, elapsedPercent, width, options) {
+  if (width <= 0) {
+    return "";
+  }
+  const track = options.track ?? BAR_COLORS.track;
+  const symbol = options.style === "line" ? "━" : options.symbol ?? DEFAULT_SYMBOL6;
+  const cover = (percent, i) => Math.max(0, Math.min(1, Math.max(0, Math.min(100, percent)) * width / 100 - i + 0.000000001));
+  return Array.from({ length: width }, (_, i) => {
+    const used = cover(usedPercent, i);
+    const elapsed = cover(elapsedPercent, i);
+    const both = Math.min(used, elapsed);
+    const color = mix([[options.colors.both, both], [options.colors.usage, used - both], [options.colors.time, elapsed - both], [track, 1 - Math.max(used, elapsed)]]);
+    return `${open2(color)}${symbol}`;
+  }).join("") + FG_OFF;
+}
+function colorText(text, hex) {
+  return source_default.level === 0 || !text ? text : `${open2(hex)}${text}${FG_OFF}`;
+}
+function filledPill(text, fill, textColor) {
+  if (source_default.level === 0) {
+    return `(${text.replace(/\x1b\[[0-9;]*m/g, "")})`;
+  }
+  return `${open2(fill)}${FG_OFF}${openBg(fill)}${open2(textColor)}${text}${FG_OFF}\x1B[49m${open2(fill)}${FG_OFF}`;
+}
+function blendHex(from, to, ratio) {
+  return blend(from, to, ratio);
+}
+function dimText(item, settings, text) {
+  if (!text || source_default.level === 0) {
+    return text;
+  }
+  const track = resolveBarColor(item.metadata?.trackColor, resolveBarColor(settings.progressBarTrackColor, BAR_COLORS.track));
+  return `${open2(track)}${text}${FG_OFF}`;
+}
+var DEFAULT_FLUID_MIN = 3;
+var DEFAULT_FLUID_MAX = 10;
+var FLUID_FALLBACK_CELLS = 5;
+var PILL_CAPS = 2;
+function isFluidBar(item) {
+  return item.metadata?.display === "fluid";
+}
+function toCount(value) {
+  const n = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
+  return typeof n === "number" && Number.isInteger(n) && n >= 0 ? n : undefined;
+}
+function resolveFluidLimits(item, settings) {
+  const max = toCount(item.metadata?.barMax) ?? toCount(settings.progressBarMax) ?? DEFAULT_FLUID_MAX;
+  const min = toCount(item.metadata?.barMin) ?? toCount(settings.progressBarMin) ?? DEFAULT_FLUID_MIN;
+  return { min: Math.min(min, max), max };
+}
+function barOverhead(item, settings) {
+  return !PACE_TYPES.has(item.type) && resolveBarStyle(item, settings) === "pill" ? PILL_CAPS : 0;
+}
+function fluidBarCells(item, settings) {
+  const { min, max } = resolveFluidLimits(item, settings);
+  return Math.min(max, toCount(item.metadata?.fluidCells) ?? Math.max(min, FLUID_FALLBACK_CELLS));
+}
+function withFluidCells(item, cells) {
+  return { ...item, metadata: { ...item.metadata, fluidCells: String(cells) } };
+}
+function allocateFluidCells(available, bars) {
+  const budget = Math.max(0, available - bars.reduce((sum, bar) => sum + bar.overhead, 0));
+  const base = Math.floor(budget / Math.max(1, bars.length));
+  const extra = budget - base * bars.length;
+  return bars.map((bar, i) => Math.min(bar.max, base + (i < extra ? 1 : 0)));
+}
+function renderUsageBar(item, settings, mode, percent, percentText, options = {}) {
+  const used = isUsageInverted(item) ? 100 - percent : percent;
+  const barOptions = barOptionsFor(item, settings, options.escalate === true ? used : undefined);
+  const width = mode === "fluid" ? fluidBarCells(item, settings) : getUsageProgressBarWidth(mode);
+  const bar = makeStyledBar(percent, width, { ...barOptions, cursorPercent: options.cursor?.cursorPercent });
+  return formatUsageProgress(item, mode, bar, escalatePercentText(item, settings, percentText, used, options.escalate === true), barOptions.style);
+}
+
+// src/utils/model-context.ts
+var DEFAULT_CONTEXT_WINDOW_SIZE = 200000;
+var USABLE_CONTEXT_RATIO = 0.8;
+var CONTEXT_SIZE_FALLBACK_ENV_VAR = "CCSTATUSLINE_CONTEXT_SIZE_FALLBACK";
+function getFallbackContextWindowSize() {
+  const raw = process.env[CONTEXT_SIZE_FALLBACK_ENV_VAR];
+  if (raw) {
+    const parsed = Number.parseInt(raw, 10);
+    if (Number.isFinite(parsed) && parsed > 0) {
+      return parsed;
+    }
+  }
+  return DEFAULT_CONTEXT_WINDOW_SIZE;
+}
+function toValidWindowSize(value) {
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
+    return null;
+  }
+  return value;
+}
+function parseContextWindowSize(modelIdentifier) {
+  const delimitedMatch = /(?:\(|\[)\s*(\d+(?:[,_]\d+)*(?:\.\d+)?)\s*([km])\s*(?:\)|\])/i.exec(modelIdentifier);
+  if (delimitedMatch) {
+    const delimitedValue = delimitedMatch[1];
+    const delimitedUnit = delimitedMatch[2];
+    if (!delimitedValue || !delimitedUnit) {
+      return null;
+    }
+    const parsed = Number.parseFloat(delimitedValue.replace(/[,_]/g, ""));
+    if (Number.isFinite(parsed) && parsed > 0) {
+      return Math.round(parsed * (delimitedUnit.toLowerCase() === "m" ? 1e6 : 1000));
+    }
+  }
+  const contextMatch = /\b(\d+(?:[,_]\d+)*(?:\.\d+)?)\s*([km])(?:\s*(?:token\s*)?context)?\b/i.exec(modelIdentifier);
+  if (!contextMatch) {
+    return null;
+  }
+  const contextValue = contextMatch[1];
+  const contextUnit = contextMatch[2];
+  if (!contextValue || !contextUnit) {
+    return null;
+  }
+  const parsed = Number.parseFloat(contextValue.replace(/[,_]/g, ""));
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    return null;
+  }
+  return Math.round(parsed * (contextUnit.toLowerCase() === "m" ? 1e6 : 1000));
+}
+function getModelContextIdentifier(model) {
+  if (typeof model === "string") {
+    const trimmed = model.trim();
+    return trimmed.length > 0 ? trimmed : undefined;
+  }
+  if (!model) {
+    return;
+  }
+  const id = model.id?.trim();
+  const displayName = model.display_name?.trim();
+  if (id && displayName) {
+    return `${id} ${displayName}`;
+  }
+  return id ?? displayName;
+}
+function getContextConfig(modelIdentifier, contextWindowSize) {
+  const statusWindowSize = toValidWindowSize(contextWindowSize);
+  if (statusWindowSize !== null) {
+    return {
+      maxTokens: statusWindowSize,
+      usableTokens: Math.floor(statusWindowSize * USABLE_CONTEXT_RATIO)
+    };
+  }
+  const fallbackWindowSize = getFallbackContextWindowSize();
+  const defaultConfig = {
+    maxTokens: fallbackWindowSize,
+    usableTokens: Math.floor(fallbackWindowSize * USABLE_CONTEXT_RATIO)
+  };
+  if (!modelIdentifier) {
+    return defaultConfig;
+  }
+  const inferredWindowSize = parseContextWindowSize(modelIdentifier);
+  if (inferredWindowSize !== null) {
+    return {
+      maxTokens: inferredWindowSize,
+      usableTokens: Math.floor(inferredWindowSize * USABLE_CONTEXT_RATIO)
+    };
+  }
+  return defaultConfig;
+}
+
+// src/utils/context-percentage.ts
+function calculateContextPercentageMetrics(context) {
+  const contextWindowMetrics = getContextWindowMetrics(context.data);
+  const modelIdentifier = getModelContextIdentifier(context.data?.model);
+  const contextConfig = getContextConfig(modelIdentifier, contextWindowMetrics.windowSize);
+  if (contextWindowMetrics.usedPercentage !== null) {
+    return {
+      usedPercentage: contextWindowMetrics.usedPercentage,
+      windowSize: contextConfig.maxTokens
+    };
+  }
+  if (!context.tokenMetrics) {
+    return null;
+  }
+  return {
+    usedPercentage: Math.min(100, context.tokenMetrics.contextLength / contextConfig.maxTokens * 100),
+    windowSize: contextConfig.maxTokens
+  };
+}
+function calculateContextPercentage(context) {
+  return calculateContextPercentageMetrics(context)?.usedPercentage ?? 0;
+}
+
+// src/utils/format-tokens.ts
+function formatTokens(count, format = {}, decimals = 1) {
+  const kDecimals = effectiveDecimals(format, decimals);
+  if (count >= 1e6 - 500 / 10 ** kDecimals)
+    return `${renderMagnitude(count / 1e6, format, 1)}M`;
+  if (count >= 1000)
+    return `${renderMagnitude(count / 1000, format, decimals)}k`;
+  return count.toString();
+}
+
+// src/utils/renderer.ts
+function buildConfigWarningBadge(colorLevel) {
+  return applyColors("⚠ invalid config", "red", undefined, false, getColorLevelString(colorLevel));
+}
+function maybeApplyForegroundGradient(line, settings, colorLevel) {
+  const stops = parseGradientSpec(settings.overrideForegroundColor);
+  return stops ? applyLineGradient(line, stops, colorLevel) : line;
+}
+function hasForegroundOverride(settings) {
+  return Boolean(settings.overrideForegroundColor && settings.overrideForegroundColor !== "none");
+}
+function preservesIntrinsicForeground(item, settings) {
+  return widgetPreservesColors(item) && !hasForegroundOverride(settings);
+}
+function resolvePaddingSides(padding, side) {
+  if (side === "left")
+    return { leading: padding, trailing: "" };
+  if (side === "right")
+    return { leading: "", trailing: padding };
+  return { leading: padding, trailing: padding };
+}
+function resolveEffectiveTerminalWidth(detectedWidth, settings, context) {
+  if (!detectedWidth) {
+    return null;
+  }
+  if (context.measureNatural) {
+    return -1;
+  }
+  const flexMode = settings.flexMode;
+  if (context.isPreview) {
+    if (flexMode === "full") {
+      return detectedWidth - 6;
+    }
+    if (flexMode === "full-minus-40") {
+      return detectedWidth - 40;
+    }
+    if (flexMode === "full-until-compact") {
+      return detectedWidth - 6;
+    }
+    return null;
+  }
+  if (flexMode === "full") {
+    return detectedWidth - 6;
+  }
+  if (flexMode === "full-minus-40") {
+    return detectedWidth - 40;
+  }
+  if (flexMode === "full-until-compact") {
+    const threshold = settings.compactThreshold;
+    const contextPercentage = calculateContextPercentage(context);
+    return contextPercentage >= threshold ? detectedWidth - 40 : detectedWidth - 6;
+  }
+  return null;
+}
+function renderPowerlineStatusLine(widgets, settings, context, lineIndex = 0, globalSeparatorOffset = 0, globalThemeColorOffset = 0, preRenderedWidgets, preCalculatedMaxWidths) {
+  const powerlineConfig = settings.powerline;
+  const config = powerlineConfig ?? {};
+  const continueThemeAcrossLines = Boolean(config.continueThemeAcrossLines);
+  const separators = config.separators ?? [""];
+  const invertBgs = config.separatorInvertBackground ?? separators.map(() => false);
+  const startCaps = config.startCaps ?? [];
+  const endCaps = config.endCaps ?? [];
+  const capLineIndex = context.lineIndex ?? lineIndex;
+  const startCapIndex = context.globalPowerlineStartCapIndex ?? capLineIndex;
+  const getStartCap = (segmentOffset) => startCaps.length > 0 ? startCaps[(startCapIndex + segmentOffset) % startCaps.length] ?? "" : "";
+  const getEndCap = (segmentOffset) => endCaps.length > 0 ? endCaps[(startCapIndex + segmentOffset) % endCaps.length] ?? "" : "";
+  const themeName = config.theme;
+  let themeColors;
+  if (themeName && themeName !== "custom") {
+    const theme = getPowerlineTheme(themeName);
+    if (theme) {
+      const colorLevel = getColorLevelString(settings.colorLevel);
+      const colorLevelKey = colorLevel === "ansi16" ? "1" : colorLevel === "ansi256" ? "2" : "3";
+      themeColors = theme[colorLevelKey];
+    }
+  }
+  const colorLevel = getColorLevelString(settings.colorLevel);
+  const overrideForegroundGradientStops = parseGradientSpec(settings.overrideForegroundColor);
+  const isSeparatorBoundary = (widget) => widget?.type === "separator" || widget?.type === "flex-separator";
+  const filteredWidgets = widgets.filter((widget) => widget.type !== "separator" && widget.type !== "flex-separator");
+  const FLEX_SENTINEL = "\x01FLEX_SEP\x01";
+  if (filteredWidgets.length === 0)
+    return "";
+  const detectedWidth = context.terminalWidth ?? getTerminalWidth();
+  const terminalWidth = resolveEffectiveTerminalWidth(detectedWidth, settings, context);
+  const widgetElements = [];
+  let widgetColorIndex = continueThemeAcrossLines ? globalThemeColorOffset : 0;
+  const hasNextRenderedWidgetBeforeSeparator = (originalIndex) => {
+    for (let j = originalIndex + 1;j < widgets.length; j++) {
+      const nextWidget = widgets[j];
+      if (!nextWidget)
+        continue;
+      if (isSeparatorBoundary(nextWidget))
+        return false;
+      if (preRenderedWidgets[j]?.content)
+        return true;
+    }
+    return false;
+  };
+  const canMergeWithNextRenderedWidget = (originalIndex) => {
+    if (originalIndex === undefined)
+      return false;
+    const widget = widgets[originalIndex];
+    return Boolean(widget?.merge && hasNextRenderedWidgetBeforeSeparator(originalIndex));
+  };
+  const findPreviousRenderedWidgetIndexBeforeSeparator = (originalIndex) => {
+    for (let j = originalIndex - 1;j >= 0; j--) {
+      const previousWidget = widgets[j];
+      if (!previousWidget)
+        continue;
+      if (isSeparatorBoundary(previousWidget))
+        return null;
+      if (preRenderedWidgets[j]?.content)
+        return j;
+    }
+    return null;
+  };
+  const preRenderedIndices = [];
+  for (let i = 0;i < widgets.length; i++) {
+    const widget = widgets[i];
+    if (widget && widget.type !== "separator" && widget.type !== "flex-separator") {
+      preRenderedIndices.push(i);
+    }
+  }
+  for (let i = 0;i < filteredWidgets.length; i++) {
+    const widget = filteredWidgets[i];
+    if (!widget)
+      continue;
+    let widgetText = "";
+    let defaultColor = "white";
+    if (widget.type === "separator" || widget.type === "flex-separator") {
+      continue;
+    }
+    const actualPreRenderedIndex = preRenderedIndices[i];
+    const preRendered = actualPreRenderedIndex !== undefined ? preRenderedWidgets[actualPreRenderedIndex] : undefined;
+    const widgetImpl = getWidget(widget.type);
+    if (preRendered?.content) {
+      widgetText = preRendered.content;
+      if (widgetImpl) {
+        defaultColor = widgetImpl.getDefaultColor();
+      }
+    }
+    if (widgetText) {
+      const padding = settings.defaultPadding ?? "";
+      const { leading: sideLeadingPadding, trailing: sideTrailingPadding } = resolvePaddingSides(padding, settings.defaultPaddingSide);
+      if (hasForegroundOverride(settings) && widgetPreservesColors(widget)) {
+        widgetText = stripSgrCodes(widgetText);
+      }
+      const previousRenderedIndex = actualPreRenderedIndex !== undefined ? findPreviousRenderedWidgetIndexBeforeSeparator(actualPreRenderedIndex) : null;
+      const previousRenderedWidget = previousRenderedIndex !== null ? widgets[previousRenderedIndex] : undefined;
+      const mergesWithNext = canMergeWithNextRenderedWidget(actualPreRenderedIndex);
+      const omitLeadingPadding = previousRenderedWidget?.merge === "no-padding" && canMergeWithNextRenderedWidget(previousRenderedIndex ?? undefined);
+      const omitTrailingPadding = widget.merge === "no-padding" && mergesWithNext;
+      const leadingPadding = omitLeadingPadding ? "" : sideLeadingPadding;
+      const trailingPadding = omitTrailingPadding ? "" : sideTrailingPadding;
+      const paddedText = `${leadingPadding}${widgetText}${trailingPadding}`;
+      let fgColor = widget.color ?? defaultColor;
+      let bgColor = widget.backgroundColor;
+      const skipFgTheme = preservesIntrinsicForeground(widget, settings);
+      if (themeColors) {
+        if (!skipFgTheme) {
+          fgColor = themeColors.fg[widgetColorIndex % themeColors.fg.length] ?? fgColor;
+        }
+        bgColor = themeColors.bg[widgetColorIndex % themeColors.bg.length] ?? bgColor;
+        if (!mergesWithNext) {
+          widgetColorIndex++;
+        }
+      }
+      if (settings.overrideForegroundColor && settings.overrideForegroundColor !== "none" && !isGradientSpec(settings.overrideForegroundColor)) {
+        fgColor = settings.overrideForegroundColor;
+      }
+      widgetElements.push({
+        content: paddedText,
+        bgColor: bgColor ?? undefined,
+        fgColor,
+        mergesWithNext,
+        originalIndex: actualPreRenderedIndex ?? -1,
+        widget
+      });
+    }
+  }
+  if (widgetElements.length === 0)
+    return "";
+  const renderedElementIndexByOriginalIndex = new Map;
+  widgetElements.forEach((element, index) => {
+    renderedElementIndexByOriginalIndex.set(element.originalIndex, index);
+  });
+  const flexAfterIndex = new Map;
+  const startCapBeforeIndex = new Map;
+  const segmentOffsetByRenderedIndex = new Map;
+  let leadingFlexCount = 0;
+  let totalFlexCount = 0;
+  let lastRenderedIndex = null;
+  let pendingFlexCount = 0;
+  let segmentOffset = 0;
+  let hasRenderedSegment = false;
+  for (let i = 0;i < widgets.length; i++) {
+    const widget = widgets[i];
+    if (!widget || widget.type === "separator")
+      continue;
+    if (widget.type === "flex-separator") {
+      totalFlexCount++;
+      if (lastRenderedIndex === null) {
+        leadingFlexCount++;
+      } else {
+        pendingFlexCount++;
+        flexAfterIndex.set(lastRenderedIndex, (flexAfterIndex.get(lastRenderedIndex) ?? 0) + 1);
+      }
+      continue;
+    }
+    const renderedIndex = renderedElementIndexByOriginalIndex.get(i);
+    if (renderedIndex !== undefined) {
+      if (!hasRenderedSegment) {
+        startCapBeforeIndex.set(renderedIndex, segmentOffset);
+        pendingFlexCount = 0;
+        hasRenderedSegment = true;
+      } else if (pendingFlexCount > 0) {
+        segmentOffset++;
+        startCapBeforeIndex.set(renderedIndex, segmentOffset);
+        pendingFlexCount = 0;
+      }
+      segmentOffsetByRenderedIndex.set(renderedIndex, segmentOffset);
+      lastRenderedIndex = renderedIndex;
+    }
+  }
+  const autoAlign = config.autoAlign;
+  if (autoAlign) {
+    let alignmentPos = 0;
+    for (let i = 0;i < widgetElements.length; i++) {
+      const element = widgetElements[i];
+      if (!element)
+        continue;
+      if (element.widget.excludeFromAutoAlign)
+        break;
+      const prevWidget = i > 0 ? widgetElements[i - 1] : null;
+      const isPreviousMerged = prevWidget?.mergesWithNext;
+      if (!isPreviousMerged) {
+        const maxWidth = preCalculatedMaxWidths[alignmentPos];
+        if (maxWidth !== undefined) {
+          let combinedLength = getVisibleWidth(element.content);
+          let j = i;
+          while (j < widgetElements.length - 1 && widgetElements[j]?.mergesWithNext) {
+            j++;
+            const nextElement = widgetElements[j];
+            if (nextElement) {
+              combinedLength += getVisibleWidth(nextElement.content);
+            }
+          }
+          const paddingNeeded = maxWidth - combinedLength;
+          if (paddingNeeded > 0) {
+            const lastElement = widgetElements[j];
+            if (lastElement) {
+              lastElement.content += " ".repeat(paddingNeeded);
+            }
+          }
+          i = j;
+        }
+        alignmentPos++;
+      }
+    }
+  }
+  const powerlineGradientWidth = overrideForegroundGradientStops && colorLevel !== "ansi16" ? widgetElements.reduce((sum, element) => {
+    const isPreserveColors = preservesIntrinsicForeground(element.widget, settings);
+    return isPreserveColors ? sum : sum + getVisibleWidth(element.content);
+  }, 0) : 0;
+  let powerlineGradientColumn = 0;
+  let result = "";
+  if (leadingFlexCount > 0) {
+    result += FLEX_SENTINEL.repeat(leadingFlexCount);
+  }
+  let localSeparatorIndex = 0;
+  for (let i = 0;i < widgetElements.length; i++) {
+    const widget = widgetElements[i];
+    const nextWidget = widgetElements[i + 1];
+    if (!widget)
+      continue;
+    const shouldBold = settings.globalBold || widget.widget.bold;
+    const shouldDim = widget.widget.dim === true;
+    const needsSeparator = i < widgetElements.length - 1 && separators.length > 0 && nextWidget !== undefined && !widget.mergesWithNext;
+    const flexCountAfter = flexAfterIndex.get(i) ?? 0;
+    const currentSegmentOffset = segmentOffsetByRenderedIndex.get(i) ?? 0;
+    const isLastWidget = i === widgetElements.length - 1;
+    const hasEndCapAfterWidget = Boolean(getEndCap(currentSegmentOffset)) && (flexCountAfter > 0 || isLastWidget);
+    const startCapSegmentOffset = startCapBeforeIndex.get(i);
+    if (startCapSegmentOffset !== undefined) {
+      const segmentStartCap = getStartCap(startCapSegmentOffset);
+      if (segmentStartCap) {
+        if (widget.bgColor) {
+          const capFg = bgToFg(widget.bgColor);
+          const fgCode = getColorAnsiCode(capFg, colorLevel, false);
+          result += fgCode + segmentStartCap + "\x1B[39m";
+        } else {
+          result += segmentStartCap;
+        }
+      }
+    }
+    let widgetContent = "";
+    const isPreserveColors = preservesIntrinsicForeground(widget.widget, settings);
+    if (shouldBold) {
+      widgetContent += "\x1B[1m";
+    }
+    if (shouldDim) {
+      widgetContent += "\x1B[2m";
+    }
+    const textGradientStops = !isPreserveColors && powerlineGradientWidth > 1 ? overrideForegroundGradientStops : null;
+    const styledContent = widget.widget.dim === "parens" ? applyParensDim(widget.content, shouldBold) : widget.content;
+    let outerFg = "";
+    let outerBg = "";
+    if (widget.fgColor && !isPreserveColors && !textGradientStops) {
+      outerFg = getColorAnsiCode(widget.fgColor, colorLevel, false);
+      widgetContent += outerFg;
+    }
+    if (widget.bgColor) {
+      outerBg = getColorAnsiCode(widget.bgColor, colorLevel, true);
+      widgetContent += outerBg;
+    }
+    if (textGradientStops) {
+      const gradientResult = applyLineGradientSegment(styledContent, textGradientStops, colorLevel, powerlineGradientColumn, powerlineGradientWidth);
+      widgetContent += gradientResult.text;
+      powerlineGradientColumn = gradientResult.nextColumn;
+    } else {
+      widgetContent += reopenOuterColors(styledContent, outerFg, outerBg);
+    }
+    if (isPreserveColors) {
+      widgetContent += "\x1B[0m";
+    } else {
+      widgetContent += "\x1B[49m\x1B[39m";
+      const shouldRestoreBoldForBoundary = shouldDim && shouldBold && (needsSeparator || hasEndCapAfterWidget);
+      if (shouldRestoreBoldForBoundary) {
+        widgetContent += "\x1B[22;1m";
+      } else if (shouldDim || shouldBold && !needsSeparator && !hasEndCapAfterWidget) {
+        widgetContent += "\x1B[22m";
+      }
+    }
+    result += widgetContent;
+    if (flexCountAfter > 0) {
+      const segmentEndCap = getEndCap(currentSegmentOffset);
+      if (segmentEndCap) {
+        if (widget.bgColor) {
+          const capFg = bgToFg(widget.bgColor);
+          const fgCode = getColorAnsiCode(capFg, colorLevel, false);
+          result += fgCode + segmentEndCap + "\x1B[39m";
+        } else {
+          result += segmentEndCap;
+        }
+      }
+      if (shouldBold) {
+        result += "\x1B[22m";
+      }
+      result += FLEX_SENTINEL.repeat(flexCountAfter);
+      continue;
+    }
+    if (needsSeparator) {
+      const globalIndex = globalSeparatorOffset + localSeparatorIndex;
+      const separatorIndex = globalIndex % separators.length;
+      const separator = separators[separatorIndex] ?? "";
+      const shouldInvert = invertBgs[separatorIndex] ?? false;
+      let separatorOutput;
+      const sameBackground = widget.bgColor && nextWidget.bgColor && widget.bgColor === nextWidget.bgColor;
+      if (shouldInvert) {
+        if (widget.bgColor && nextWidget.bgColor) {
+          if (sameBackground) {
+            const fgColor = nextWidget.fgColor;
+            const fgCode = getColorAnsiCode(fgColor, colorLevel, false);
+            const bgCode = getColorAnsiCode(widget.bgColor, colorLevel, true);
+            separatorOutput = fgCode + bgCode + separator + "\x1B[39m\x1B[49m";
+          } else {
+            const fgColor = bgToFg(nextWidget.bgColor);
+            const fgCode = getColorAnsiCode(fgColor, colorLevel, false);
+            const bgCode = getColorAnsiCode(widget.bgColor, colorLevel, true);
+            separatorOutput = fgCode + bgCode + separator + "\x1B[39m\x1B[49m";
+          }
+        } else if (widget.bgColor && !nextWidget.bgColor) {
+          const fgColor = bgToFg(widget.bgColor);
+          const fgCode = getColorAnsiCode(fgColor, colorLevel, false);
+          separatorOutput = fgCode + separator + "\x1B[39m";
+        } else if (!widget.bgColor && nextWidget.bgColor) {
+          const fgColor = bgToFg(nextWidget.bgColor);
+          const fgCode = getColorAnsiCode(fgColor, colorLevel, false);
+          separatorOutput = fgCode + separator + "\x1B[39m";
+        } else {
+          separatorOutput = separator;
+        }
+      } else {
+        if (widget.bgColor && nextWidget.bgColor) {
+          if (sameBackground) {
+            const fgColor = widget.fgColor;
+            const fgCode = getColorAnsiCode(fgColor, colorLevel, false);
+            const bgCode = getColorAnsiCode(nextWidget.bgColor, colorLevel, true);
+            separatorOutput = fgCode + bgCode + separator + "\x1B[39m\x1B[49m";
+          } else {
+            const fgColor = bgToFg(widget.bgColor);
+            const fgCode = getColorAnsiCode(fgColor, colorLevel, false);
+            const bgCode = getColorAnsiCode(nextWidget.bgColor, colorLevel, true);
+            separatorOutput = fgCode + bgCode + separator + "\x1B[39m\x1B[49m";
+          }
+        } else if (widget.bgColor && !nextWidget.bgColor) {
+          const fgColor = bgToFg(widget.bgColor);
+          const fgCode = getColorAnsiCode(fgColor, colorLevel, false);
+          separatorOutput = fgCode + separator + "\x1B[39m";
+        } else if (!widget.bgColor && nextWidget.bgColor) {
+          const fgColor = bgToFg(nextWidget.bgColor);
+          const fgCode = getColorAnsiCode(fgColor, colorLevel, false);
+          separatorOutput = fgCode + separator + "\x1B[39m";
+        } else {
+          separatorOutput = separator;
+        }
+      }
+      result += separatorOutput;
+      if (shouldBold || shouldDim) {
+        result += "\x1B[22m";
+      }
+      localSeparatorIndex++;
+    }
+  }
+  if (widgetElements.length > 0) {
+    const lastWidgetIndex = widgetElements.length - 1;
+    const lastWidget = widgetElements[lastWidgetIndex];
+    const lastWidgetBold = settings.globalBold || lastWidget?.widget.bold;
+    const lastWidgetDim = lastWidget?.widget.dim === true;
+    const lastSegmentOffset = segmentOffsetByRenderedIndex.get(lastWidgetIndex) ?? 0;
+    const lastWidgetHasFlexAfter = (flexAfterIndex.get(lastWidgetIndex) ?? 0) > 0;
+    const segmentEndCap = getEndCap(lastSegmentOffset);
+    if (segmentEndCap && !lastWidgetHasFlexAfter) {
+      if (lastWidget?.bgColor) {
+        const capFg = bgToFg(lastWidget.bgColor);
+        const fgCode = getColorAnsiCode(capFg, colorLevel, false);
+        result += fgCode + segmentEndCap + "\x1B[39m";
+      } else {
+        result += segmentEndCap;
+      }
+      if (lastWidgetBold || lastWidgetDim) {
+        result += "\x1B[22m";
+      }
+    }
+  }
+  if (totalFlexCount > 0) {
+    if (terminalWidth && terminalWidth > 0) {
+      const parts = result.split(FLEX_SENTINEL);
+      const totalContentWidth = parts.reduce((sum, p) => sum + getVisibleWidth(p), 0);
+      const flexCount = parts.length - 1;
+      const totalSpace = Math.max(0, terminalWidth - totalContentWidth);
+      const spacePerFlex = flexCount > 0 ? Math.floor(totalSpace / flexCount) : 0;
+      const extraSpace = flexCount > 0 ? totalSpace % flexCount : 0;
+      let newResult = parts[0] ?? "";
+      for (let i = 1;i < parts.length; i++) {
+        const flexSize = spacePerFlex + (i - 1 < extraSpace ? 1 : 0);
+        newResult += " ".repeat(flexSize) + (parts[i] ?? "");
+      }
+      result = newResult;
+    } else {
+      result = result.split(FLEX_SENTINEL).join(" ");
+    }
+  }
+  result += source_default.reset("");
+  if (terminalWidth && terminalWidth > 0) {
+    const plainLength = getVisibleWidth(result);
+    if (plainLength > terminalWidth) {
+      result = truncateStyledText(result, terminalWidth, { ellipsis: true });
+    }
+  }
+  return result;
+}
+function formatSeparator(sep) {
+  if (sep === "|") {
+    return " | ";
+  } else if (sep === " ") {
+    return " ";
+  } else if (sep === ",") {
+    return ", ";
+  } else if (sep === "-") {
+    return " - ";
+  }
+  return sep;
+}
+function isSpacingSeparator(widget, defaultSeparator) {
+  return widget?.type === "separator" && (widget.character ?? defaultSeparator ?? "|").trim().length === 0;
+}
+function countPowerlineStartCapSlots(widgets, preRenderedWidgets) {
+  let pendingFlexAfterRenderedSegment = false;
+  let hasRenderedSegment = false;
+  let renderedSegmentCount = 0;
+  for (let i = 0;i < widgets.length; i++) {
+    const widget = widgets[i];
+    if (!widget || widget.type === "separator")
+      continue;
+    if (widget.type === "flex-separator") {
+      if (hasRenderedSegment) {
+        pendingFlexAfterRenderedSegment = true;
+      }
+      continue;
+    }
+    if (!preRenderedWidgets[i]?.content)
+      continue;
+    if (!hasRenderedSegment) {
+      hasRenderedSegment = true;
+      renderedSegmentCount = 1;
+    } else if (pendingFlexAfterRenderedSegment) {
+      renderedSegmentCount++;
+      pendingFlexAfterRenderedSegment = false;
+    }
+  }
+  return renderedSegmentCount;
+}
+var DECORATIVE_WIDGET_TYPES = new Set(["custom-text", "custom-symbol"]);
+function isSeparatorType(type) {
+  return type === "separator" || type === "flex-separator";
+}
+function applyMergeTargetHiding(preRenderedLine) {
+  let chainStart = 0;
+  for (let i = 0;i <= preRenderedLine.length; i++) {
+    const element = preRenderedLine[i];
+    if (element && !isSeparatorType(element.widget.type)) {
+      continue;
+    }
+    applyMergeTargetHidingToSegment(preRenderedLine.slice(chainStart, i));
+    chainStart = i + 1;
+  }
+}
+function applyMergeTargetHidingToSegment(segment) {
+  let chainStart = 0;
+  for (let i = 0;i < segment.length; i++) {
+    const linksToNext = Boolean(segment[i]?.widget.merge) && i < segment.length - 1;
+    if (linksToNext) {
+      continue;
+    }
+    const chain = segment.slice(chainStart, i + 1);
+    chainStart = i + 1;
+    if (chain.length < 2) {
+      continue;
+    }
+    for (let position = 0;position < chain.length; position++) {
+      const element = chain[position];
+      if (!element || !DECORATIVE_WIDGET_TYPES.has(element.widget.type) || !isHidden(element.widget, MERGE_TARGET_HIDDEN_HIDEABLE_STATE.key)) {
+        continue;
+      }
+      const target = chain.slice(position + 1).find((candidate) => !DECORATIVE_WIDGET_TYPES.has(candidate.widget.type)) ?? chain.slice(0, position).reverse().find((candidate) => !DECORATIVE_WIDGET_TYPES.has(candidate.widget.type));
+      if (target?.content === "") {
+        element.content = "";
+        element.plainLength = 0;
+      }
+    }
+  }
+}
+function sizeFluidBars(widgets, line, width, settings, context) {
+  const measured = line.map((entry) => ({ ...entry }));
+  applyMergeTargetHiding(measured);
+  const bars = line.map((entry, i) => ({ entry, shown: Boolean(measured[i]?.content) })).filter(({ entry, shown }) => shown && isFluidBar(entry.widget)).map(({ entry }) => entry);
+  if (bars.length === 0) {
+    return;
+  }
+  const natural = getVisibleWidth(renderStatusLine(widgets, settings, { ...context, terminalWidth: 1, measureNatural: true }, measured, calculateMaxWidthsFromPreRendered([measured], settings)));
+  const specs = bars.map(({ widget }) => ({ max: resolveFluidLimits(widget, settings).max, overhead: barOverhead(widget, settings) }));
+  const barSpace = specs.reduce((sum, spec) => sum + (spec.max > 0 ? spec.max + spec.overhead : 0), 0);
+  const cells = allocateFluidCells(width - (natural - barSpace), specs);
+  bars.forEach((entry, i) => {
+    const base = context.minimalist ? { ...entry.widget, rawValue: true } : entry.widget;
+    entry.content = getWidget(entry.widget.type)?.render(withFluidCells(base, cells[i] ?? 0), context, settings) ?? "";
+    entry.plainLength = getVisibleWidth(entry.content);
+  });
+}
+function preRenderAllWidgets(allLinesWidgets, settings, context) {
+  const preRenderedLines = [];
+  const fluidWidth = allLinesWidgets.some((line) => line.some(isFluidBar)) ? resolveEffectiveTerminalWidth(context.terminalWidth ?? getTerminalWidth(), settings, context) : null;
+  for (const lineWidgets of allLinesWidgets) {
+    const preRenderedLine = [];
+    for (const widget of lineWidgets) {
+      if (widget.type === "separator" || widget.type === "flex-separator") {
+        preRenderedLine.push({
+          content: "",
+          plainLength: 0,
+          widget
+        });
+        continue;
+      }
+      const widgetImpl = getWidget(widget.type);
+      if (!widgetImpl) {
+        preRenderedLine.push({
+          content: "",
+          plainLength: 0,
+          widget
+        });
+        continue;
+      }
+      const baseWidget = context.minimalist ? { ...widget, rawValue: true } : widget;
+      const effectiveWidget = fluidWidth && isFluidBar(widget) ? withFluidCells(baseWidget, resolveFluidLimits(widget, settings).max) : baseWidget;
+      const widgetText = widgetImpl.render(effectiveWidget, context, settings) ?? "";
+      const plainLength = getVisibleWidth(widgetText);
+      preRenderedLine.push({
+        content: widgetText,
+        plainLength,
+        widget
+      });
+    }
+    if (fluidWidth) {
+      sizeFluidBars(lineWidgets, preRenderedLine, fluidWidth, settings, context);
+    }
+    applyMergeTargetHiding(preRenderedLine);
+    preRenderedLines.push(preRenderedLine);
+  }
+  return preRenderedLines;
+}
+function calculateMaxWidthsFromPreRendered(preRenderedLines, settings) {
+  const maxWidths = [];
+  const defaultPadding = settings.defaultPadding ?? "";
+  const { leading: sideLeadingPadding, trailing: sideTrailingPadding } = resolvePaddingSides(defaultPadding, settings.defaultPaddingSide);
+  const paddingPairLength = sideLeadingPadding.length + sideTrailingPadding.length;
+  for (const preRenderedLine of preRenderedLines) {
+    const isSeparatorBoundary = (entry) => entry?.widget.type === "separator" || entry?.widget.type === "flex-separator";
+    const hasNextRenderedWidgetBeforeSeparator = (originalIndex) => {
+      for (let j = originalIndex + 1;j < preRenderedLine.length; j++) {
+        const nextEntry = preRenderedLine[j];
+        if (!nextEntry)
+          continue;
+        if (isSeparatorBoundary(nextEntry))
+          return false;
+        if (nextEntry.content)
+          return true;
+      }
+      return false;
+    };
+    const renderedWidgets = preRenderedLine.map((entry, originalIndex) => ({
+      ...entry,
+      mergesWithNext: Boolean(entry.widget.merge && hasNextRenderedWidgetBeforeSeparator(originalIndex))
+    })).filter((entry) => !isSeparatorBoundary(entry) && entry.content);
+    let alignmentPos = 0;
+    for (let i = 0;i < renderedWidgets.length; i++) {
+      const widget = renderedWidgets[i];
+      if (!widget)
+        continue;
+      if (widget.widget.excludeFromAutoAlign)
+        break;
+      let totalWidth = widget.plainLength + paddingPairLength;
+      let j = i;
+      while (j < renderedWidgets.length - 1 && renderedWidgets[j]?.mergesWithNext) {
+        j++;
+        const nextWidget = renderedWidgets[j];
+        if (nextWidget) {
+          if (renderedWidgets[j - 1]?.widget.merge === "no-padding") {
+            totalWidth += nextWidget.plainLength;
+          } else {
+            totalWidth += nextWidget.plainLength + paddingPairLength;
+          }
+        }
+      }
+      const currentMax = maxWidths[alignmentPos];
+      if (currentMax === undefined) {
+        maxWidths[alignmentPos] = totalWidth;
+      } else {
+        maxWidths[alignmentPos] = Math.max(currentMax, totalWidth);
+      }
+      i = j;
+      alignmentPos++;
+    }
+  }
+  return maxWidths;
+}
+function renderStatusLineWithInfo(widgets, settings, context, preRenderedWidgets, preCalculatedMaxWidths) {
+  const line = renderStatusLine(widgets, settings, context, preRenderedWidgets, preCalculatedMaxWidths);
+  const wasTruncated = getVisibleText(line).includes("...");
+  return { line, wasTruncated };
+}
+function renderStatusLine(widgets, settings, context, preRenderedWidgets, preCalculatedMaxWidths) {
+  const colorLevel = getColorLevelString(settings.colorLevel);
+  const powerlineSettings = settings.powerline;
+  const isPowerlineMode = Boolean(powerlineSettings?.enabled);
+  if (isPowerlineMode)
+    return renderPowerlineStatusLine(widgets, settings, context, context.lineIndex ?? 0, context.globalSeparatorIndex ?? 0, context.globalPowerlineThemeIndex ?? 0, preRenderedWidgets, preCalculatedMaxWidths);
+  const applyColorsWithOverride = (text, foregroundColor, backgroundColor, bold, dim) => {
+    let fgColor = foregroundColor;
+    const fgOverride = settings.overrideForegroundColor;
+    if (fgOverride && fgOverride !== "none") {
+      if (!isGradientSpec(fgOverride)) {
+        fgColor = fgOverride;
+      } else if (colorLevel !== "ansi16") {
+        fgColor = undefined;
+      }
+    }
+    let bgColor = backgroundColor;
+    if (settings.overrideBackgroundColor && settings.overrideBackgroundColor !== "none") {
+      bgColor = settings.overrideBackgroundColor;
+    }
+    const shouldBold = settings.globalBold || bold;
+    return applyColors(text, fgColor, bgColor, shouldBold, colorLevel, dim);
+  };
+  const detectedWidth = context.terminalWidth ?? getTerminalWidth();
+  const terminalWidth = resolveEffectiveTerminalWidth(detectedWidth, settings, context);
+  const elements = [];
+  let hasFlexSeparator = false;
+  for (let i = 0;i < widgets.length; i++) {
+    const widget = widgets[i];
+    if (!widget)
+      continue;
+    if (widget.type === "separator") {
+      let contentBeforeIndex = null;
+      let replacesSpacingSeparator = false;
+      let crossedEmptyWidget = false;
+      for (let j = i - 1;j >= 0; j--) {
+        const prevWidget = widgets[j];
+        if (!prevWidget)
+          continue;
+        if (prevWidget.type === "separator") {
+          if (!isSpacingSeparator(prevWidget, settings.defaultSeparator))
+            break;
+          replacesSpacingSeparator = true;
+          continue;
+        }
+        if (prevWidget.type === "flex-separator")
+          break;
+        if (preRenderedWidgets[j]?.content) {
+          if (!prevWidget.merge || !crossedEmptyWidget)
+            contentBeforeIndex = j;
+          break;
+        }
+        crossedEmptyWidget = true;
+      }
+      if (contentBeforeIndex === null)
+        continue;
+      if (replacesSpacingSeparator) {
+        while (isSpacingSeparator(elements[elements.length - 1]?.widget, settings.defaultSeparator)) {
+          elements.pop();
+        }
+      }
+      const sepChar = widget.character ?? (settings.defaultSeparator ?? "|");
+      const formattedSep = formatSeparator(sepChar);
+      let separatorColor = widget.color ?? "gray";
+      let separatorBg = widget.backgroundColor;
+      let separatorBold = widget.bold;
+      let separatorDim = widget.dim;
+      if (settings.inheritSeparatorColors && !widget.color && !widget.backgroundColor) {
+        const prevWidget = widgets[contentBeforeIndex];
+        if (prevWidget) {
+          let widgetColor = prevWidget.color;
+          if (!widgetColor) {
+            const widgetImpl = getWidget(prevWidget.type);
+            widgetColor = widgetImpl ? widgetImpl.getDefaultColor() : "white";
+          }
+          separatorColor = widgetColor;
+          separatorBg = prevWidget.backgroundColor;
+          separatorBold = prevWidget.bold;
+          separatorDim = prevWidget.dim;
+        }
+      }
+      elements.push({ content: applyColorsWithOverride(formattedSep, separatorColor, separatorBg, separatorBold, separatorDim), type: "separator", widget });
+      continue;
+    }
+    if (widget.type === "flex-separator") {
+      elements.push({ content: "FLEX", type: "flex-separator", widget });
+      hasFlexSeparator = true;
+      continue;
+    }
+    try {
+      let widgetText;
+      let defaultColor = "white";
+      const preRendered = preRenderedWidgets[i];
+      if (preRendered?.content) {
+        widgetText = preRendered.content;
+        const widgetImpl = getWidget(widget.type);
+        if (widgetImpl) {
+          defaultColor = widgetImpl.getDefaultColor();
+        }
+      }
+      if (widgetText) {
+        if (widgetPreservesColors(widget)) {
+          let finalOutput = widgetText;
+          if (widget.maxWidth && widget.maxWidth > 0) {
+            const plainLength = getVisibleWidth(widgetText);
+            if (plainLength > widget.maxWidth) {
+              finalOutput = truncateStyledText(widgetText, widget.maxWidth, { ellipsis: false });
+            }
+          }
+          if (hasForegroundOverride(settings)) {
+            finalOutput = stripSgrCodes(finalOutput);
+          }
+          elements.push({
+            content: applyColorsWithOverride(finalOutput, undefined, widget.backgroundColor, widget.bold, widget.dim),
+            type: widget.type,
+            widget
+          });
+        } else {
+          elements.push({
+            content: applyColorsWithOverride(widgetText, widget.color ?? defaultColor, widget.backgroundColor, widget.bold, widget.dim),
+            type: widget.type,
+            widget
+          });
+        }
+      }
+    } catch {
+      continue;
+    }
+  }
+  if (elements.length === 0)
+    return "";
+  while (elements.length > 0 && elements[elements.length - 1]?.type === "separator") {
+    elements.pop();
+  }
+  if (!terminalWidth) {
+    for (let i = elements.length - 1;i >= 0; i--) {
+      if (elements[i]?.type !== "separator" || !isSpacingSeparator(elements[i]?.widget, settings.defaultSeparator)) {
+        continue;
+      }
+      if (elements[i - 1]?.type === "flex-separator" || elements[i + 1]?.type === "flex-separator") {
+        elements.splice(i, 1);
+      }
+    }
+  }
+  const finalElements = [];
+  const padding = settings.defaultPadding ?? "";
+  const { leading: sideLeadingPadding, trailing: sideTrailingPadding } = resolvePaddingSides(padding, settings.defaultPaddingSide);
+  const defaultSep = settings.defaultSeparator ? formatSeparator(settings.defaultSeparator) : "";
+  elements.forEach((elem, index) => {
+    const prevElem = index > 0 ? elements[index - 1] : null;
+    const shouldAddSeparator = defaultSep && index > 0 && elem.type !== "flex-separator" && prevElem?.type !== "flex-separator" && !prevElem?.widget?.merge;
+    if (shouldAddSeparator) {
+      if (settings.inheritSeparatorColors && index > 0) {
+        const prevElem = elements[index - 1];
+        if (prevElem?.widget) {
+          let widgetColor = prevElem.widget.color;
+          if (!widgetColor && prevElem.widget.type !== "separator" && prevElem.widget.type !== "flex-separator") {
+            const widgetImpl = getWidget(prevElem.widget.type);
+            widgetColor = widgetImpl ? widgetImpl.getDefaultColor() : "white";
+          }
+          const coloredSep = applyColorsWithOverride(defaultSep, widgetColor, prevElem.widget.backgroundColor, prevElem.widget.bold, prevElem.widget.dim);
+          finalElements.push(coloredSep);
+        } else {
+          finalElements.push(defaultSep);
+        }
+      } else if (settings.overrideBackgroundColor && settings.overrideBackgroundColor !== "none" || settings.overrideForegroundColor && settings.overrideForegroundColor !== "none") {
+        const coloredSep = applyColorsWithOverride(defaultSep, undefined, undefined);
+        finalElements.push(coloredSep);
+      } else {
+        finalElements.push(defaultSep);
+      }
+    }
+    if (elem.type === "separator" || elem.type === "flex-separator") {
+      finalElements.push(elem.content);
+    } else {
+      const nextElem = index < elements.length - 1 ? elements[index + 1] : null;
+      const omitLeadingPadding = prevElem?.widget?.merge === "no-padding";
+      const omitTrailingPadding = elem.widget?.merge === "no-padding" && nextElem && nextElem.type !== "separator" && nextElem.type !== "flex-separator";
+      const hasColorOverride = Boolean(settings.overrideBackgroundColor && settings.overrideBackgroundColor !== "none") || Boolean(settings.overrideForegroundColor && settings.overrideForegroundColor !== "none");
+      if (padding && (elem.widget?.backgroundColor || hasColorOverride)) {
+        const leadingPadding = omitLeadingPadding || !sideLeadingPadding ? "" : applyColorsWithOverride(sideLeadingPadding, undefined, elem.widget?.backgroundColor);
+        const trailingPadding = omitTrailingPadding || !sideTrailingPadding ? "" : applyColorsWithOverride(sideTrailingPadding, undefined, elem.widget?.backgroundColor);
+        const paddedContent = leadingPadding + elem.content + trailingPadding;
+        finalElements.push(paddedContent);
+      } else if (padding) {
+        const leadingPadding = omitLeadingPadding || !sideLeadingPadding ? "" : source_default.reset(sideLeadingPadding);
+        const trailingPadding = omitTrailingPadding || !sideTrailingPadding ? "" : source_default.reset(sideTrailingPadding);
+        finalElements.push(leadingPadding + elem.content + trailingPadding);
+      } else {
+        finalElements.push(elem.content);
+      }
+    }
+  });
+  let statusLine;
+  if (hasFlexSeparator && terminalWidth) {
+    const parts = [[]];
+    let currentPart = 0;
+    for (const elem of finalElements) {
+      if (elem === "FLEX") {
+        currentPart++;
+        parts[currentPart] = [];
+      } else {
+        parts[currentPart]?.push(elem);
+      }
+    }
+    const partLengths = parts.map((part) => {
+      const joined = part.join("");
+      return getVisibleWidth(joined);
+    });
+    const totalContentLength = partLengths.reduce((sum, len) => sum + len, 0);
+    const flexCount = parts.length - 1;
+    const totalSpace = Math.max(0, terminalWidth - totalContentLength);
+    const spacePerFlex = flexCount > 0 ? Math.floor(totalSpace / flexCount) : 0;
+    const extraSpace = flexCount > 0 ? totalSpace % flexCount : 0;
+    statusLine = "";
+    for (let i = 0;i < parts.length; i++) {
+      const part = parts[i];
+      if (part) {
+        statusLine += part.join("");
+      }
+      if (i < parts.length - 1) {
+        const spaces = spacePerFlex + (i < extraSpace ? 1 : 0);
+        statusLine += " ".repeat(spaces);
+      }
+    }
+  } else {
+    if (hasFlexSeparator && !terminalWidth) {
+      statusLine = finalElements.map((e) => e === "FLEX" ? source_default.gray(" | ") : e).join("");
+    } else {
+      statusLine = finalElements.join("");
+    }
+  }
+  const maxWidth = terminalWidth ?? detectedWidth;
+  if (maxWidth && maxWidth > 0) {
+    const plainLength = getVisibleWidth(statusLine);
+    if (plainLength > maxWidth) {
+      statusLine = truncateStyledText(statusLine, maxWidth, { ellipsis: true });
+    }
+  }
+  statusLine = maybeApplyForegroundGradient(statusLine, settings, colorLevel);
+  return statusLine;
 }
 
 // src/widgets/shared/raw-or-labeled.ts
@@ -33797,692 +35149,19 @@ var CustomCommandEditor = ({ widget, onComplete, onCancel, action }) => {
 // src/utils/usage-fetch.ts
 import { execFileSync as execFileSync4 } from "child_process";
 import { createHash as createHash5 } from "crypto";
-import * as fs11 from "fs";
-import * as https2 from "https";
-import * as os12 from "os";
-import * as path10 from "path";
-
-// src/utils/claude-settings.ts
-import { execSync } from "child_process";
 import * as fs10 from "fs";
+import * as https2 from "https";
 import * as os11 from "os";
 import * as path9 from "path";
 
-// src/types/FlexMode.ts
-var FlexModeSchema = _enum(["full", "full-minus-40", "full-until-compact"]);
-
-// src/types/NumberFormat.ts
-var NUMBER_STYLES = ["precise", "compact", "whole"];
-var NUMBER_KINDS = ["token", "speed", "percent", "memory", "cost"];
-var NumberFormatSchema = object({
-  style: _enum(NUMBER_STYLES).optional(),
-  decimals: number().int().min(0).max(6).optional()
-});
-var GlobalNumberFormatSchema = object({
-  token: NumberFormatSchema.optional(),
-  speed: NumberFormatSchema.optional(),
-  percent: NumberFormatSchema.optional(),
-  memory: NumberFormatSchema.optional(),
-  cost: NumberFormatSchema.optional()
-});
-
-// src/types/PowerlineConfig.ts
-var PowerlineConfigSchema = object({
-  enabled: boolean().default(false),
-  separators: array(string()).default([""]),
-  separatorInvertBackground: array(boolean()).default([false]),
-  startCaps: array(string()).default([]),
-  endCaps: array(string()).default([]),
-  theme: string().optional(),
-  autoAlign: boolean().default(false),
-  continueThemeAcrossLines: boolean().default(false)
-});
-
-// src/types/Widget.ts
-var WidgetItemSchema = object({
-  id: string(),
-  type: string(),
-  color: string().optional(),
-  backgroundColor: string().optional(),
-  bold: boolean().optional(),
-  dim: union([boolean(), literal("parens")]).optional(),
-  numberFormat: NumberFormatSchema.optional(),
-  character: string().optional(),
-  rawValue: boolean().optional(),
-  customText: string().optional(),
-  customSymbol: string().optional(),
-  commandPath: string().optional(),
-  maxWidth: number().optional(),
-  preserveColors: boolean().optional(),
-  timeout: number().optional(),
-  merge: union([boolean(), literal("no-padding")]).optional(),
-  excludeFromAutoAlign: boolean().optional(),
-  metadata: record(string(), string()).optional()
-});
-
-// src/types/Settings.ts
-var CURRENT_VERSION = 4;
-var DefaultPaddingSideSchema = _enum(["both", "left", "right"]);
-var InstallationMetadataSchema = discriminatedUnion("method", [
-  object({
-    method: literal("auto-update"),
-    packageManager: _enum(["npm", "bun"])
-  }),
-  object({
-    method: literal("pinned"),
-    installedVersion: string().optional()
-  }),
-  object({
-    method: literal("self-managed"),
-    packageManager: _enum(["npm", "bun", "unknown"]).default("unknown")
-  }),
-  object({
-    method: literal("unknown"),
-    packageManager: _enum(["npm", "bun", "unknown"]).default("unknown")
-  })
-]);
-var SettingsSchema_v1 = object({
-  lines: array(array(WidgetItemSchema)).optional(),
-  flexMode: FlexModeSchema.optional(),
-  compactThreshold: number().optional(),
-  colorLevel: ColorLevelSchema.optional(),
-  defaultSeparator: string().optional(),
-  defaultPadding: string().optional(),
-  inheritSeparatorColors: boolean().optional(),
-  overrideBackgroundColor: string().optional(),
-  overrideForegroundColor: string().optional(),
-  globalBold: boolean().optional()
-});
-var SettingsSchema = object({
-  version: number().default(CURRENT_VERSION),
-  lines: array(array(WidgetItemSchema)).min(1).default([
-    [
-      { id: "1", type: "model", color: "cyan" },
-      { id: "2", type: "separator" },
-      { id: "3", type: "context-length", color: "brightBlack" },
-      { id: "4", type: "separator" },
-      { id: "5", type: "git-branch", color: "magenta" },
-      { id: "6", type: "separator" },
-      { id: "7", type: "git-changes", color: "yellow" }
-    ],
-    [],
-    []
-  ]),
-  flexMode: FlexModeSchema.default("full"),
-  compactThreshold: number().min(1).max(99).default(60),
-  colorLevel: ColorLevelSchema.default(2),
-  defaultSeparator: string().optional(),
-  defaultPadding: string().optional(),
-  defaultPaddingSide: DefaultPaddingSideSchema.default("both"),
-  inheritSeparatorColors: boolean().default(false),
-  overrideBackgroundColor: string().optional(),
-  overrideForegroundColor: string().optional(),
-  globalBold: boolean().default(false),
-  progressBarStyle: BarStyleSchema.optional(),
-  progressBarFillColor: string().optional(),
-  progressBarTrackColor: string().optional(),
-  progressBarSymbol: string().optional(),
-  progressBarEscalate: boolean().optional(),
-  progressTextEscalation: array(unknown()).optional(),
-  progressPaceColors: record(string(), unknown()).optional(),
-  progressBarMin: number().optional(),
-  progressBarMax: number().optional(),
-  numberFormat: GlobalNumberFormatSchema.optional(),
-  gitCacheTtlSeconds: number().min(0).max(60).default(5),
-  terminalWidthCacheTtlSeconds: number().min(0).max(300).default(5),
-  customCommandCacheTtlSeconds: number().min(0).max(60).default(0),
-  minimalistMode: boolean().default(false),
-  powerline: PowerlineConfigSchema.default({
-    enabled: false,
-    separators: [""],
-    separatorInvertBackground: [false],
-    startCaps: [],
-    endCaps: [],
-    theme: undefined,
-    autoAlign: false,
-    continueThemeAcrossLines: false
-  }),
-  updatemessage: object({
-    message: string().nullable().optional(),
-    remaining: number().nullable().optional()
-  }).optional(),
-  installation: InstallationMetadataSchema.optional()
-});
-var DEFAULT_SETTINGS = SettingsSchema.parse({});
-
-// src/utils/config.ts
+// src/utils/claude-settings.ts
+import { execSync } from "child_process";
 import * as fs9 from "fs";
 import * as os10 from "os";
 import * as path8 from "path";
-
-// src/utils/guid.ts
-function generateGuid() {
-  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
-    const r = Math.random() * 16 | 0;
-    const v = c === "x" ? r : r & 3 | 8;
-    return v.toString(16);
-  });
-}
-
-// src/utils/migrations.ts
-function isRecord(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-var V1_FIELD_RULES = [
-  {
-    key: "flexMode",
-    isValid: (value) => typeof value === "string"
-  },
-  {
-    key: "compactThreshold",
-    isValid: (value) => typeof value === "number"
-  },
-  {
-    key: "colorLevel",
-    isValid: (value) => typeof value === "number"
-  },
-  {
-    key: "defaultSeparator",
-    isValid: (value) => typeof value === "string"
-  },
-  {
-    key: "defaultPadding",
-    isValid: (value) => typeof value === "string"
-  },
-  {
-    key: "inheritSeparatorColors",
-    isValid: (value) => typeof value === "boolean"
-  },
-  {
-    key: "overrideBackgroundColor",
-    isValid: (value) => typeof value === "string"
-  },
-  {
-    key: "overrideForegroundColor",
-    isValid: (value) => typeof value === "string"
-  },
-  {
-    key: "globalBold",
-    isValid: (value) => typeof value === "boolean"
-  }
-];
-function toWidgetLine(line, stripSeparators) {
-  const lineToProcess = stripSeparators ? line.filter((item) => {
-    if (isRecord(item)) {
-      return item.type !== "separator";
-    }
-    return true;
-  }) : line;
-  const typedLine = [];
-  for (const item of lineToProcess) {
-    if (isRecord(item) && typeof item.type === "string") {
-      typedLine.push({
-        ...item,
-        id: generateGuid(),
-        type: item.type
-      });
-    }
-  }
-  return typedLine;
-}
-function migrateV1Lines(data) {
-  if (!Array.isArray(data.lines)) {
-    return;
-  }
-  const stripSeparators = Boolean(data.defaultSeparator);
-  const processedLines = [];
-  for (const line of data.lines) {
-    if (Array.isArray(line)) {
-      processedLines.push(toWidgetLine(line, stripSeparators));
-    }
-  }
-  return processedLines;
-}
-function copyV1Fields(data, target) {
-  for (const rule of V1_FIELD_RULES) {
-    const value = data[rule.key];
-    if (rule.isValid(value)) {
-      target[rule.key] = value;
-    }
-  }
-}
-var NO_GIT_HIDE_RULE = { legacy: { hideNoGit: ["no-git"] }, stateOrder: ["no-git"] };
-var NO_GIT_ZERO_HIDE_RULE = { legacy: { hideNoGit: ["no-git"] }, stateOrder: ["no-git", "zero"] };
-var NO_GIT_NO_DATA_HIDE_RULE = { legacy: { hideNoGit: ["no-git"] }, stateOrder: ["no-git", "no-data"] };
-var NO_JJ_HIDE_RULE = { legacy: { hideNoJj: ["no-jj"] }, stateOrder: ["no-jj"] };
-var NO_REMOTE_HIDE_RULE = { legacy: { hideNoRemote: ["no-remote"] }, stateOrder: ["no-remote"] };
-var NO_UPSTREAM_HIDE_RULE = { legacy: { hideNoRemote: ["no-upstream"] }, stateOrder: ["no-upstream"] };
-var GIT_REVIEW_HIDE_RULE = {
-  legacy: {
-    hideNoGit: ["no-git", "no-data"],
-    hideStatus: ["status"],
-    hideTitle: ["title"]
-  },
-  stateOrder: ["no-git", "no-data", "status", "title"]
-};
-var EXTRA_USAGE_HIDE_RULE = { legacy: { hideIfDisabled: ["disabled"] }, stateOrder: ["disabled", "no-data"] };
-var CACHE_HIDE_RULE = { legacy: { hideWhenEmpty: ["empty"] }, stateOrder: ["empty"] };
-var V4_HIDE_FLAG_RULES = {
-  "git-branch": NO_GIT_HIDE_RULE,
-  "git-changes": NO_GIT_ZERO_HIDE_RULE,
-  "git-insertions": NO_GIT_ZERO_HIDE_RULE,
-  "git-deletions": NO_GIT_ZERO_HIDE_RULE,
-  "git-staged-files": NO_GIT_ZERO_HIDE_RULE,
-  "git-unstaged-files": NO_GIT_ZERO_HIDE_RULE,
-  "git-untracked-files": NO_GIT_ZERO_HIDE_RULE,
-  "git-clean-status": NO_GIT_HIDE_RULE,
-  "git-root-dir": NO_GIT_HIDE_RULE,
-  "git-worktree": NO_GIT_HIDE_RULE,
-  "git-status": NO_GIT_HIDE_RULE,
-  "git-staged": NO_GIT_HIDE_RULE,
-  "git-unstaged": NO_GIT_HIDE_RULE,
-  "git-untracked": NO_GIT_HIDE_RULE,
-  "git-conflicts": NO_GIT_ZERO_HIDE_RULE,
-  "git-sha": NO_GIT_HIDE_RULE,
-  "git-ci-status": NO_GIT_NO_DATA_HIDE_RULE,
-  "git-ahead-behind": {
-    legacy: { hideNoGit: ["no-git", "no-upstream"] },
-    stateOrder: ["no-git", "no-upstream", "zero"],
-    defaultEnabled: ["zero"]
-  },
-  "git-review": GIT_REVIEW_HIDE_RULE,
-  "git-pr": GIT_REVIEW_HIDE_RULE,
-  "git-origin-owner": NO_REMOTE_HIDE_RULE,
-  "git-origin-repo": NO_REMOTE_HIDE_RULE,
-  "git-origin-owner-repo": NO_REMOTE_HIDE_RULE,
-  "git-upstream-owner": NO_UPSTREAM_HIDE_RULE,
-  "git-upstream-repo": NO_UPSTREAM_HIDE_RULE,
-  "git-upstream-owner-repo": NO_UPSTREAM_HIDE_RULE,
-  "git-is-fork": { legacy: { hideWhenNotFork: ["not-fork"] }, stateOrder: ["not-fork"] },
-  "jj-bookmarks": NO_JJ_HIDE_RULE,
-  "jj-workspace": NO_JJ_HIDE_RULE,
-  "jj-root-dir": NO_JJ_HIDE_RULE,
-  "jj-changes": NO_JJ_HIDE_RULE,
-  "jj-insertions": NO_JJ_HIDE_RULE,
-  "jj-deletions": NO_JJ_HIDE_RULE,
-  "jj-description": NO_JJ_HIDE_RULE,
-  "jj-revision": NO_JJ_HIDE_RULE,
-  "compaction-counter": { legacy: { hideZero: ["zero"] }, stateOrder: ["zero"] },
-  skills: { legacy: { hideWhenEmpty: ["empty"] }, stateOrder: ["empty"] },
-  "cache-read": CACHE_HIDE_RULE,
-  "cache-write": CACHE_HIDE_RULE,
-  "cache-hit-rate": CACHE_HIDE_RULE,
-  "cache-timer": CACHE_HIDE_RULE,
-  "extra-usage-utilization": EXTRA_USAGE_HIDE_RULE,
-  "extra-usage-remaining": EXTRA_USAGE_HIDE_RULE,
-  "extra-usage-used": EXTRA_USAGE_HIDE_RULE
-};
-var V4_LEGACY_HIDE_KEYS = [
-  "hideNoGit",
-  "hideNoJj",
-  "hideNoRemote",
-  "hideZero",
-  "hideWhenEmpty",
-  "hideIfDisabled",
-  "hideStatus",
-  "hideTitle",
-  "hideWhenNotFork"
-];
-function migrateItemHideFlags(item) {
-  if (!isRecord(item) || typeof item.type !== "string" || !isRecord(item.metadata)) {
-    return item;
-  }
-  if (!Object.prototype.hasOwnProperty.call(V4_HIDE_FLAG_RULES, item.type)) {
-    return item;
-  }
-  const rule = V4_HIDE_FLAG_RULES[item.type];
-  if (!rule) {
-    return item;
-  }
-  const metadata = item.metadata;
-  const presentKeys = V4_LEGACY_HIDE_KEYS.filter((key) => (key in metadata));
-  const hasLegacyHiddenZeroDisplay = item.type === "git-conflicts" && metadata.zeroDisplay === "hidden";
-  if (presentKeys.length === 0 && !hasLegacyHiddenZeroDisplay) {
-    return item;
-  }
-  const writtenList = typeof metadata.hide === "string" ? metadata.hide : undefined;
-  const enabled = new Set(writtenList === undefined ? rule.defaultEnabled ?? [] : []);
-  if (writtenList !== undefined) {
-    for (const key of writtenList.split(",")) {
-      if (key.trim().length > 0) {
-        enabled.add(key.trim());
-      }
-    }
-  }
-  for (const key of presentKeys) {
-    if (metadata[key] === "true") {
-      for (const state of rule.legacy[key] ?? []) {
-        enabled.add(state);
-      }
-    }
-  }
-  if (hasLegacyHiddenZeroDisplay) {
-    enabled.add("zero");
-  }
-  const nextMetadata = Object.fromEntries(Object.entries(metadata).filter(([key]) => !V4_LEGACY_HIDE_KEYS.includes(key) && key !== "hide" && !(hasLegacyHiddenZeroDisplay && key === "zeroDisplay")));
-  const orderedEnabled = rule.stateOrder.filter((state) => enabled.has(state));
-  const defaults = rule.defaultEnabled ?? [];
-  const matchesDefaults = orderedEnabled.length === defaults.length && orderedEnabled.every((state) => defaults.includes(state));
-  if (!matchesDefaults) {
-    nextMetadata.hide = orderedEnabled.join(",");
-  }
-  const migratedItem = { ...item };
-  if (Object.keys(nextMetadata).length > 0) {
-    migratedItem.metadata = nextMetadata;
-  } else {
-    delete migratedItem.metadata;
-  }
-  return migratedItem;
-}
-var migrations = [
-  {
-    fromVersion: 1,
-    toVersion: 2,
-    description: "Migrate from v1 to v2",
-    migrate: (data) => {
-      const migrated = {};
-      const processedLines = migrateV1Lines(data);
-      if (processedLines) {
-        migrated.lines = processedLines;
-      }
-      copyV1Fields(data, migrated);
-      migrated.version = 2;
-      migrated.updatemessage = {
-        message: "ccstatusline updated to v2.0.0, launch tui to use new settings",
-        remaining: 12
-      };
-      return migrated;
-    }
-  },
-  {
-    fromVersion: 2,
-    toVersion: 3,
-    description: "Migrate from v2 to v3",
-    migrate: (data) => {
-      const migrated = { ...data };
-      migrated.version = 3;
-      migrated.updatemessage = {
-        message: "ccstatusline updated to v2.0.2, 5hr block timer widget added",
-        remaining: 12
-      };
-      return migrated;
-    }
-  },
-  {
-    fromVersion: 3,
-    toVersion: 4,
-    description: "Migrate from v3 to v4",
-    migrate: (data) => {
-      const migrated = { ...data };
-      if (Array.isArray(data.lines)) {
-        migrated.lines = data.lines.map((line) => Array.isArray(line) ? line.map(migrateItemHideFlags) : line);
-      }
-      migrated.version = 4;
-      return migrated;
-    }
-  }
-];
-function detectVersion(data) {
-  if (!isRecord(data))
-    return 1;
-  if (typeof data.version === "number")
-    return data.version;
-  return 1;
-}
-function migrateConfig(data, targetVersion) {
-  if (!isRecord(data))
-    return data;
-  let currentVersion = detectVersion(data);
-  let migrated = { ...data };
-  while (currentVersion < targetVersion) {
-    const migration = migrations.find((m) => m.fromVersion === currentVersion);
-    if (!migration)
-      break;
-    migrated = migration.migrate(migrated);
-    currentVersion = migration.toVersion;
-  }
-  return migrated;
-}
-function needsMigration(data, targetVersion) {
-  return detectVersion(data) < targetVersion;
-}
-
-// src/utils/config.ts
 var readFile = fs9.promises.readFile;
 var writeFile = fs9.promises.writeFile;
 var mkdir = fs9.promises.mkdir;
-var rename = fs9.promises.rename;
-var unlink = fs9.promises.unlink;
-var lstat = fs9.promises.lstat;
-var readlink = fs9.promises.readlink;
-var realpath = fs9.promises.realpath;
-var DEFAULT_SETTINGS_PATH = path8.join(os10.homedir(), ".config", "ccstatusline", "settings.json");
-var settingsPath = DEFAULT_SETTINGS_PATH;
-var lastLoadError = null;
-function getConfigLoadError() {
-  return lastLoadError;
-}
-function initConfigPath(filePath) {
-  settingsPath = filePath ? path8.resolve(filePath) : DEFAULT_SETTINGS_PATH;
-}
-function getConfigPath() {
-  return settingsPath;
-}
-function isCustomConfigPath() {
-  return settingsPath !== DEFAULT_SETTINGS_PATH;
-}
-function getSettingsPaths() {
-  return {
-    configDir: path8.dirname(settingsPath),
-    settingsPath
-  };
-}
-function getErrorCode2(error) {
-  return typeof error === "object" && error !== null && "code" in error ? String(error.code) : undefined;
-}
-async function resolveSymlinkTarget(linkPath) {
-  try {
-    return await realpath(linkPath);
-  } catch (error) {
-    if (getErrorCode2(error) !== "ENOENT") {
-      throw error;
-    }
-    const linkTarget = await readlink(linkPath);
-    return path8.resolve(path8.dirname(linkPath), linkTarget);
-  }
-}
-async function resolveAtomicWriteTarget(paths) {
-  try {
-    const stats = await lstat(paths.settingsPath);
-    if (!stats.isSymbolicLink()) {
-      return {
-        targetPath: paths.settingsPath,
-        tempDir: paths.configDir
-      };
-    }
-    const targetPath = await resolveSymlinkTarget(paths.settingsPath);
-    return {
-      targetPath,
-      tempDir: path8.dirname(targetPath)
-    };
-  } catch (error) {
-    if (getErrorCode2(error) === "ENOENT") {
-      return {
-        targetPath: paths.settingsPath,
-        tempDir: paths.configDir
-      };
-    }
-    throw error;
-  }
-}
-async function writeSettingsJson(settings, paths) {
-  await mkdir(paths.configDir, { recursive: true });
-  const writeTarget = await resolveAtomicWriteTarget(paths);
-  const tempPath = path8.join(writeTarget.tempDir, `${path8.basename(writeTarget.targetPath)}.${process.pid}.${Date.now()}.tmp`);
-  try {
-    await writeFile(tempPath, JSON.stringify(settings, null, 2), "utf-8");
-    await rename(tempPath, writeTarget.targetPath);
-  } catch (error) {
-    try {
-      await unlink(tempPath);
-    } catch {}
-    throw error;
-  }
-}
-function inMemoryDefaults() {
-  return SettingsSchema.parse({});
-}
-async function writeDefaultSettings(paths) {
-  const defaults = inMemoryDefaults();
-  try {
-    await writeSettingsJson(defaults, paths);
-    console.error(`Default settings written to ${paths.settingsPath}`);
-  } catch (error) {
-    console.error("Failed to write default settings:", error);
-  }
-  return defaults;
-}
-async function loadSettings() {
-  lastLoadError = null;
-  const paths = getSettingsPaths();
-  try {
-    if (!fs9.existsSync(paths.settingsPath))
-      return await writeDefaultSettings(paths);
-    const content = await readFile(paths.settingsPath, "utf-8");
-    let rawData;
-    try {
-      rawData = JSON.parse(content);
-    } catch {
-      console.error("Failed to parse settings.json, using defaults (file left unchanged)");
-      lastLoadError = "settings.json is not valid JSON";
-      return inMemoryDefaults();
-    }
-    const hasVersion = typeof rawData === "object" && rawData !== null && "version" in rawData;
-    let migrated = false;
-    if (!hasVersion) {
-      const v1Result = SettingsSchema_v1.safeParse(rawData);
-      if (!v1Result.success) {
-        console.error("Invalid v1 settings format, using defaults (file left unchanged):", v1Result.error);
-        lastLoadError = "settings.json is not in a valid format";
-        return inMemoryDefaults();
-      }
-      rawData = migrateConfig(rawData, CURRENT_VERSION);
-      migrated = true;
-    } else if (needsMigration(rawData, CURRENT_VERSION)) {
-      rawData = migrateConfig(rawData, CURRENT_VERSION);
-      migrated = true;
-    }
-    const result = SettingsSchema.safeParse(rawData);
-    if (!result.success) {
-      console.error("Failed to parse settings, using defaults (file left unchanged):", result.error);
-      lastLoadError = "settings.json is not in a valid format";
-      return inMemoryDefaults();
-    }
-    if (migrated) {
-      await writeSettingsJson(rawData, paths);
-    }
-    return {
-      ...result.data,
-      lines: upgradeLegacyWidgetTypes(result.data.lines)
-    };
-  } catch (error) {
-    console.error("Error loading settings, using defaults:", error);
-    lastLoadError = "settings.json could not be read";
-    return inMemoryDefaults();
-  }
-}
-async function saveSettings(settings) {
-  const paths = getSettingsPaths();
-  const settingsWithVersion = {
-    ...settings,
-    version: CURRENT_VERSION
-  };
-  await writeSettingsJson(settingsWithVersion, paths);
-  try {
-    const { syncWidgetHooks } = await import("./hooks-ja4n9t4f.js");
-    await syncWidgetHooks(settings);
-  } catch {}
-}
-function expandPath(filePath) {
-  if (filePath.startsWith("~/") || filePath === "~") {
-    return path8.join(os10.homedir(), filePath.slice(2));
-  }
-  return filePath;
-}
-async function exportConfig(settings, filePath) {
-  const expanded = expandPath(filePath);
-  const exportData = { ...settings, exportedBy: getPackageVersion() };
-  await mkdir(path8.dirname(expanded), { recursive: true });
-  await writeFile(expanded, JSON.stringify(exportData, null, 2), "utf-8");
-}
-async function validateImportFile(filePath) {
-  const expanded = expandPath(filePath);
-  let raw;
-  try {
-    raw = await readFile(expanded, "utf-8");
-  } catch {
-    return { status: "invalid", reason: `Cannot read file: ${expanded}` };
-  }
-  let parsed;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    return { status: "invalid", reason: "File is not valid JSON" };
-  }
-  if (typeof parsed === "object" && parsed !== null && "version" in parsed && typeof parsed.version === "number" && parsed.version > CURRENT_VERSION) {
-    return {
-      status: "invalid",
-      reason: `Config version ${parsed.version} is newer than supported version ${CURRENT_VERSION}`
-    };
-  }
-  if (needsMigration(parsed, CURRENT_VERSION)) {
-    parsed = migrateConfig(parsed, CURRENT_VERSION);
-  }
-  const result = SettingsSchema.safeParse(parsed);
-  if (!result.success) {
-    return { status: "invalid", reason: `Invalid config format: ${result.error.issues[0]?.message ?? "unknown error"}` };
-  }
-  const presentKeys = Object.keys(parsed).filter((key) => (key in result.data));
-  return { status: "valid", data: result.data, presentKeys };
-}
-var IMPORT_EXCLUDED_KEYS = ["installation", "version", "updatemessage", "exportedBy"];
-function applyImport(current, imported, mode, presentKeys = Object.keys(imported)) {
-  const mergeKeys = new Set(presentKeys);
-  const importedClean = Object.fromEntries(Object.entries(imported).filter(([k]) => !IMPORT_EXCLUDED_KEYS.includes(k) && (mode === "replace" || mergeKeys.has(k))));
-  if (mode === "replace") {
-    return SettingsSchema.parse({
-      ...importedClean,
-      installation: current.installation
-    });
-  }
-  return { ...current, ...importedClean };
-}
-async function saveInstallationMetadata(metadata) {
-  const paths = getSettingsPaths();
-  if (!metadata && !fs9.existsSync(paths.settingsPath)) {
-    return;
-  }
-  const settings = await loadSettings();
-  if (getConfigLoadError() !== null) {
-    console.error("Skipping installation-metadata write: settings.json is unreadable (left unchanged).");
-    return;
-  }
-  const settingsWithVersion = {
-    ...settings,
-    version: CURRENT_VERSION
-  };
-  if (metadata) {
-    settingsWithVersion.installation = metadata;
-  } else {
-    delete settingsWithVersion.installation;
-  }
-  await writeSettingsJson(settingsWithVersion, paths);
-}
-
-// src/utils/claude-settings.ts
-var readFile2 = fs10.promises.readFile;
-var writeFile2 = fs10.promises.writeFile;
-var mkdir2 = fs10.promises.mkdir;
 var CCSTATUSLINE_COMMANDS = {
   AUTO_NPX: "npx -y ccstatusline@latest",
   AUTO_BUNX: "bunx -y ccstatusline@latest",
@@ -34518,9 +35197,9 @@ function getClaudeConfigDir() {
   const envConfigDir = process.env.CLAUDE_CONFIG_DIR;
   if (envConfigDir) {
     try {
-      const resolvedPath = path9.resolve(envConfigDir);
-      if (fs10.existsSync(resolvedPath)) {
-        const stats = fs10.statSync(resolvedPath);
+      const resolvedPath = path8.resolve(envConfigDir);
+      if (fs9.existsSync(resolvedPath)) {
+        const stats = fs9.statSync(resolvedPath);
         if (stats.isDirectory()) {
           return resolvedPath;
         }
@@ -34529,26 +35208,26 @@ function getClaudeConfigDir() {
       }
     } catch {}
   }
-  return path9.join(os11.homedir(), ".claude");
+  return path8.join(os10.homedir(), ".claude");
 }
 function getClaudeJsonPath() {
   const configDir = getClaudeConfigDir();
   const envConfigDir = process.env.CLAUDE_CONFIG_DIR;
-  if (envConfigDir && configDir === path9.resolve(envConfigDir)) {
-    return path9.join(configDir, ".claude.json");
+  if (envConfigDir && configDir === path8.resolve(envConfigDir)) {
+    return path8.join(configDir, ".claude.json");
   }
-  return path9.join(path9.dirname(configDir), ".claude.json");
+  return path8.join(path8.dirname(configDir), ".claude.json");
 }
 function getClaudeSettingsPath() {
-  return path9.join(getClaudeConfigDir(), "settings.json");
+  return path8.join(getClaudeConfigDir(), "settings.json");
 }
 async function backupClaudeSettings(suffix = ".bak") {
   const settingsPath = getClaudeSettingsPath();
   const backupPath = settingsPath + suffix;
   try {
-    if (fs10.existsSync(settingsPath)) {
-      const content = await readFile2(settingsPath, "utf-8");
-      await writeFile2(backupPath, content, "utf-8");
+    if (fs9.existsSync(settingsPath)) {
+      const content = await readFile(settingsPath, "utf-8");
+      await writeFile(backupPath, content, "utf-8");
       return backupPath;
     }
   } catch (error) {
@@ -34559,11 +35238,11 @@ async function backupClaudeSettings(suffix = ".bak") {
 function loadClaudeSettingsSync(options = {}) {
   const { logErrors = true } = options;
   const settingsPath = getClaudeSettingsPath();
-  if (!fs10.existsSync(settingsPath)) {
+  if (!fs9.existsSync(settingsPath)) {
     return {};
   }
   try {
-    const content = fs10.readFileSync(settingsPath, "utf-8");
+    const content = fs9.readFileSync(settingsPath, "utf-8");
     return JSON.parse(content);
   } catch (error) {
     if (logErrors) {
@@ -34575,11 +35254,11 @@ function loadClaudeSettingsSync(options = {}) {
 async function loadClaudeSettings(options = {}) {
   const { logErrors = true } = options;
   const settingsPath = getClaudeSettingsPath();
-  if (!fs10.existsSync(settingsPath)) {
+  if (!fs9.existsSync(settingsPath)) {
     return {};
   }
   try {
-    const content = await readFile2(settingsPath, "utf-8");
+    const content = await readFile(settingsPath, "utf-8");
     return JSON.parse(content);
   } catch (error) {
     if (logErrors) {
@@ -34590,10 +35269,10 @@ async function loadClaudeSettings(options = {}) {
 }
 async function saveClaudeSettings(settings) {
   const settingsPath = getClaudeSettingsPath();
-  const dir = path9.dirname(settingsPath);
+  const dir = path8.dirname(settingsPath);
   await backupClaudeSettings();
-  await mkdir2(dir, { recursive: true });
-  await writeFile2(settingsPath, JSON.stringify(settings, null, 2), "utf-8");
+  await mkdir(dir, { recursive: true });
+  await writeFile(settingsPath, JSON.stringify(settings, null, 2), "utf-8");
 }
 async function isInstalled() {
   let settings;
@@ -34728,11 +35407,11 @@ function classifyInstallation(command, metadata) {
 }
 async function loadSavedSettingsForHookSync() {
   const configPath = getConfigPath();
-  if (!fs10.existsSync(configPath)) {
+  if (!fs9.existsSync(configPath)) {
     return null;
   }
   try {
-    const content = await readFile2(configPath, "utf-8");
+    const content = await readFile(configPath, "utf-8");
     const parsed = JSON.parse(content);
     const result = SettingsSchema.safeParse(parsed);
     if (!result.success) {
@@ -34772,7 +35451,7 @@ async function installStatusLine({
   }
   const savedSettings = await loadSavedSettingsForHookSync();
   if (savedSettings) {
-    const { syncWidgetHooks } = await import("./hooks-ja4n9t4f.js");
+    const { syncWidgetHooks } = await import("./hooks-eb6sv8hk.js");
     await syncWidgetHooks(savedSettings);
   }
 }
@@ -34790,7 +35469,7 @@ async function uninstallStatusLine() {
   }
   await saveInstallationMetadata(undefined);
   try {
-    const { removeManagedHooks } = await import("./hooks-ja4n9t4f.js");
+    const { removeManagedHooks } = await import("./hooks-eb6sv8hk.js");
     await removeManagedHooks();
   } catch {}
 }
@@ -34830,12 +35509,12 @@ async function setRefreshInterval(interval) {
 var VoiceConfigSchema = object({ enabled: boolean().optional() });
 function getLayeredSettingsCandidatePathsByPriority(cwd) {
   const userDir = getClaudeConfigDir();
-  const projectDir = path9.join(cwd, ".claude");
+  const projectDir = path8.join(cwd, ".claude");
   const candidates = [
-    path9.join(projectDir, "settings.local.json"),
-    path9.join(projectDir, "settings.json"),
-    path9.join(userDir, "settings.local.json"),
-    path9.join(userDir, "settings.json")
+    path8.join(projectDir, "settings.local.json"),
+    path8.join(projectDir, "settings.json"),
+    path8.join(userDir, "settings.local.json"),
+    path8.join(userDir, "settings.json")
   ];
   return Array.from(new Set(candidates));
 }
@@ -34850,7 +35529,7 @@ function resolveClaudeConfigCwd(context) {
 function tryReadVoiceLayer(filePath) {
   let content;
   try {
-    content = fs10.readFileSync(filePath, "utf-8");
+    content = fs9.readFileSync(filePath, "utf-8");
   } catch (error) {
     const isMissing = error.code === "ENOENT";
     return { fileExisted: !isMissing, enabled: undefined };
@@ -34884,7 +35563,7 @@ var SandboxConfigSchema = object({ enabled: boolean().optional() });
 function tryReadSandboxLayer(filePath) {
   let content;
   try {
-    content = fs10.readFileSync(filePath, "utf-8");
+    content = fs9.readFileSync(filePath, "utf-8");
   } catch (error) {
     const isMissing = error.code === "ENOENT";
     return { fileExisted: !isMissing, enabled: undefined };
@@ -34922,10 +35601,10 @@ function getRemoteControlStatus(sessionId) {
   if (!sessionId) {
     return null;
   }
-  const sessionsDir = path9.join(getClaudeConfigDir(), "sessions");
+  const sessionsDir = path8.join(getClaudeConfigDir(), "sessions");
   let entries;
   try {
-    entries = fs10.readdirSync(sessionsDir);
+    entries = fs9.readdirSync(sessionsDir);
   } catch {
     return null;
   }
@@ -34935,7 +35614,7 @@ function getRemoteControlStatus(sessionId) {
     }
     let content;
     try {
-      content = fs10.readFileSync(path9.join(sessionsDir, entry), "utf-8");
+      content = fs9.readFileSync(path8.join(sessionsDir, entry), "utf-8");
     } catch {
       continue;
     }
@@ -34969,9 +35648,9 @@ var WEEKLY_MODEL_USAGE_BUCKETS = [
 ];
 
 // src/utils/usage-fetch.ts
-var CACHE_DIR2 = path10.join(os12.homedir(), ".cache", "ccstatusline");
-var CACHE_FILE2 = path10.join(CACHE_DIR2, "usage.json");
-var LOCK_FILE2 = path10.join(CACHE_DIR2, "usage.lock");
+var CACHE_DIR2 = path9.join(os11.homedir(), ".cache", "ccstatusline");
+var CACHE_FILE2 = path9.join(CACHE_DIR2, "usage.json");
+var LOCK_FILE2 = path9.join(CACHE_DIR2, "usage.lock");
 var CACHE_MAX_AGE2 = 180;
 var LOCK_MAX_AGE = 30;
 var DEFAULT_RATE_LIMIT_BACKOFF = 300;
@@ -35163,8 +35842,8 @@ var cachedUsageData = null;
 var usageCacheTime = 0;
 var usageErrorCacheMaxAge = LOCK_MAX_AGE;
 function ensureCacheDirExists2() {
-  if (!fs11.existsSync(CACHE_DIR2)) {
-    fs11.mkdirSync(CACHE_DIR2, { recursive: true });
+  if (!fs10.existsSync(CACHE_DIR2)) {
+    fs10.mkdirSync(CACHE_DIR2, { recursive: true });
   }
 }
 function setCachedUsageError(error, now, maxAge = LOCK_MAX_AGE) {
@@ -35307,8 +35986,8 @@ function readUsageCredentialsFromMacKeychainCandidates() {
 }
 function readUsageCredentialsFromCredentialsFile() {
   try {
-    const credFile = path10.join(getClaudeConfigDir(), ".credentials.json");
-    return parseUsageCredentials(fs11.readFileSync(credFile, "utf8"));
+    const credFile = path9.join(getClaudeConfigDir(), ".credentials.json");
+    return parseUsageCredentials(fs10.readFileSync(credFile, "utf8"));
   } catch {
     return null;
   }
@@ -35334,7 +36013,7 @@ function getUsageCredentials() {
 }
 function readStaleUsageCache(cacheIdentity) {
   try {
-    const rawCache = fs11.readFileSync(CACHE_FILE2, "utf8");
+    const rawCache = fs10.readFileSync(CACHE_FILE2, "utf8");
     if (!tokenHashMatches(readCachedTokenHash(rawCache), cacheIdentity)) {
       return null;
     }
@@ -35346,18 +36025,18 @@ function readStaleUsageCache(cacheIdentity) {
 function writeUsageLock(blockedUntil, error) {
   try {
     ensureCacheDirExists2();
-    fs11.writeFileSync(LOCK_FILE2, JSON.stringify({ blockedUntil, error }));
+    fs10.writeFileSync(LOCK_FILE2, JSON.stringify({ blockedUntil, error }));
   } catch {}
 }
 function clearUsageLock() {
   try {
-    fs11.rmSync(LOCK_FILE2, { force: true });
+    fs10.rmSync(LOCK_FILE2, { force: true });
   } catch {}
 }
 function readActiveUsageLock(now) {
   let hasValidJsonLock = false;
   try {
-    const parsed = parseJsonWithSchema2(fs11.readFileSync(LOCK_FILE2, "utf8"), UsageLockSchema);
+    const parsed = parseJsonWithSchema2(fs10.readFileSync(LOCK_FILE2, "utf8"), UsageLockSchema);
     if (parsed) {
       hasValidJsonLock = true;
       if (parsed.blockedUntil > now && parsed.blockedUntil <= now + MAX_LOCK_HORIZON) {
@@ -35373,7 +36052,7 @@ function readActiveUsageLock(now) {
     return null;
   }
   try {
-    const lockStat = fs11.statSync(LOCK_FILE2);
+    const lockStat = fs10.statSync(LOCK_FILE2);
     const lockMtime = Math.floor(lockStat.mtimeMs / 1000);
     const blockedUntil = lockMtime + LOCK_MAX_AGE;
     if (blockedUntil > now) {
@@ -35492,10 +36171,10 @@ async function fetchUsageData(options = {}) {
   const token = credentials?.accessToken ?? null;
   const cacheIdentity = credentials ? getUsageCacheIdentity(credentials) : null;
   try {
-    const stat = fs11.statSync(CACHE_FILE2);
+    const stat = fs10.statSync(CACHE_FILE2);
     const fileAge = now - Math.floor(stat.mtimeMs / 1000);
     if (fileAge < CACHE_MAX_AGE2) {
-      const rawCache = fs11.readFileSync(CACHE_FILE2, "utf8");
+      const rawCache = fs10.readFileSync(CACHE_FILE2, "utf8");
       const fileData = parseCachedUsageData(rawCache);
       if (fileData && !fileData.error && tokenHashMatches(readCachedTokenHash(rawCache), cacheIdentity) && hasRequiredUsageFields(fileData, requiredFields)) {
         return cacheUsageData(fileData, now);
@@ -35530,7 +36209,7 @@ async function fetchUsageData(options = {}) {
     }
     try {
       ensureCacheDirExists2();
-      fs11.writeFileSync(CACHE_FILE2, JSON.stringify({ ...usageData, tokenHash: cacheIdentity?.preferredHash }));
+      fs10.writeFileSync(CACHE_FILE2, JSON.stringify({ ...usageData, tokenHash: cacheIdentity?.preferredHash }));
     } catch {}
     if (hasRequiredUsageFields(usageData, requiredFields)) {
       clearUsageLock();
@@ -35542,23 +36221,23 @@ async function fetchUsageData(options = {}) {
   }
 }
 // src/utils/jsonl-cache.ts
-import * as fs14 from "fs";
-import { createHash as createHash6 } from "node:crypto";
-import os13 from "node:os";
-import path12 from "node:path";
-
-// src/utils/jsonl-blocks.ts
 import * as fs13 from "fs";
+import { createHash as createHash6 } from "node:crypto";
+import os12 from "node:os";
 import path11 from "node:path";
 
+// src/utils/jsonl-blocks.ts
+import * as fs12 from "fs";
+import path10 from "node:path";
+
 // node_modules/tinyglobby/dist/index.mjs
-import { readdir, readdirSync as readdirSync3, realpath as realpath2, realpathSync, stat, statSync as statSync7 } from "fs";
-import { isAbsolute, posix, resolve as resolve5 } from "path";
+import { readdir, readdirSync as readdirSync3, realpath, realpathSync, stat, statSync as statSync7 } from "fs";
+import { isAbsolute, posix, resolve as resolve4 } from "path";
 import { fileURLToPath } from "url";
 
 // node_modules/fdir/dist/index.mjs
 import { createRequire } from "module";
-import { basename as basename2, dirname as dirname6, normalize, relative, resolve as resolve4, sep } from "path";
+import { basename, dirname as dirname5, normalize, relative, resolve as resolve3, sep } from "path";
 import * as nativeFs from "fs";
 var __require2 = /* @__PURE__ */ createRequire(import.meta.url);
 function cleanPath(path) {
@@ -35579,7 +36258,7 @@ function normalizePath(path, options) {
   const { resolvePaths, normalizePath: normalizePath$1, pathSeparator } = options;
   const pathNeedsCleaning = process.platform === "win32" && path.includes("/") || path.startsWith(".");
   if (resolvePaths)
-    path = resolve4(path);
+    path = resolve3(path);
   if (normalizePath$1 || pathNeedsCleaning)
     path = cleanPath(path);
   if (path === ".")
@@ -35722,7 +36401,7 @@ function build$2(options, isSynchronous) {
 function isRecursive2(path, resolved, state) {
   if (state.options.useRealPaths)
     return isRecursiveUsingRealPaths(resolved, state);
-  let parent = dirname6(path);
+  let parent = dirname5(path);
   let depth = 1;
   while (parent !== state.root && depth < 2) {
     const resolvedPath = state.symlinks.get(parent);
@@ -35730,7 +36409,7 @@ function isRecursive2(path, resolved, state) {
     if (isSameRoot)
       depth++;
     else
-      parent = dirname6(parent);
+      parent = dirname5(parent);
   }
   state.symlinks.set(path, resolved);
   return depth > 1;
@@ -35925,8 +36604,8 @@ var Walker = class {
             this.walkDirectory(this.state, resolvedPath, useRealPaths ? resolvedPath : path + pathSeparator, depth - 1, this.walk);
           } else {
             resolvedPath = useRealPaths ? resolvedPath : path;
-            const filename = basename2(resolvedPath);
-            const directoryPath$1 = normalizePath(dirname6(resolvedPath), this.state.options);
+            const filename = basename(resolvedPath);
+            const directoryPath$1 = normalizePath(dirname5(resolvedPath), this.state.options);
             resolvedPath = this.joinPath(filename, directoryPath$1);
             this.pushFile(resolvedPath, files, this.state.counts, filters);
           }
@@ -36349,12 +37028,12 @@ function getOptions2(options) {
   for (const key in defaultOptions)
     if (opts[key] === undefined)
       Object.assign(opts, { [key]: defaultOptions[key] });
-  opts.cwd = (opts.cwd instanceof URL ? fileURLToPath(opts.cwd) : resolve5(opts.cwd || process.cwd())).replace(BACKSLASHES, "/");
+  opts.cwd = (opts.cwd instanceof URL ? fileURLToPath(opts.cwd) : resolve4(opts.cwd || process.cwd())).replace(BACKSLASHES, "/");
   opts.ignore = ensureStringArray(opts.ignore);
   opts.fs && (opts.fs = {
     readdir: opts.fs.readdir || readdir,
     readdirSync: opts.fs.readdirSync || readdirSync3,
-    realpath: opts.fs.realpath || realpath2,
+    realpath: opts.fs.realpath || realpath,
     realpathSync: opts.fs.realpathSync || realpathSync,
     stat: opts.fs.stat || stat,
     statSync: opts.fs.statSync || statSync7
@@ -36378,7 +37057,7 @@ function globSync(globInput, options) {
 }
 
 // src/utils/jsonl-lines.ts
-import * as fs12 from "fs";
+import * as fs11 from "fs";
 import { StringDecoder } from "string_decoder";
 var JSONL_READ_CHUNK_BYTES = 1024 * 1024;
 
@@ -36462,7 +37141,7 @@ function decodeReverseLine(segments, totalBytes, stripBom) {
   return line.length > 0 ? line : null;
 }
 async function* iterateJsonlLines(filePath) {
-  const stream = fs12.createReadStream(filePath, { highWaterMark: JSONL_READ_CHUNK_BYTES });
+  const stream = fs11.createReadStream(filePath, { highWaterMark: JSONL_READ_CHUNK_BYTES });
   const splitter = new JsonlLineSplitter;
   stream.on("error", () => {
     return;
@@ -36481,12 +37160,12 @@ async function* iterateJsonlLines(filePath) {
   }
 }
 function* iterateJsonlLinesSync(filePath) {
-  const fd = fs12.openSync(filePath, "r");
+  const fd = fs11.openSync(filePath, "r");
   try {
     const scratch = Buffer.allocUnsafe(JSONL_READ_CHUNK_BYTES);
     const splitter = new JsonlLineSplitter;
     for (;; ) {
-      const bytesRead = fs12.readSync(fd, scratch, 0, scratch.length, null);
+      const bytesRead = fs11.readSync(fd, scratch, 0, scratch.length, null);
       if (bytesRead === 0) {
         break;
       }
@@ -36498,20 +37177,20 @@ function* iterateJsonlLinesSync(filePath) {
       yield line;
     }
   } finally {
-    fs12.closeSync(fd);
+    fs11.closeSync(fd);
   }
 }
 function* iterateJsonlLinesReverseSync(filePath) {
-  const fd = fs12.openSync(filePath, "r");
+  const fd = fs11.openSync(filePath, "r");
   try {
-    let position = fs12.fstatSync(fd).size;
+    let position = fs11.fstatSync(fd).size;
     const segments = [];
     let totalBytes = 0;
     while (position > 0) {
       const readSize = Math.min(JSONL_READ_CHUNK_BYTES, position);
       position -= readSize;
       const chunk = Buffer.allocUnsafe(readSize);
-      fs12.readSync(fd, chunk, 0, readSize, position);
+      fs11.readSync(fd, chunk, 0, readSize, position);
       let end = chunk.length;
       let newline = chunk.lastIndexOf(10, end - 1);
       while (newline !== -1) {
@@ -36542,7 +37221,7 @@ function* iterateJsonlLinesReverseSync(filePath) {
       }
     }
   } finally {
-    fs12.closeSync(fd);
+    fs11.closeSync(fd);
   }
 }
 function parseJsonlLine(line) {
@@ -36554,7 +37233,7 @@ function parseJsonlLine(line) {
 }
 
 // src/utils/jsonl-blocks.ts
-var statSync9 = fs13.statSync;
+var statSync9 = fs12.statSync;
 function getBlockMetrics() {
   const claudeDir = getClaudeConfigDir();
   if (!claudeDir)
@@ -36568,7 +37247,7 @@ function getBlockMetrics() {
 function findMostRecentBlockStartTime(rootDir, sessionDurationHours = 5) {
   const sessionDurationMs = sessionDurationHours * 60 * 60 * 1000;
   const now = new Date;
-  const pattern = path11.posix.join(rootDir.replace(/\\/g, "/"), "projects", "**", "*.jsonl");
+  const pattern = path10.posix.join(rootDir.replace(/\\/g, "/"), "projects", "**", "*.jsonl");
   const files = globSync([pattern], {
     absolute: true,
     cwd: rootDir
@@ -36695,24 +37374,24 @@ function floorToHour(timestamp) {
 }
 
 // src/utils/jsonl-cache.ts
-var readFileSync13 = fs14.readFileSync;
-var writeFileSync9 = fs14.writeFileSync;
-var mkdirSync9 = fs14.mkdirSync;
-var existsSync10 = fs14.existsSync;
+var readFileSync13 = fs13.readFileSync;
+var writeFileSync9 = fs13.writeFileSync;
+var mkdirSync9 = fs13.mkdirSync;
+var existsSync9 = fs13.existsSync;
 var EMPTY_RESULT_TTL_MS = 60 * 1000;
 function normalizeConfigDir(configDir) {
-  return path12.resolve(configDir);
+  return path11.resolve(configDir);
 }
 function getBlockCachePath(configDir = getClaudeConfigDir()) {
   const normalizedConfigDir = normalizeConfigDir(configDir);
   const configHash = createHash6("sha256").update(normalizedConfigDir).digest("hex").slice(0, 16);
-  return path12.join(os13.homedir(), ".cache", "ccstatusline", `block-cache-${configHash}.json`);
+  return path11.join(os12.homedir(), ".cache", "ccstatusline", `block-cache-${configHash}.json`);
 }
 function readBlockCache(expectedConfigDir) {
   try {
     const normalizedExpectedConfigDir = expectedConfigDir !== undefined ? normalizeConfigDir(expectedConfigDir) : undefined;
     const cachePath = getBlockCachePath(normalizedExpectedConfigDir);
-    if (!existsSync10(cachePath)) {
+    if (!existsSync9(cachePath)) {
       return null;
     }
     const content = readFileSync13(cachePath, "utf-8");
@@ -36741,7 +37420,7 @@ function readEmptyBlockCache(expectedConfigDir) {
   try {
     const normalizedExpectedConfigDir = expectedConfigDir !== undefined ? normalizeConfigDir(expectedConfigDir) : undefined;
     const cachePath = getBlockCachePath(normalizedExpectedConfigDir);
-    if (!existsSync10(cachePath)) {
+    if (!existsSync9(cachePath)) {
       return null;
     }
     const content = readFileSync13(cachePath, "utf-8");
@@ -36770,8 +37449,8 @@ function writeEmptyBlockCache(emptyUntil, configDir = getClaudeConfigDir()) {
   try {
     const normalizedConfigDir = normalizeConfigDir(configDir);
     const cachePath = getBlockCachePath(normalizedConfigDir);
-    const cacheDir = path12.dirname(cachePath);
-    if (!existsSync10(cacheDir)) {
+    const cacheDir = path11.dirname(cachePath);
+    if (!existsSync9(cacheDir)) {
       mkdirSync9(cacheDir, { recursive: true });
     }
     const cache = {
@@ -36785,8 +37464,8 @@ function writeBlockCache(startTime, configDir = getClaudeConfigDir()) {
   try {
     const normalizedConfigDir = normalizeConfigDir(configDir);
     const cachePath = getBlockCachePath(normalizedConfigDir);
-    const cacheDir = path12.dirname(cachePath);
-    if (!existsSync10(cacheDir)) {
+    const cacheDir = path11.dirname(cachePath);
+    if (!existsSync9(cacheDir)) {
       mkdirSync9(cacheDir, { recursive: true });
     }
     const cache = {
@@ -36823,8 +37502,8 @@ function getCachedBlockMetrics(sessionDurationHours = 5) {
   return metrics;
 }
 // src/utils/jsonl-metrics.ts
-import * as fs15 from "fs";
-import path13 from "node:path";
+import * as fs14 from "fs";
+import path12 from "node:path";
 
 // src/utils/jsonl-metadata.ts
 var KNOWN_THINKING_EFFORTS = ["low", "medium", "high", "xhigh", "max"];
@@ -37229,7 +37908,7 @@ function createEmptyScanResult(options, speedWindows) {
 async function scanTranscript(transcriptPath, options) {
   const speedWindows = normalizeSpeedWindows(options.speedWindowSeconds);
   const emptyResult = createEmptyScanResult(options, speedWindows);
-  if (!fs15.existsSync(transcriptPath)) {
+  if (!fs14.existsSync(transcriptPath)) {
     return emptyResult;
   }
   const tokenState = options.includeTokenMetrics ? createTokenMetricState() : null;
@@ -37307,20 +37986,20 @@ function getSubagentTranscriptPaths(transcriptPath, referencedAgentIds) {
   if (referencedAgentIds.size === 0) {
     return [];
   }
-  const transcriptDir = path13.dirname(transcriptPath);
-  const transcriptStem = path13.parse(transcriptPath).name;
+  const transcriptDir = path12.dirname(transcriptPath);
+  const transcriptStem = path12.parse(transcriptPath).name;
   const candidateDirs = [
-    path13.join(transcriptDir, "subagents"),
-    path13.join(transcriptDir, transcriptStem, "subagents")
+    path12.join(transcriptDir, "subagents"),
+    path12.join(transcriptDir, transcriptStem, "subagents")
   ];
   const seenPaths = new Set;
   const matchedPaths = [];
   for (const subagentsDir of candidateDirs) {
-    if (!fs15.existsSync(subagentsDir)) {
+    if (!fs14.existsSync(subagentsDir)) {
       continue;
     }
     try {
-      const dirEntries = fs15.readdirSync(subagentsDir, { withFileTypes: true });
+      const dirEntries = fs14.readdirSync(subagentsDir, { withFileTypes: true });
       for (const entry of dirEntries) {
         if (!entry.isFile()) {
           continue;
@@ -37332,7 +38011,7 @@ function getSubagentTranscriptPaths(transcriptPath, referencedAgentIds) {
         if (!referencedAgentIds.has(match[1])) {
           continue;
         }
-        const fullPath = path13.join(subagentsDir, entry.name);
+        const fullPath = path12.join(subagentsDir, entry.name);
         if (seenPaths.has(fullPath)) {
           continue;
         }
@@ -37674,7 +38353,7 @@ class BlockTimerWidget {
 }
 // src/widgets/CurrentWorkingDir.tsx
 var import_react31 = __toESM(require_react(), 1);
-import * as os14 from "node:os";
+import * as os13 from "node:os";
 var jsx_runtime6 = __toESM(require_jsx_runtime(), 1);
 
 class CurrentWorkingDirWidget {
@@ -37826,7 +38505,7 @@ class CurrentWorkingDirWidget {
     return true;
   }
   abbreviateHomeDir(path) {
-    const homeDir = os14.homedir();
+    const homeDir = os13.homedir();
     if (path === homeDir) {
       return "~";
     }
@@ -37840,7 +38519,7 @@ class CurrentWorkingDirWidget {
     return path;
   }
   abbreviatePath(path) {
-    const homeDir = os14.homedir();
+    const homeDir = os13.homedir();
     const useBackslash = path.includes("\\") && !path.includes("/");
     const sep = useBackslash ? "\\" : "/";
     let normalizedPath = path;
@@ -38548,7 +39227,7 @@ class JjRevisionWidget {
   }
 }
 // src/widgets/ClaudeAccountEmail.ts
-import * as fs16 from "fs";
+import * as fs15 from "fs";
 class ClaudeAccountEmailWidget {
   getDefaultColor() {
     return "blue";
@@ -38570,7 +39249,7 @@ class ClaudeAccountEmailWidget {
       return item.rawValue ? "you@example.com" : "Account: you@example.com";
     }
     try {
-      const content = fs16.readFileSync(getClaudeJsonPath(), "utf-8");
+      const content = fs15.readFileSync(getClaudeJsonPath(), "utf-8");
       const data = JSON.parse(content);
       const email = data.oauthAccount?.emailAddress;
       if (typeof email !== "string" || email.length === 0) {
@@ -38935,7 +39614,7 @@ class TotalSpeedWidget {
 }
 // src/widgets/FreeMemory.ts
 import { execSync as execSync2 } from "child_process";
-import os15 from "os";
+import os14 from "os";
 function formatBytes(bytes, format) {
   const GB = 1024 ** 3;
   const MB = 1024 ** 2;
@@ -39001,12 +39680,12 @@ class FreeMemoryWidget {
       const value = `${formatBytes(12.4 * 1024 ** 3, format)}/${formatBytes(16 * 1024 ** 3, format)}`;
       return item.rawValue ? value : `Mem: ${value}`;
     }
-    const total = os15.totalmem();
+    const total = os14.totalmem();
     let used;
-    if (os15.platform() === "darwin") {
-      used = getUsedMemoryMacOS() ?? total - os15.freemem();
+    if (os14.platform() === "darwin") {
+      used = getUsedMemoryMacOS() ?? total - os14.freemem();
     } else {
-      used = total - os15.freemem();
+      used = total - os14.freemem();
     }
     const value = `${formatBytes(used, format)}/${formatBytes(total, format)}`;
     return item.rawValue ? value : `Mem: ${value}`;
@@ -39220,8 +39899,9 @@ class SessionUsageWidget {
 }
 // src/widgets/PaceBars.ts
 var KINDS = {
-  session: { label: "5h", displayName: "Session Pace", field: "sessionUsage", window: "5-hour" },
-  weekly: { label: "7d", displayName: "Weekly Pace", field: "weeklyUsage", window: "weekly" }
+  session: { label: "5h", displayName: "Session Pace", field: "sessionUsage", window: "5-hour", resolveWindow: (context) => resolveUsageWindowWithFallback(context.usageData ?? {}, context.blockMetrics) },
+  weekly: { label: "7d", displayName: "Weekly Pace", field: "weeklyUsage", window: "weekly", resolveWindow: (context) => resolveWeeklyUsageWindow(context.usageData ?? {}) },
+  fable: { label: "fable", displayName: "Fable Weekly Pace", field: "fableUsage", window: "Fable weekly", resolveWindow: (context) => resolveFableUsageWindow(context.usageData ?? {}) }
 };
 var TEXT_MODES = ["usage", "both", "delta", "none"];
 var DISPLAYS = ["progress-xs", "progress-short", "progress", "fluid"];
@@ -39306,8 +39986,7 @@ class PaceWidget {
         return null;
       }
       used = clamp3(usage);
-      const window2 = this.kind === "session" ? resolveUsageWindowWithFallback(data, context.blockMetrics) : resolveWeeklyUsageWindow(data);
-      elapsed = window2?.elapsedPercent;
+      elapsed = config.resolveWindow(context)?.elapsedPercent;
     }
     const display = getDisplay(item);
     const width = display === "fluid" ? fluidBarCells(item, settings) : getUsageProgressBarWidth(display);
@@ -39334,6 +40013,12 @@ class SessionPaceWidget extends PaceWidget {
 class WeeklyPaceWidget extends PaceWidget {
   constructor() {
     super("weekly");
+  }
+}
+
+class FableWeeklyPaceWidget extends PaceWidget {
+  constructor() {
+    super("fable");
   }
 }
 // src/widgets/ThinkingEffort.ts
@@ -41395,16 +42080,6 @@ class GitWorktreeOriginalBranchWidget {
     return true;
   }
 }
-// src/utils/format-tokens.ts
-function formatTokens(count, format = {}, decimals = 1) {
-  const kDecimals = effectiveDecimals(format, decimals);
-  if (count >= 1e6 - 500 / 10 ** kDecimals)
-    return `${renderMagnitude(count / 1e6, format, 1)}M`;
-  if (count >= 1000)
-    return `${renderMagnitude(count / 1000, format, decimals)}k`;
-  return count.toString();
-}
-
 // src/widgets/CompactionCounter.ts
 var COMPACTION_ICON = "↻";
 var COMPACTION_NERD_FONT_ICON = "";
@@ -41927,7 +42602,7 @@ class RemoteControlStatusWidget {
   }
 }
 // src/widgets/CacheTimer.ts
-import * as fs17 from "fs";
+import * as fs16 from "fs";
 var TTL_METADATA_KEY = "ttlSeconds";
 var DEFAULT_TTL_SECONDS = 300;
 var TTL_OPTIONS = [300, 3600];
@@ -41951,15 +42626,15 @@ function hasCacheActivity(entry) {
 var INITIAL_TAIL_BYTES = 32768;
 function readFileTail(filePath, bytes) {
   try {
-    const fd = fs17.openSync(filePath, "r");
+    const fd = fs16.openSync(filePath, "r");
     try {
-      const size = fs17.fstatSync(fd).size;
+      const size = fs16.fstatSync(fd).size;
       const readSize = Math.min(bytes, size);
       const buf = Buffer.alloc(readSize);
-      fs17.readSync(fd, buf, 0, readSize, size - readSize);
+      fs16.readSync(fd, buf, 0, readSize, size - readSize);
       return { text: buf.toString("utf-8"), isComplete: readSize === size };
     } finally {
-      fs17.closeSync(fd);
+      fs16.closeSync(fd);
     }
   } catch {
     return null;
@@ -42249,6 +42924,7 @@ var WIDGET_MANIFEST = [
   { type: "session-usage", create: () => new SessionUsageWidget },
   { type: "session-pace", create: () => new SessionPaceWidget },
   { type: "weekly-pace", create: () => new WeeklyPaceWidget },
+  { type: "fable-weekly-pace", create: () => new FableWeeklyPaceWidget },
   { type: "model-effort", create: () => new ModelEffortWidget },
   { type: "weekly-usage", create: () => new WeeklyUsageWidget },
   { type: "extra-usage-utilization", create: () => new ExtraUsageUtilizationWidget },
@@ -42367,909 +43043,236 @@ function filterWidgetCatalog(catalog, category, query) {
   return filterFuzzySearchRecords(records, query);
 }
 
-// src/utils/renderer.ts
-function buildConfigWarningBadge(colorLevel) {
-  return applyColors("⚠ invalid config", "red", undefined, false, getColorLevelString(colorLevel));
+// src/utils/config.ts
+var readFile2 = fs17.promises.readFile;
+var writeFile2 = fs17.promises.writeFile;
+var mkdir2 = fs17.promises.mkdir;
+var rename = fs17.promises.rename;
+var unlink = fs17.promises.unlink;
+var lstat = fs17.promises.lstat;
+var readlink = fs17.promises.readlink;
+var realpath2 = fs17.promises.realpath;
+var DEFAULT_SETTINGS_PATH = path13.join(os15.homedir(), ".config", "ccstatusline", "settings.json");
+var settingsPath = DEFAULT_SETTINGS_PATH;
+var lastLoadError = null;
+function getConfigLoadError() {
+  return lastLoadError;
 }
-function maybeApplyForegroundGradient(line, settings, colorLevel) {
-  const stops = parseGradientSpec(settings.overrideForegroundColor);
-  return stops ? applyLineGradient(line, stops, colorLevel) : line;
+function initConfigPath(filePath) {
+  settingsPath = filePath ? path13.resolve(filePath) : DEFAULT_SETTINGS_PATH;
 }
-function hasForegroundOverride(settings) {
-  return Boolean(settings.overrideForegroundColor && settings.overrideForegroundColor !== "none");
+function getConfigPath() {
+  return settingsPath;
 }
-function preservesIntrinsicForeground(item, settings) {
-  return widgetPreservesColors(item) && !hasForegroundOverride(settings);
+function isCustomConfigPath() {
+  return settingsPath !== DEFAULT_SETTINGS_PATH;
 }
-function resolvePaddingSides(padding, side) {
-  if (side === "left")
-    return { leading: padding, trailing: "" };
-  if (side === "right")
-    return { leading: "", trailing: padding };
-  return { leading: padding, trailing: padding };
-}
-function resolveEffectiveTerminalWidth(detectedWidth, settings, context) {
-  if (!detectedWidth) {
-    return null;
-  }
-  if (context.measureNatural) {
-    return -1;
-  }
-  const flexMode = settings.flexMode;
-  if (context.isPreview) {
-    if (flexMode === "full") {
-      return detectedWidth - 6;
-    }
-    if (flexMode === "full-minus-40") {
-      return detectedWidth - 40;
-    }
-    if (flexMode === "full-until-compact") {
-      return detectedWidth - 6;
-    }
-    return null;
-  }
-  if (flexMode === "full") {
-    return detectedWidth - 6;
-  }
-  if (flexMode === "full-minus-40") {
-    return detectedWidth - 40;
-  }
-  if (flexMode === "full-until-compact") {
-    const threshold = settings.compactThreshold;
-    const contextPercentage = calculateContextPercentage(context);
-    return contextPercentage >= threshold ? detectedWidth - 40 : detectedWidth - 6;
-  }
-  return null;
-}
-function renderPowerlineStatusLine(widgets, settings, context, lineIndex = 0, globalSeparatorOffset = 0, globalThemeColorOffset = 0, preRenderedWidgets, preCalculatedMaxWidths) {
-  const powerlineConfig = settings.powerline;
-  const config = powerlineConfig ?? {};
-  const continueThemeAcrossLines = Boolean(config.continueThemeAcrossLines);
-  const separators = config.separators ?? [""];
-  const invertBgs = config.separatorInvertBackground ?? separators.map(() => false);
-  const startCaps = config.startCaps ?? [];
-  const endCaps = config.endCaps ?? [];
-  const capLineIndex = context.lineIndex ?? lineIndex;
-  const startCapIndex = context.globalPowerlineStartCapIndex ?? capLineIndex;
-  const getStartCap = (segmentOffset) => startCaps.length > 0 ? startCaps[(startCapIndex + segmentOffset) % startCaps.length] ?? "" : "";
-  const getEndCap = (segmentOffset) => endCaps.length > 0 ? endCaps[(startCapIndex + segmentOffset) % endCaps.length] ?? "" : "";
-  const themeName = config.theme;
-  let themeColors;
-  if (themeName && themeName !== "custom") {
-    const theme = getPowerlineTheme(themeName);
-    if (theme) {
-      const colorLevel = getColorLevelString(settings.colorLevel);
-      const colorLevelKey = colorLevel === "ansi16" ? "1" : colorLevel === "ansi256" ? "2" : "3";
-      themeColors = theme[colorLevelKey];
-    }
-  }
-  const colorLevel = getColorLevelString(settings.colorLevel);
-  const overrideForegroundGradientStops = parseGradientSpec(settings.overrideForegroundColor);
-  const isSeparatorBoundary = (widget) => widget?.type === "separator" || widget?.type === "flex-separator";
-  const filteredWidgets = widgets.filter((widget) => widget.type !== "separator" && widget.type !== "flex-separator");
-  const FLEX_SENTINEL = "\x01FLEX_SEP\x01";
-  if (filteredWidgets.length === 0)
-    return "";
-  const detectedWidth = context.terminalWidth ?? getTerminalWidth();
-  const terminalWidth = resolveEffectiveTerminalWidth(detectedWidth, settings, context);
-  const widgetElements = [];
-  let widgetColorIndex = continueThemeAcrossLines ? globalThemeColorOffset : 0;
-  const hasNextRenderedWidgetBeforeSeparator = (originalIndex) => {
-    for (let j = originalIndex + 1;j < widgets.length; j++) {
-      const nextWidget = widgets[j];
-      if (!nextWidget)
-        continue;
-      if (isSeparatorBoundary(nextWidget))
-        return false;
-      if (preRenderedWidgets[j]?.content)
-        return true;
-    }
-    return false;
+function getSettingsPaths() {
+  return {
+    configDir: path13.dirname(settingsPath),
+    settingsPath
   };
-  const canMergeWithNextRenderedWidget = (originalIndex) => {
-    if (originalIndex === undefined)
-      return false;
-    const widget = widgets[originalIndex];
-    return Boolean(widget?.merge && hasNextRenderedWidgetBeforeSeparator(originalIndex));
+}
+function getErrorCode2(error) {
+  return typeof error === "object" && error !== null && "code" in error ? String(error.code) : undefined;
+}
+async function resolveSymlinkTarget(linkPath) {
+  try {
+    return await realpath2(linkPath);
+  } catch (error) {
+    if (getErrorCode2(error) !== "ENOENT") {
+      throw error;
+    }
+    const linkTarget = await readlink(linkPath);
+    return path13.resolve(path13.dirname(linkPath), linkTarget);
+  }
+}
+async function resolveAtomicWriteTarget(paths) {
+  try {
+    const stats = await lstat(paths.settingsPath);
+    if (!stats.isSymbolicLink()) {
+      return {
+        targetPath: paths.settingsPath,
+        tempDir: paths.configDir
+      };
+    }
+    const targetPath = await resolveSymlinkTarget(paths.settingsPath);
+    return {
+      targetPath,
+      tempDir: path13.dirname(targetPath)
+    };
+  } catch (error) {
+    if (getErrorCode2(error) === "ENOENT") {
+      return {
+        targetPath: paths.settingsPath,
+        tempDir: paths.configDir
+      };
+    }
+    throw error;
+  }
+}
+async function writeSettingsJson(settings, paths) {
+  await mkdir2(paths.configDir, { recursive: true });
+  const writeTarget = await resolveAtomicWriteTarget(paths);
+  const tempPath = path13.join(writeTarget.tempDir, `${path13.basename(writeTarget.targetPath)}.${process.pid}.${Date.now()}.tmp`);
+  try {
+    await writeFile2(tempPath, JSON.stringify(settings, null, 2), "utf-8");
+    await rename(tempPath, writeTarget.targetPath);
+  } catch (error) {
+    try {
+      await unlink(tempPath);
+    } catch {}
+    throw error;
+  }
+}
+function inMemoryDefaults() {
+  return SettingsSchema.parse({});
+}
+async function writeDefaultSettings(paths) {
+  const defaults = inMemoryDefaults();
+  try {
+    await writeSettingsJson(defaults, paths);
+    console.error(`Default settings written to ${paths.settingsPath}`);
+  } catch (error) {
+    console.error("Failed to write default settings:", error);
+  }
+  return defaults;
+}
+async function loadSettings() {
+  lastLoadError = null;
+  const paths = getSettingsPaths();
+  try {
+    if (!fs17.existsSync(paths.settingsPath))
+      return await writeDefaultSettings(paths);
+    const content = await readFile2(paths.settingsPath, "utf-8");
+    let rawData;
+    try {
+      rawData = JSON.parse(content);
+    } catch {
+      console.error("Failed to parse settings.json, using defaults (file left unchanged)");
+      lastLoadError = "settings.json is not valid JSON";
+      return inMemoryDefaults();
+    }
+    const hasVersion = typeof rawData === "object" && rawData !== null && "version" in rawData;
+    let migrated = false;
+    if (!hasVersion) {
+      const v1Result = SettingsSchema_v1.safeParse(rawData);
+      if (!v1Result.success) {
+        console.error("Invalid v1 settings format, using defaults (file left unchanged):", v1Result.error);
+        lastLoadError = "settings.json is not in a valid format";
+        return inMemoryDefaults();
+      }
+      rawData = migrateConfig(rawData, CURRENT_VERSION);
+      migrated = true;
+    } else if (needsMigration(rawData, CURRENT_VERSION)) {
+      rawData = migrateConfig(rawData, CURRENT_VERSION);
+      migrated = true;
+    }
+    const result = SettingsSchema.safeParse(rawData);
+    if (!result.success) {
+      console.error("Failed to parse settings, using defaults (file left unchanged):", result.error);
+      lastLoadError = "settings.json is not in a valid format";
+      return inMemoryDefaults();
+    }
+    if (migrated) {
+      await writeSettingsJson(rawData, paths);
+    }
+    return {
+      ...result.data,
+      lines: upgradeLegacyWidgetTypes(result.data.lines)
+    };
+  } catch (error) {
+    console.error("Error loading settings, using defaults:", error);
+    lastLoadError = "settings.json could not be read";
+    return inMemoryDefaults();
+  }
+}
+async function saveSettings(settings) {
+  const paths = getSettingsPaths();
+  const settingsWithVersion = {
+    ...settings,
+    version: CURRENT_VERSION
   };
-  const findPreviousRenderedWidgetIndexBeforeSeparator = (originalIndex) => {
-    for (let j = originalIndex - 1;j >= 0; j--) {
-      const previousWidget = widgets[j];
-      if (!previousWidget)
-        continue;
-      if (isSeparatorBoundary(previousWidget))
-        return null;
-      if (preRenderedWidgets[j]?.content)
-        return j;
-    }
-    return null;
-  };
-  const preRenderedIndices = [];
-  for (let i = 0;i < widgets.length; i++) {
-    const widget = widgets[i];
-    if (widget && widget.type !== "separator" && widget.type !== "flex-separator") {
-      preRenderedIndices.push(i);
-    }
-  }
-  for (let i = 0;i < filteredWidgets.length; i++) {
-    const widget = filteredWidgets[i];
-    if (!widget)
-      continue;
-    let widgetText = "";
-    let defaultColor = "white";
-    if (widget.type === "separator" || widget.type === "flex-separator") {
-      continue;
-    }
-    const actualPreRenderedIndex = preRenderedIndices[i];
-    const preRendered = actualPreRenderedIndex !== undefined ? preRenderedWidgets[actualPreRenderedIndex] : undefined;
-    const widgetImpl = getWidget(widget.type);
-    if (preRendered?.content) {
-      widgetText = preRendered.content;
-      if (widgetImpl) {
-        defaultColor = widgetImpl.getDefaultColor();
-      }
-    }
-    if (widgetText) {
-      const padding = settings.defaultPadding ?? "";
-      const { leading: sideLeadingPadding, trailing: sideTrailingPadding } = resolvePaddingSides(padding, settings.defaultPaddingSide);
-      if (hasForegroundOverride(settings) && widgetPreservesColors(widget)) {
-        widgetText = stripSgrCodes(widgetText);
-      }
-      const previousRenderedIndex = actualPreRenderedIndex !== undefined ? findPreviousRenderedWidgetIndexBeforeSeparator(actualPreRenderedIndex) : null;
-      const previousRenderedWidget = previousRenderedIndex !== null ? widgets[previousRenderedIndex] : undefined;
-      const mergesWithNext = canMergeWithNextRenderedWidget(actualPreRenderedIndex);
-      const omitLeadingPadding = previousRenderedWidget?.merge === "no-padding" && canMergeWithNextRenderedWidget(previousRenderedIndex ?? undefined);
-      const omitTrailingPadding = widget.merge === "no-padding" && mergesWithNext;
-      const leadingPadding = omitLeadingPadding ? "" : sideLeadingPadding;
-      const trailingPadding = omitTrailingPadding ? "" : sideTrailingPadding;
-      const paddedText = `${leadingPadding}${widgetText}${trailingPadding}`;
-      let fgColor = widget.color ?? defaultColor;
-      let bgColor = widget.backgroundColor;
-      const skipFgTheme = preservesIntrinsicForeground(widget, settings);
-      if (themeColors) {
-        if (!skipFgTheme) {
-          fgColor = themeColors.fg[widgetColorIndex % themeColors.fg.length] ?? fgColor;
-        }
-        bgColor = themeColors.bg[widgetColorIndex % themeColors.bg.length] ?? bgColor;
-        if (!mergesWithNext) {
-          widgetColorIndex++;
-        }
-      }
-      if (settings.overrideForegroundColor && settings.overrideForegroundColor !== "none" && !isGradientSpec(settings.overrideForegroundColor)) {
-        fgColor = settings.overrideForegroundColor;
-      }
-      widgetElements.push({
-        content: paddedText,
-        bgColor: bgColor ?? undefined,
-        fgColor,
-        mergesWithNext,
-        originalIndex: actualPreRenderedIndex ?? -1,
-        widget
-      });
-    }
-  }
-  if (widgetElements.length === 0)
-    return "";
-  const renderedElementIndexByOriginalIndex = new Map;
-  widgetElements.forEach((element, index) => {
-    renderedElementIndexByOriginalIndex.set(element.originalIndex, index);
-  });
-  const flexAfterIndex = new Map;
-  const startCapBeforeIndex = new Map;
-  const segmentOffsetByRenderedIndex = new Map;
-  let leadingFlexCount = 0;
-  let totalFlexCount = 0;
-  let lastRenderedIndex = null;
-  let pendingFlexCount = 0;
-  let segmentOffset = 0;
-  let hasRenderedSegment = false;
-  for (let i = 0;i < widgets.length; i++) {
-    const widget = widgets[i];
-    if (!widget || widget.type === "separator")
-      continue;
-    if (widget.type === "flex-separator") {
-      totalFlexCount++;
-      if (lastRenderedIndex === null) {
-        leadingFlexCount++;
-      } else {
-        pendingFlexCount++;
-        flexAfterIndex.set(lastRenderedIndex, (flexAfterIndex.get(lastRenderedIndex) ?? 0) + 1);
-      }
-      continue;
-    }
-    const renderedIndex = renderedElementIndexByOriginalIndex.get(i);
-    if (renderedIndex !== undefined) {
-      if (!hasRenderedSegment) {
-        startCapBeforeIndex.set(renderedIndex, segmentOffset);
-        pendingFlexCount = 0;
-        hasRenderedSegment = true;
-      } else if (pendingFlexCount > 0) {
-        segmentOffset++;
-        startCapBeforeIndex.set(renderedIndex, segmentOffset);
-        pendingFlexCount = 0;
-      }
-      segmentOffsetByRenderedIndex.set(renderedIndex, segmentOffset);
-      lastRenderedIndex = renderedIndex;
-    }
-  }
-  const autoAlign = config.autoAlign;
-  if (autoAlign) {
-    let alignmentPos = 0;
-    for (let i = 0;i < widgetElements.length; i++) {
-      const element = widgetElements[i];
-      if (!element)
-        continue;
-      if (element.widget.excludeFromAutoAlign)
-        break;
-      const prevWidget = i > 0 ? widgetElements[i - 1] : null;
-      const isPreviousMerged = prevWidget?.mergesWithNext;
-      if (!isPreviousMerged) {
-        const maxWidth = preCalculatedMaxWidths[alignmentPos];
-        if (maxWidth !== undefined) {
-          let combinedLength = getVisibleWidth(element.content);
-          let j = i;
-          while (j < widgetElements.length - 1 && widgetElements[j]?.mergesWithNext) {
-            j++;
-            const nextElement = widgetElements[j];
-            if (nextElement) {
-              combinedLength += getVisibleWidth(nextElement.content);
-            }
-          }
-          const paddingNeeded = maxWidth - combinedLength;
-          if (paddingNeeded > 0) {
-            const lastElement = widgetElements[j];
-            if (lastElement) {
-              lastElement.content += " ".repeat(paddingNeeded);
-            }
-          }
-          i = j;
-        }
-        alignmentPos++;
-      }
-    }
-  }
-  const powerlineGradientWidth = overrideForegroundGradientStops && colorLevel !== "ansi16" ? widgetElements.reduce((sum, element) => {
-    const isPreserveColors = preservesIntrinsicForeground(element.widget, settings);
-    return isPreserveColors ? sum : sum + getVisibleWidth(element.content);
-  }, 0) : 0;
-  let powerlineGradientColumn = 0;
-  let result = "";
-  if (leadingFlexCount > 0) {
-    result += FLEX_SENTINEL.repeat(leadingFlexCount);
-  }
-  let localSeparatorIndex = 0;
-  for (let i = 0;i < widgetElements.length; i++) {
-    const widget = widgetElements[i];
-    const nextWidget = widgetElements[i + 1];
-    if (!widget)
-      continue;
-    const shouldBold = settings.globalBold || widget.widget.bold;
-    const shouldDim = widget.widget.dim === true;
-    const needsSeparator = i < widgetElements.length - 1 && separators.length > 0 && nextWidget !== undefined && !widget.mergesWithNext;
-    const flexCountAfter = flexAfterIndex.get(i) ?? 0;
-    const currentSegmentOffset = segmentOffsetByRenderedIndex.get(i) ?? 0;
-    const isLastWidget = i === widgetElements.length - 1;
-    const hasEndCapAfterWidget = Boolean(getEndCap(currentSegmentOffset)) && (flexCountAfter > 0 || isLastWidget);
-    const startCapSegmentOffset = startCapBeforeIndex.get(i);
-    if (startCapSegmentOffset !== undefined) {
-      const segmentStartCap = getStartCap(startCapSegmentOffset);
-      if (segmentStartCap) {
-        if (widget.bgColor) {
-          const capFg = bgToFg(widget.bgColor);
-          const fgCode = getColorAnsiCode(capFg, colorLevel, false);
-          result += fgCode + segmentStartCap + "\x1B[39m";
-        } else {
-          result += segmentStartCap;
-        }
-      }
-    }
-    let widgetContent = "";
-    const isPreserveColors = preservesIntrinsicForeground(widget.widget, settings);
-    if (shouldBold) {
-      widgetContent += "\x1B[1m";
-    }
-    if (shouldDim) {
-      widgetContent += "\x1B[2m";
-    }
-    const textGradientStops = !isPreserveColors && powerlineGradientWidth > 1 ? overrideForegroundGradientStops : null;
-    const styledContent = widget.widget.dim === "parens" ? applyParensDim(widget.content, shouldBold) : widget.content;
-    let outerFg = "";
-    let outerBg = "";
-    if (widget.fgColor && !isPreserveColors && !textGradientStops) {
-      outerFg = getColorAnsiCode(widget.fgColor, colorLevel, false);
-      widgetContent += outerFg;
-    }
-    if (widget.bgColor) {
-      outerBg = getColorAnsiCode(widget.bgColor, colorLevel, true);
-      widgetContent += outerBg;
-    }
-    if (textGradientStops) {
-      const gradientResult = applyLineGradientSegment(styledContent, textGradientStops, colorLevel, powerlineGradientColumn, powerlineGradientWidth);
-      widgetContent += gradientResult.text;
-      powerlineGradientColumn = gradientResult.nextColumn;
-    } else {
-      widgetContent += reopenOuterColors(styledContent, outerFg, outerBg);
-    }
-    if (isPreserveColors) {
-      widgetContent += "\x1B[0m";
-    } else {
-      widgetContent += "\x1B[49m\x1B[39m";
-      const shouldRestoreBoldForBoundary = shouldDim && shouldBold && (needsSeparator || hasEndCapAfterWidget);
-      if (shouldRestoreBoldForBoundary) {
-        widgetContent += "\x1B[22;1m";
-      } else if (shouldDim || shouldBold && !needsSeparator && !hasEndCapAfterWidget) {
-        widgetContent += "\x1B[22m";
-      }
-    }
-    result += widgetContent;
-    if (flexCountAfter > 0) {
-      const segmentEndCap = getEndCap(currentSegmentOffset);
-      if (segmentEndCap) {
-        if (widget.bgColor) {
-          const capFg = bgToFg(widget.bgColor);
-          const fgCode = getColorAnsiCode(capFg, colorLevel, false);
-          result += fgCode + segmentEndCap + "\x1B[39m";
-        } else {
-          result += segmentEndCap;
-        }
-      }
-      if (shouldBold) {
-        result += "\x1B[22m";
-      }
-      result += FLEX_SENTINEL.repeat(flexCountAfter);
-      continue;
-    }
-    if (needsSeparator) {
-      const globalIndex = globalSeparatorOffset + localSeparatorIndex;
-      const separatorIndex = globalIndex % separators.length;
-      const separator = separators[separatorIndex] ?? "";
-      const shouldInvert = invertBgs[separatorIndex] ?? false;
-      let separatorOutput;
-      const sameBackground = widget.bgColor && nextWidget.bgColor && widget.bgColor === nextWidget.bgColor;
-      if (shouldInvert) {
-        if (widget.bgColor && nextWidget.bgColor) {
-          if (sameBackground) {
-            const fgColor = nextWidget.fgColor;
-            const fgCode = getColorAnsiCode(fgColor, colorLevel, false);
-            const bgCode = getColorAnsiCode(widget.bgColor, colorLevel, true);
-            separatorOutput = fgCode + bgCode + separator + "\x1B[39m\x1B[49m";
-          } else {
-            const fgColor = bgToFg(nextWidget.bgColor);
-            const fgCode = getColorAnsiCode(fgColor, colorLevel, false);
-            const bgCode = getColorAnsiCode(widget.bgColor, colorLevel, true);
-            separatorOutput = fgCode + bgCode + separator + "\x1B[39m\x1B[49m";
-          }
-        } else if (widget.bgColor && !nextWidget.bgColor) {
-          const fgColor = bgToFg(widget.bgColor);
-          const fgCode = getColorAnsiCode(fgColor, colorLevel, false);
-          separatorOutput = fgCode + separator + "\x1B[39m";
-        } else if (!widget.bgColor && nextWidget.bgColor) {
-          const fgColor = bgToFg(nextWidget.bgColor);
-          const fgCode = getColorAnsiCode(fgColor, colorLevel, false);
-          separatorOutput = fgCode + separator + "\x1B[39m";
-        } else {
-          separatorOutput = separator;
-        }
-      } else {
-        if (widget.bgColor && nextWidget.bgColor) {
-          if (sameBackground) {
-            const fgColor = widget.fgColor;
-            const fgCode = getColorAnsiCode(fgColor, colorLevel, false);
-            const bgCode = getColorAnsiCode(nextWidget.bgColor, colorLevel, true);
-            separatorOutput = fgCode + bgCode + separator + "\x1B[39m\x1B[49m";
-          } else {
-            const fgColor = bgToFg(widget.bgColor);
-            const fgCode = getColorAnsiCode(fgColor, colorLevel, false);
-            const bgCode = getColorAnsiCode(nextWidget.bgColor, colorLevel, true);
-            separatorOutput = fgCode + bgCode + separator + "\x1B[39m\x1B[49m";
-          }
-        } else if (widget.bgColor && !nextWidget.bgColor) {
-          const fgColor = bgToFg(widget.bgColor);
-          const fgCode = getColorAnsiCode(fgColor, colorLevel, false);
-          separatorOutput = fgCode + separator + "\x1B[39m";
-        } else if (!widget.bgColor && nextWidget.bgColor) {
-          const fgColor = bgToFg(nextWidget.bgColor);
-          const fgCode = getColorAnsiCode(fgColor, colorLevel, false);
-          separatorOutput = fgCode + separator + "\x1B[39m";
-        } else {
-          separatorOutput = separator;
-        }
-      }
-      result += separatorOutput;
-      if (shouldBold || shouldDim) {
-        result += "\x1B[22m";
-      }
-      localSeparatorIndex++;
-    }
-  }
-  if (widgetElements.length > 0) {
-    const lastWidgetIndex = widgetElements.length - 1;
-    const lastWidget = widgetElements[lastWidgetIndex];
-    const lastWidgetBold = settings.globalBold || lastWidget?.widget.bold;
-    const lastWidgetDim = lastWidget?.widget.dim === true;
-    const lastSegmentOffset = segmentOffsetByRenderedIndex.get(lastWidgetIndex) ?? 0;
-    const lastWidgetHasFlexAfter = (flexAfterIndex.get(lastWidgetIndex) ?? 0) > 0;
-    const segmentEndCap = getEndCap(lastSegmentOffset);
-    if (segmentEndCap && !lastWidgetHasFlexAfter) {
-      if (lastWidget?.bgColor) {
-        const capFg = bgToFg(lastWidget.bgColor);
-        const fgCode = getColorAnsiCode(capFg, colorLevel, false);
-        result += fgCode + segmentEndCap + "\x1B[39m";
-      } else {
-        result += segmentEndCap;
-      }
-      if (lastWidgetBold || lastWidgetDim) {
-        result += "\x1B[22m";
-      }
-    }
-  }
-  if (totalFlexCount > 0) {
-    if (terminalWidth && terminalWidth > 0) {
-      const parts = result.split(FLEX_SENTINEL);
-      const totalContentWidth = parts.reduce((sum, p) => sum + getVisibleWidth(p), 0);
-      const flexCount = parts.length - 1;
-      const totalSpace = Math.max(0, terminalWidth - totalContentWidth);
-      const spacePerFlex = flexCount > 0 ? Math.floor(totalSpace / flexCount) : 0;
-      const extraSpace = flexCount > 0 ? totalSpace % flexCount : 0;
-      let newResult = parts[0] ?? "";
-      for (let i = 1;i < parts.length; i++) {
-        const flexSize = spacePerFlex + (i - 1 < extraSpace ? 1 : 0);
-        newResult += " ".repeat(flexSize) + (parts[i] ?? "");
-      }
-      result = newResult;
-    } else {
-      result = result.split(FLEX_SENTINEL).join(" ");
-    }
-  }
-  result += source_default.reset("");
-  if (terminalWidth && terminalWidth > 0) {
-    const plainLength = getVisibleWidth(result);
-    if (plainLength > terminalWidth) {
-      result = truncateStyledText(result, terminalWidth, { ellipsis: true });
-    }
-  }
-  return result;
+  await writeSettingsJson(settingsWithVersion, paths);
+  try {
+    const { syncWidgetHooks } = await import("./hooks-eb6sv8hk.js");
+    await syncWidgetHooks(settings);
+  } catch {}
 }
-function formatSeparator(sep) {
-  if (sep === "|") {
-    return " | ";
-  } else if (sep === " ") {
-    return " ";
-  } else if (sep === ",") {
-    return ", ";
-  } else if (sep === "-") {
-    return " - ";
+function expandPath(filePath) {
+  if (filePath.startsWith("~/") || filePath === "~") {
+    return path13.join(os15.homedir(), filePath.slice(2));
   }
-  return sep;
+  return filePath;
 }
-function isSpacingSeparator(widget, defaultSeparator) {
-  return widget?.type === "separator" && (widget.character ?? defaultSeparator ?? "|").trim().length === 0;
+async function exportConfig(settings, filePath) {
+  const expanded = expandPath(filePath);
+  const exportData = { ...settings, exportedBy: getPackageVersion() };
+  await mkdir2(path13.dirname(expanded), { recursive: true });
+  await writeFile2(expanded, JSON.stringify(exportData, null, 2), "utf-8");
 }
-function countPowerlineStartCapSlots(widgets, preRenderedWidgets) {
-  let pendingFlexAfterRenderedSegment = false;
-  let hasRenderedSegment = false;
-  let renderedSegmentCount = 0;
-  for (let i = 0;i < widgets.length; i++) {
-    const widget = widgets[i];
-    if (!widget || widget.type === "separator")
-      continue;
-    if (widget.type === "flex-separator") {
-      if (hasRenderedSegment) {
-        pendingFlexAfterRenderedSegment = true;
-      }
-      continue;
-    }
-    if (!preRenderedWidgets[i]?.content)
-      continue;
-    if (!hasRenderedSegment) {
-      hasRenderedSegment = true;
-      renderedSegmentCount = 1;
-    } else if (pendingFlexAfterRenderedSegment) {
-      renderedSegmentCount++;
-      pendingFlexAfterRenderedSegment = false;
-    }
+async function validateImportFile(filePath) {
+  const expanded = expandPath(filePath);
+  let raw;
+  try {
+    raw = await readFile2(expanded, "utf-8");
+  } catch {
+    return { status: "invalid", reason: `Cannot read file: ${expanded}` };
   }
-  return renderedSegmentCount;
-}
-var DECORATIVE_WIDGET_TYPES = new Set(["custom-text", "custom-symbol"]);
-function isSeparatorType(type) {
-  return type === "separator" || type === "flex-separator";
-}
-function applyMergeTargetHiding(preRenderedLine) {
-  let chainStart = 0;
-  for (let i = 0;i <= preRenderedLine.length; i++) {
-    const element = preRenderedLine[i];
-    if (element && !isSeparatorType(element.widget.type)) {
-      continue;
-    }
-    applyMergeTargetHidingToSegment(preRenderedLine.slice(chainStart, i));
-    chainStart = i + 1;
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return { status: "invalid", reason: "File is not valid JSON" };
   }
-}
-function applyMergeTargetHidingToSegment(segment) {
-  let chainStart = 0;
-  for (let i = 0;i < segment.length; i++) {
-    const linksToNext = Boolean(segment[i]?.widget.merge) && i < segment.length - 1;
-    if (linksToNext) {
-      continue;
-    }
-    const chain = segment.slice(chainStart, i + 1);
-    chainStart = i + 1;
-    if (chain.length < 2) {
-      continue;
-    }
-    for (let position = 0;position < chain.length; position++) {
-      const element = chain[position];
-      if (!element || !DECORATIVE_WIDGET_TYPES.has(element.widget.type) || !isHidden(element.widget, MERGE_TARGET_HIDDEN_HIDEABLE_STATE.key)) {
-        continue;
-      }
-      const target = chain.slice(position + 1).find((candidate) => !DECORATIVE_WIDGET_TYPES.has(candidate.widget.type)) ?? chain.slice(0, position).reverse().find((candidate) => !DECORATIVE_WIDGET_TYPES.has(candidate.widget.type));
-      if (target?.content === "") {
-        element.content = "";
-        element.plainLength = 0;
-      }
-    }
+  if (typeof parsed === "object" && parsed !== null && "version" in parsed && typeof parsed.version === "number" && parsed.version > CURRENT_VERSION) {
+    return {
+      status: "invalid",
+      reason: `Config version ${parsed.version} is newer than supported version ${CURRENT_VERSION}`
+    };
   }
+  if (needsMigration(parsed, CURRENT_VERSION)) {
+    parsed = migrateConfig(parsed, CURRENT_VERSION);
+  }
+  const result = SettingsSchema.safeParse(parsed);
+  if (!result.success) {
+    return { status: "invalid", reason: `Invalid config format: ${result.error.issues[0]?.message ?? "unknown error"}` };
+  }
+  const presentKeys = Object.keys(parsed).filter((key) => (key in result.data));
+  return { status: "valid", data: result.data, presentKeys };
 }
-function sizeFluidBars(widgets, line, width, settings, context) {
-  const measured = line.map((entry) => ({ ...entry }));
-  applyMergeTargetHiding(measured);
-  const bars = line.map((entry, i) => ({ entry, shown: Boolean(measured[i]?.content) })).filter(({ entry, shown }) => shown && isFluidBar(entry.widget)).map(({ entry }) => entry);
-  if (bars.length === 0) {
+var IMPORT_EXCLUDED_KEYS = ["installation", "version", "updatemessage", "exportedBy"];
+function applyImport(current, imported, mode, presentKeys = Object.keys(imported)) {
+  const mergeKeys = new Set(presentKeys);
+  const importedClean = Object.fromEntries(Object.entries(imported).filter(([k]) => !IMPORT_EXCLUDED_KEYS.includes(k) && (mode === "replace" || mergeKeys.has(k))));
+  if (mode === "replace") {
+    return SettingsSchema.parse({
+      ...importedClean,
+      installation: current.installation
+    });
+  }
+  return { ...current, ...importedClean };
+}
+async function saveInstallationMetadata(metadata) {
+  const paths = getSettingsPaths();
+  if (!metadata && !fs17.existsSync(paths.settingsPath)) {
     return;
   }
-  const natural = getVisibleWidth(renderStatusLine(widgets, settings, { ...context, terminalWidth: 1, measureNatural: true }, measured, calculateMaxWidthsFromPreRendered([measured], settings)));
-  const specs = bars.map(({ widget }) => ({ max: resolveFluidLimits(widget, settings).max, overhead: barOverhead(widget, settings) }));
-  const barSpace = specs.reduce((sum, spec) => sum + (spec.max > 0 ? spec.max + spec.overhead : 0), 0);
-  const cells = allocateFluidCells(width - (natural - barSpace), specs);
-  bars.forEach((entry, i) => {
-    const base = context.minimalist ? { ...entry.widget, rawValue: true } : entry.widget;
-    entry.content = getWidget(entry.widget.type)?.render(withFluidCells(base, cells[i] ?? 0), context, settings) ?? "";
-    entry.plainLength = getVisibleWidth(entry.content);
-  });
-}
-function preRenderAllWidgets(allLinesWidgets, settings, context) {
-  const preRenderedLines = [];
-  const fluidWidth = allLinesWidgets.some((line) => line.some(isFluidBar)) ? resolveEffectiveTerminalWidth(context.terminalWidth ?? getTerminalWidth(), settings, context) : null;
-  for (const lineWidgets of allLinesWidgets) {
-    const preRenderedLine = [];
-    for (const widget of lineWidgets) {
-      if (widget.type === "separator" || widget.type === "flex-separator") {
-        preRenderedLine.push({
-          content: "",
-          plainLength: 0,
-          widget
-        });
-        continue;
-      }
-      const widgetImpl = getWidget(widget.type);
-      if (!widgetImpl) {
-        preRenderedLine.push({
-          content: "",
-          plainLength: 0,
-          widget
-        });
-        continue;
-      }
-      const baseWidget = context.minimalist ? { ...widget, rawValue: true } : widget;
-      const effectiveWidget = fluidWidth && isFluidBar(widget) ? withFluidCells(baseWidget, resolveFluidLimits(widget, settings).max) : baseWidget;
-      const widgetText = widgetImpl.render(effectiveWidget, context, settings) ?? "";
-      const plainLength = getVisibleWidth(widgetText);
-      preRenderedLine.push({
-        content: widgetText,
-        plainLength,
-        widget
-      });
-    }
-    if (fluidWidth) {
-      sizeFluidBars(lineWidgets, preRenderedLine, fluidWidth, settings, context);
-    }
-    applyMergeTargetHiding(preRenderedLine);
-    preRenderedLines.push(preRenderedLine);
+  const settings = await loadSettings();
+  if (getConfigLoadError() !== null) {
+    console.error("Skipping installation-metadata write: settings.json is unreadable (left unchanged).");
+    return;
   }
-  return preRenderedLines;
-}
-function calculateMaxWidthsFromPreRendered(preRenderedLines, settings) {
-  const maxWidths = [];
-  const defaultPadding = settings.defaultPadding ?? "";
-  const { leading: sideLeadingPadding, trailing: sideTrailingPadding } = resolvePaddingSides(defaultPadding, settings.defaultPaddingSide);
-  const paddingPairLength = sideLeadingPadding.length + sideTrailingPadding.length;
-  for (const preRenderedLine of preRenderedLines) {
-    const isSeparatorBoundary = (entry) => entry?.widget.type === "separator" || entry?.widget.type === "flex-separator";
-    const hasNextRenderedWidgetBeforeSeparator = (originalIndex) => {
-      for (let j = originalIndex + 1;j < preRenderedLine.length; j++) {
-        const nextEntry = preRenderedLine[j];
-        if (!nextEntry)
-          continue;
-        if (isSeparatorBoundary(nextEntry))
-          return false;
-        if (nextEntry.content)
-          return true;
-      }
-      return false;
-    };
-    const renderedWidgets = preRenderedLine.map((entry, originalIndex) => ({
-      ...entry,
-      mergesWithNext: Boolean(entry.widget.merge && hasNextRenderedWidgetBeforeSeparator(originalIndex))
-    })).filter((entry) => !isSeparatorBoundary(entry) && entry.content);
-    let alignmentPos = 0;
-    for (let i = 0;i < renderedWidgets.length; i++) {
-      const widget = renderedWidgets[i];
-      if (!widget)
-        continue;
-      if (widget.widget.excludeFromAutoAlign)
-        break;
-      let totalWidth = widget.plainLength + paddingPairLength;
-      let j = i;
-      while (j < renderedWidgets.length - 1 && renderedWidgets[j]?.mergesWithNext) {
-        j++;
-        const nextWidget = renderedWidgets[j];
-        if (nextWidget) {
-          if (renderedWidgets[j - 1]?.widget.merge === "no-padding") {
-            totalWidth += nextWidget.plainLength;
-          } else {
-            totalWidth += nextWidget.plainLength + paddingPairLength;
-          }
-        }
-      }
-      const currentMax = maxWidths[alignmentPos];
-      if (currentMax === undefined) {
-        maxWidths[alignmentPos] = totalWidth;
-      } else {
-        maxWidths[alignmentPos] = Math.max(currentMax, totalWidth);
-      }
-      i = j;
-      alignmentPos++;
-    }
-  }
-  return maxWidths;
-}
-function renderStatusLineWithInfo(widgets, settings, context, preRenderedWidgets, preCalculatedMaxWidths) {
-  const line = renderStatusLine(widgets, settings, context, preRenderedWidgets, preCalculatedMaxWidths);
-  const wasTruncated = getVisibleText(line).includes("...");
-  return { line, wasTruncated };
-}
-function renderStatusLine(widgets, settings, context, preRenderedWidgets, preCalculatedMaxWidths) {
-  const colorLevel = getColorLevelString(settings.colorLevel);
-  const powerlineSettings = settings.powerline;
-  const isPowerlineMode = Boolean(powerlineSettings?.enabled);
-  if (isPowerlineMode)
-    return renderPowerlineStatusLine(widgets, settings, context, context.lineIndex ?? 0, context.globalSeparatorIndex ?? 0, context.globalPowerlineThemeIndex ?? 0, preRenderedWidgets, preCalculatedMaxWidths);
-  const applyColorsWithOverride = (text, foregroundColor, backgroundColor, bold, dim) => {
-    let fgColor = foregroundColor;
-    const fgOverride = settings.overrideForegroundColor;
-    if (fgOverride && fgOverride !== "none") {
-      if (!isGradientSpec(fgOverride)) {
-        fgColor = fgOverride;
-      } else if (colorLevel !== "ansi16") {
-        fgColor = undefined;
-      }
-    }
-    let bgColor = backgroundColor;
-    if (settings.overrideBackgroundColor && settings.overrideBackgroundColor !== "none") {
-      bgColor = settings.overrideBackgroundColor;
-    }
-    const shouldBold = settings.globalBold || bold;
-    return applyColors(text, fgColor, bgColor, shouldBold, colorLevel, dim);
+  const settingsWithVersion = {
+    ...settings,
+    version: CURRENT_VERSION
   };
-  const detectedWidth = context.terminalWidth ?? getTerminalWidth();
-  const terminalWidth = resolveEffectiveTerminalWidth(detectedWidth, settings, context);
-  const elements = [];
-  let hasFlexSeparator = false;
-  for (let i = 0;i < widgets.length; i++) {
-    const widget = widgets[i];
-    if (!widget)
-      continue;
-    if (widget.type === "separator") {
-      let contentBeforeIndex = null;
-      let replacesSpacingSeparator = false;
-      let crossedEmptyWidget = false;
-      for (let j = i - 1;j >= 0; j--) {
-        const prevWidget = widgets[j];
-        if (!prevWidget)
-          continue;
-        if (prevWidget.type === "separator") {
-          if (!isSpacingSeparator(prevWidget, settings.defaultSeparator))
-            break;
-          replacesSpacingSeparator = true;
-          continue;
-        }
-        if (prevWidget.type === "flex-separator")
-          break;
-        if (preRenderedWidgets[j]?.content) {
-          if (!prevWidget.merge || !crossedEmptyWidget)
-            contentBeforeIndex = j;
-          break;
-        }
-        crossedEmptyWidget = true;
-      }
-      if (contentBeforeIndex === null)
-        continue;
-      if (replacesSpacingSeparator) {
-        while (isSpacingSeparator(elements[elements.length - 1]?.widget, settings.defaultSeparator)) {
-          elements.pop();
-        }
-      }
-      const sepChar = widget.character ?? (settings.defaultSeparator ?? "|");
-      const formattedSep = formatSeparator(sepChar);
-      let separatorColor = widget.color ?? "gray";
-      let separatorBg = widget.backgroundColor;
-      let separatorBold = widget.bold;
-      let separatorDim = widget.dim;
-      if (settings.inheritSeparatorColors && !widget.color && !widget.backgroundColor) {
-        const prevWidget = widgets[contentBeforeIndex];
-        if (prevWidget) {
-          let widgetColor = prevWidget.color;
-          if (!widgetColor) {
-            const widgetImpl = getWidget(prevWidget.type);
-            widgetColor = widgetImpl ? widgetImpl.getDefaultColor() : "white";
-          }
-          separatorColor = widgetColor;
-          separatorBg = prevWidget.backgroundColor;
-          separatorBold = prevWidget.bold;
-          separatorDim = prevWidget.dim;
-        }
-      }
-      elements.push({ content: applyColorsWithOverride(formattedSep, separatorColor, separatorBg, separatorBold, separatorDim), type: "separator", widget });
-      continue;
-    }
-    if (widget.type === "flex-separator") {
-      elements.push({ content: "FLEX", type: "flex-separator", widget });
-      hasFlexSeparator = true;
-      continue;
-    }
-    try {
-      let widgetText;
-      let defaultColor = "white";
-      const preRendered = preRenderedWidgets[i];
-      if (preRendered?.content) {
-        widgetText = preRendered.content;
-        const widgetImpl = getWidget(widget.type);
-        if (widgetImpl) {
-          defaultColor = widgetImpl.getDefaultColor();
-        }
-      }
-      if (widgetText) {
-        if (widgetPreservesColors(widget)) {
-          let finalOutput = widgetText;
-          if (widget.maxWidth && widget.maxWidth > 0) {
-            const plainLength = getVisibleWidth(widgetText);
-            if (plainLength > widget.maxWidth) {
-              finalOutput = truncateStyledText(widgetText, widget.maxWidth, { ellipsis: false });
-            }
-          }
-          if (hasForegroundOverride(settings)) {
-            finalOutput = stripSgrCodes(finalOutput);
-          }
-          elements.push({
-            content: applyColorsWithOverride(finalOutput, undefined, widget.backgroundColor, widget.bold, widget.dim),
-            type: widget.type,
-            widget
-          });
-        } else {
-          elements.push({
-            content: applyColorsWithOverride(widgetText, widget.color ?? defaultColor, widget.backgroundColor, widget.bold, widget.dim),
-            type: widget.type,
-            widget
-          });
-        }
-      }
-    } catch {
-      continue;
-    }
-  }
-  if (elements.length === 0)
-    return "";
-  while (elements.length > 0 && elements[elements.length - 1]?.type === "separator") {
-    elements.pop();
-  }
-  if (!terminalWidth) {
-    for (let i = elements.length - 1;i >= 0; i--) {
-      if (elements[i]?.type !== "separator" || !isSpacingSeparator(elements[i]?.widget, settings.defaultSeparator)) {
-        continue;
-      }
-      if (elements[i - 1]?.type === "flex-separator" || elements[i + 1]?.type === "flex-separator") {
-        elements.splice(i, 1);
-      }
-    }
-  }
-  const finalElements = [];
-  const padding = settings.defaultPadding ?? "";
-  const { leading: sideLeadingPadding, trailing: sideTrailingPadding } = resolvePaddingSides(padding, settings.defaultPaddingSide);
-  const defaultSep = settings.defaultSeparator ? formatSeparator(settings.defaultSeparator) : "";
-  elements.forEach((elem, index) => {
-    const prevElem = index > 0 ? elements[index - 1] : null;
-    const shouldAddSeparator = defaultSep && index > 0 && elem.type !== "flex-separator" && prevElem?.type !== "flex-separator" && !prevElem?.widget?.merge;
-    if (shouldAddSeparator) {
-      if (settings.inheritSeparatorColors && index > 0) {
-        const prevElem = elements[index - 1];
-        if (prevElem?.widget) {
-          let widgetColor = prevElem.widget.color;
-          if (!widgetColor && prevElem.widget.type !== "separator" && prevElem.widget.type !== "flex-separator") {
-            const widgetImpl = getWidget(prevElem.widget.type);
-            widgetColor = widgetImpl ? widgetImpl.getDefaultColor() : "white";
-          }
-          const coloredSep = applyColorsWithOverride(defaultSep, widgetColor, prevElem.widget.backgroundColor, prevElem.widget.bold, prevElem.widget.dim);
-          finalElements.push(coloredSep);
-        } else {
-          finalElements.push(defaultSep);
-        }
-      } else if (settings.overrideBackgroundColor && settings.overrideBackgroundColor !== "none" || settings.overrideForegroundColor && settings.overrideForegroundColor !== "none") {
-        const coloredSep = applyColorsWithOverride(defaultSep, undefined, undefined);
-        finalElements.push(coloredSep);
-      } else {
-        finalElements.push(defaultSep);
-      }
-    }
-    if (elem.type === "separator" || elem.type === "flex-separator") {
-      finalElements.push(elem.content);
-    } else {
-      const nextElem = index < elements.length - 1 ? elements[index + 1] : null;
-      const omitLeadingPadding = prevElem?.widget?.merge === "no-padding";
-      const omitTrailingPadding = elem.widget?.merge === "no-padding" && nextElem && nextElem.type !== "separator" && nextElem.type !== "flex-separator";
-      const hasColorOverride = Boolean(settings.overrideBackgroundColor && settings.overrideBackgroundColor !== "none") || Boolean(settings.overrideForegroundColor && settings.overrideForegroundColor !== "none");
-      if (padding && (elem.widget?.backgroundColor || hasColorOverride)) {
-        const leadingPadding = omitLeadingPadding || !sideLeadingPadding ? "" : applyColorsWithOverride(sideLeadingPadding, undefined, elem.widget?.backgroundColor);
-        const trailingPadding = omitTrailingPadding || !sideTrailingPadding ? "" : applyColorsWithOverride(sideTrailingPadding, undefined, elem.widget?.backgroundColor);
-        const paddedContent = leadingPadding + elem.content + trailingPadding;
-        finalElements.push(paddedContent);
-      } else if (padding) {
-        const leadingPadding = omitLeadingPadding || !sideLeadingPadding ? "" : source_default.reset(sideLeadingPadding);
-        const trailingPadding = omitTrailingPadding || !sideTrailingPadding ? "" : source_default.reset(sideTrailingPadding);
-        finalElements.push(leadingPadding + elem.content + trailingPadding);
-      } else {
-        finalElements.push(elem.content);
-      }
-    }
-  });
-  let statusLine;
-  if (hasFlexSeparator && terminalWidth) {
-    const parts = [[]];
-    let currentPart = 0;
-    for (const elem of finalElements) {
-      if (elem === "FLEX") {
-        currentPart++;
-        parts[currentPart] = [];
-      } else {
-        parts[currentPart]?.push(elem);
-      }
-    }
-    const partLengths = parts.map((part) => {
-      const joined = part.join("");
-      return getVisibleWidth(joined);
-    });
-    const totalContentLength = partLengths.reduce((sum, len) => sum + len, 0);
-    const flexCount = parts.length - 1;
-    const totalSpace = Math.max(0, terminalWidth - totalContentLength);
-    const spacePerFlex = flexCount > 0 ? Math.floor(totalSpace / flexCount) : 0;
-    const extraSpace = flexCount > 0 ? totalSpace % flexCount : 0;
-    statusLine = "";
-    for (let i = 0;i < parts.length; i++) {
-      const part = parts[i];
-      if (part) {
-        statusLine += part.join("");
-      }
-      if (i < parts.length - 1) {
-        const spaces = spacePerFlex + (i < extraSpace ? 1 : 0);
-        statusLine += " ".repeat(spaces);
-      }
-    }
+  if (metadata) {
+    settingsWithVersion.installation = metadata;
   } else {
-    if (hasFlexSeparator && !terminalWidth) {
-      statusLine = finalElements.map((e) => e === "FLEX" ? source_default.gray(" | ") : e).join("");
-    } else {
-      statusLine = finalElements.join("");
-    }
+    delete settingsWithVersion.installation;
   }
-  const maxWidth = terminalWidth ?? detectedWidth;
-  if (maxWidth && maxWidth > 0) {
-    const plainLength = getVisibleWidth(statusLine);
-    if (plainLength > maxWidth) {
-      statusLine = truncateStyledText(statusLine, maxWidth, { ellipsis: true });
-    }
-  }
-  statusLine = maybeApplyForegroundGradient(statusLine, settings, colorLevel);
-  return statusLine;
+  await writeSettingsJson(settingsWithVersion, paths);
 }
 
 export { source_default, string, number, boolean, object, looseObject, union, preprocess, stripAnsi, GRADIENT_PRESET_NAMES, stripOscCodes, getVisibleText, getVisibleWidth, truncateStyledText, COLOR_MAP, updateColorMap, getChalkColor, applyColors, getColorDisplayName, getAvailableColorsForUI, getAvailableBackgroundColorsForUI, getBackgroundColorsForPowerline, getPowerlineThemes, getPowerlineTheme, getDefaultPowerlineTheme, prefetchClaudeStatusIfNeeded, ZERO_COMPACTION_STATS, getColorLevelString, NUMBER_KINDS, DefaultPaddingSideSchema, generateGuid, getPackageVersion, getTerminalWidth, canDetectTerminalWidth, getMatchSegments, EDIT_HIDE_STATES_ACTION, MERGE_TARGET_HIDDEN_HIDEABLE_STATE, getEnabledHideStates, setEnabledHideStates, getHideKeybind, getHideModifierText, require_react, Box_default, Text, render_default, Transform, use_input_default, use_app_default, shouldInsertInput, require_jsx_runtime, GIT_REVIEW_REFRESH_FLAG, refreshGitReviewCacheFromCli, CYCLE_NUMBER_STYLE_ACTION, getNumberFormatKeybind, getNumberFormatModifierText, getNextNumberStyle, cycleNumberStyle, buildConfigWarningBadge, countPowerlineStartCapSlots, preRenderAllWidgets, calculateMaxWidthsFromPreRendered, renderStatusLineWithInfo, renderStatusLine, CCSTATUSLINE_COMMANDS, PINNED_INSTALL_COMMANDS, isKnownCommand, getClaudeSettingsPath, loadClaudeSettings, saveClaudeSettings, isInstalled, getPackageCommandAvailability, isClaudeCodeVersionAtLeast, buildStatusLineCommand, classifyInstallation, installStatusLine, uninstallStatusLine, getExistingStatusLine, getRefreshInterval, setRefreshInterval, setUsageField, WEEKLY_MODEL_USAGE_BUCKETS, fetchUsageData, getTranscriptAnalysis, getWidgetSpeedWindowSeconds, isWidgetSpeedWindowEnabled, getWidget, getWidgetCatalog, getWidgetCatalogCategories, filterWidgetCatalog, getConfigLoadError, initConfigPath, getConfigPath, isCustomConfigPath, loadSettings, saveSettings, exportConfig, validateImportFile, applyImport, saveInstallationMetadata };

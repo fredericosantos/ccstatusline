@@ -3,7 +3,7 @@ import {
   saveClaudeSettings,
   getExistingStatusLine,
   getWidget
-} from "./ccstatusline-z7j97st8.js";
+} from "./ccstatusline-xmg41mk2.js";
 
 // src/utils/hooks.ts
 var HOOK_TAG = "ccstatusline-managed";
